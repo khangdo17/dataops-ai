@@ -1,10 +1,13 @@
 # Scoped allowlist for deliberately fake, labelled test fixtures. Everything else is scanned
-# with the default ruleset (CI scans full history).
+# with the default ruleset (CI scans full history). Uses the `[allowlist]` table form, which
+# both older (gitleaks-action v2 bundle) and current gitleaks versions understand.
+title = "dataops-ai gitleaks config"
+
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Test-only fixtures (JWT secret / password constants used by the unit+integration suites)"
+[allowlist]
+description = "Test-only fixtures (JWT secret / password constants used by the test suites)"
 paths = [
   '''^backend/tests/conftest\.py$''',
   '''^backend/tests/unit/test_config\.py$''',
