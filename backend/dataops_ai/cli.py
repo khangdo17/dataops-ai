@@ -30,6 +30,34 @@ def _read_password(from_stdin: bool) -> str:
     return first
 
 
+def _registry(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    from dataops_ai.data_plane import registry_cli
+
+    needs = {
+        "set-freshness": ("slug", "seconds"),
+        "set-connector": ("slug", "project_ref"),
+        "set-credential-ref": ("slug", "reference"),
+    }.get(args.action, ())
+    missing = [n for n in needs if getattr(args, n) in (None, "")]
+    if missing:
+        parser.error(f"registry {args.action} requires: " + ", ".join(missing))
+    url = DatabaseSettings().database_url
+    if not url:
+        print("error: DATABASE_URL is not set", file=sys.stderr)
+        return 1
+    factory = make_session_factory(make_engine(url))
+    return registry_cli.execute(
+        factory,
+        args.action,
+        {
+            "slug": args.slug,
+            "seconds": args.seconds,
+            "project_ref": args.project_ref,
+            "reference": args.reference,
+        },
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dataops_ai.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -42,6 +70,14 @@ def main(argv: list[str] | None = None) -> int:
     jb.add_argument("action", choices=["list", "run"])
     jb.add_argument("name", nargs="?")
     jb.add_argument("--manual", action="store_true", help="deliberate one-off outside the owner")
+    rg = sub.add_parser("registry", help="manage the pipeline registry (idempotent, no network)")
+    rg.add_argument(
+        "action", choices=["seed", "list", "set-freshness", "set-connector", "set-credential-ref"]
+    )
+    rg.add_argument("--slug")
+    rg.add_argument("--seconds", type=int)
+    rg.add_argument("--project-ref", dest="project_ref")
+    rg.add_argument("--reference")
     sub.add_parser("bootstrap-admin", help="create admin from BOOTSTRAP_ADMIN_* env if absent")
     args = parser.parse_args(argv)
 
@@ -49,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         from dataops_ai.jobs.cli import jobs_command
 
         return jobs_command(args.action, args.name, args.manual)
+    if args.command == "registry":
+        return _registry(parser, args)
     try:
         if args.command == "create-operator":
             password = _read_password(args.password_stdin)

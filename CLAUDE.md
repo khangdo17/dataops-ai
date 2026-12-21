@@ -4,7 +4,7 @@ Guidance for Claude Code sessions working in this repository.
 
 ## Project
 
-DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; Phase 1 (project foundation: auth, health, migrations `0001`, Compose, CI) and Phase 1.1 (foundation hardening + zero-cost deployment *design*, ADR 0006–0008) are implemented and committed locally, awaiting owner approval before any push; nothing is deployed and GitHub Actions has never run. See `docs/PHASE1_CONTRACT.md`, `docs/LOCAL_DEVELOPMENT.md`. Migrations and the generated OpenAPI are the executable source of truth; design docs/ADRs explain them. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
+DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; Phase 1 (project foundation: auth, health, migrations `0001`, Compose, CI) and Phase 1.1 (foundation hardening + zero-cost deployment *design*, ADR 0006–0008) are merged to `main` (PR #1, CI green); Phase 2 (metadata integration with synthetic fixtures only, ADR 0009) is committed locally on `feature/phase-2-metadata-integration`, awaiting owner approval before any push; nothing is deployed and GitHub Actions has never run. See `docs/PHASE1_CONTRACT.md`, `docs/LOCAL_DEVELOPMENT.md`. Migrations and the generated OpenAPI are the executable source of truth; design docs/ADRs explain them. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
 
 ## Hard rules (do not violate without explicit user approval)
 
@@ -22,6 +22,8 @@ DataOps AI — see `README.md` for the overview and `docs/` for the full design.
 - Deployment budget is **$0/month** (ADR 0006): never provision paid resources; do not provision or deploy anything without explicit approval. Auth is never weakened for hosting convenience (no `SameSite=None`, no wide cookie `Domain`, no wildcard CORS); `APP_ENV=prod` config validation stays.
 - Exactly one scheduler owner per deployment (`SCHEDULER_MODE=local|external`, ADR 0007); jobs are idempotent functions in `dataops_ai/jobs/` run under a per-job advisory lock; planes never import `jobs/` or `api/`. Do not add a keep-alive pinger.
 - OpenAI is the preferred LLM/embedding provider (ADR 0008) behind the provider abstraction; never request, commit or log an API key; the public demo has zero live LLM path.
+
+- Real upstream access is off by default and needs separate owner approval: `CONNECTOR_MODE=fixture`, `ALLOW_UPSTREAM_ACCESS=false`, `COLLECTION_ENABLED` guards; never request, store or log upstream credential values (DB holds env-var *names* only). The scheduled-collection workflow stays disabled (`schedule:` commented out) until approved; no keep-alive workflows.
 
 ## Architecture (see `docs/SYSTEM_DESIGN.md` for full detail)
 

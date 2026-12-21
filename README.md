@@ -50,7 +50,7 @@ Full diagrams and rationale: `docs/SYSTEM_DESIGN.md`.
 `dataops.khangdo.dev` (target, not yet deployed — hosting choice is an open question, see `docs/PRD.md` §6).
 
 ## Status
-Phases 0, 0.1, 1 and 1.1 done locally (no push, nothing deployed). Zero-cost deployment target and constraints: `docs/adr/0006-zero-cost-deployment.md`; scheduler modes: `docs/adr/0007-scheduler-execution-modes.md`; LLM cost controls: `docs/adr/0008-openai-provider-and-cost-controls.md`.
+Phases 0, 0.1, 1, 1.1 merged to `main` (CI green); Phase 2 (metadata collection on synthetic fixtures, read-only API + minimal UI) is committed locally on a feature branch, not pushed. Nothing is deployed. Zero-cost deployment target and constraints: `docs/adr/0006-zero-cost-deployment.md`; scheduler modes: `docs/adr/0007-scheduler-execution-modes.md`; LLM cost controls: `docs/adr/0008-openai-provider-and-cost-controls.md`.
 
 ## Run locally (Phase 1)
 `cp .env.example .env && docker compose up --build` → frontend http://localhost:3000, backend http://localhost:8000. Details: `docs/LOCAL_DEVELOPMENT.md`.

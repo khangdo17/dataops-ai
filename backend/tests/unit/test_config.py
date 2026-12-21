@@ -75,3 +75,19 @@ def test_prod_requires_secure_cookie_and_https_origins():
         Settings(**base, cookie_secure=True, cors_allowed_origins="http://a.test")
     ok = Settings(**base, cookie_secure=True, cors_allowed_origins="https://a.test")
     assert ok.cors_origins == ["https://a.test"]
+
+
+def test_http_connector_requires_explicit_upstream_allowance():
+    with pytest.raises(ValueError, match="ALLOW_UPSTREAM_ACCESS"):
+        Settings(app_env="dev", connector_mode="http")
+    ok = Settings(app_env="dev", connector_mode="http", allow_upstream_access=True)
+    assert ok.connector_mode == "http"
+
+
+def test_collection_guards_default_to_safe_values():
+    s = Settings(app_env="dev")
+    assert (s.collection_enabled, s.connector_mode, s.allow_upstream_access) == (
+        False,
+        "fixture",
+        False,
+    )

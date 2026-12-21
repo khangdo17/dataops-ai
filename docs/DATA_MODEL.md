@@ -185,6 +185,8 @@ Phase 5 Failure Simulation Lab, §7).
   what real system it observes; a simulated row cannot accidentally be
   mistaken for a connector-backed one.
 
+> **Phase 2 implementation addition (ADR 0009):** `pipeline.freshness_threshold_seconds integer not null` (provisional defaults: `market_pulse` 4500, `air_quality` 7200). Migrations are authoritative; see `docs/schema/entities.json`.
+
 ### `source`
 Unchanged from the Phase 0 design: one row per named upstream data
 source/leg within a pipeline (`google_aq`, `open_meteo_cams`, `crypto`,

@@ -47,7 +47,10 @@ This mapping is a first cut (`docs/PRD.md` §6, open question #12), not validate
 - **Not done / not claimed:** no cloud resources provisioned, nothing deployed, GitHub Actions workflow has not run on GitHub, no external-mode cron workflow added.
 - Deployment target is now $0/month (Vercel Hobby + Render Free + Neon Free + GitHub Actions); free-tier limits (cold starts, 100 CU-hours, 15-minute cadence floor) constrain Phase 2–3 design: see ADR 0006.
 
-## Phase 2 — Metadata Integration & Observability (v0.1)
+## Phase 2 — Metadata Integration & Observability (v0.1) — implemented locally with synthetic data (commit pending push approval)
+
+Delivered: migrations `0002_registry`/`0003_runs_and_sync`, normalizer, fixture + HTTP connectors (HTTP never run against a real host), checkpointed/stale-guarded sync engine, bounded reconciliation, `collect-metadata`/`reconcile-metadata` jobs, registry CLI, read-only API (8 routes) and minimal UI with cold-start handling, external-scheduler workflow shipped **disabled**. **Not done:** real upstream integration, production scheduling, registry write endpoints, Neon measurements, incident detection (Phase 3). Contract and decisions: `docs/PHASE2_CONTRACT.md`, ADR 0009. The original Phase 2 task list below is retained for reference.
+
 
 - **Objective**: implement the Data Plane per `docs/DATA_MODEL.md` and `docs/adr/0002-metadata-integration.md`.
 - **Tasks**: per-pipeline Collectors (read-only Supabase REST), Normalizer (including the `richness`/`normalized_status` logic data-engineer and data-architect specified), `sync_state`/open-run watch list, daily reconciliation job, Pipeline Registry CRUD, observability endpoints and dashboard views (execution history, metrics, freshness).

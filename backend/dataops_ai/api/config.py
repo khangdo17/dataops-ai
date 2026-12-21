@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     # Exactly one scheduler owner at a time (docs/adr/0007): "off" | "local" (in-process
     # APScheduler) | "external" (GitHub Actions invokes `python -m dataops_ai.cli jobs run`).
     scheduler_mode: Literal["off", "local", "external"] = "off"
+    # --- Phase 2 collection guards (ADR 0009). All default to the safe value. ---
+    collection_enabled: bool = False  # kill switch: jobs collect nothing when false
+    connector_mode: Literal["fixture", "http"] = "fixture"  # fixture = synthetic data, no network
+    allow_upstream_access: bool = False  # must be true for connector_mode="http"
     # Unpooled connection (needed for session-level advisory locks behind a transaction pooler).
     database_url_direct: str | None = None
 
@@ -84,6 +88,8 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "CORS_ALLOWED_ORIGINS must be https:// origins when APP_ENV is 'prod'"
                 )
+        if self.connector_mode == "http" and not self.allow_upstream_access:
+            raise ValueError("CONNECTOR_MODE=http requires ALLOW_UPSTREAM_ACCESS=true")
         if "*" in self.cors_origins:
             raise ValueError("CORS_ALLOWED_ORIGINS must be an explicit list, never '*'")
         return self
@@ -103,6 +109,9 @@ class DatabaseSettings(BaseSettings):
     database_url: str | None = None
     database_url_direct: str | None = None
     scheduler_mode: Literal["off", "local", "external"] = "off"
+    collection_enabled: bool = False
+    connector_mode: Literal["fixture", "http"] = "fixture"
+    allow_upstream_access: bool = False
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
 

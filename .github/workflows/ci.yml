@@ -71,6 +71,38 @@ jobs:
         run: uvx pip-audit --progress-spinner off -r <(uv export --frozen --no-hashes --no-emit-project)
         shell: bash
 
+  collection-rehearsal:
+    name: Collection rehearsal (external mode, fixtures only)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+        env: { POSTGRES_USER: dataops, POSTGRES_PASSWORD: ci_only_password, POSTGRES_DB: dataops }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dataops" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+psycopg://dataops:ci_only_password@localhost:5432/dataops
+      APP_ENV: test
+      JWT_SECRET: ci-only-secret-0123456789abcdef0123456789
+      SCHEDULER_MODE: external
+      CONNECTOR_MODE: fixture
+      COLLECTION_ENABLED: "true"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - run: uv run alembic upgrade head
+      - run: uv run python -m dataops_ai.cli registry seed
+      - run: uv run python -m dataops_ai.cli jobs run collect-metadata
+      - run: uv run python -m dataops_ai.cli jobs run reconcile-metadata
+      - name: Second run must also succeed (idempotent re-run)
+        run: uv run python -m dataops_ai.cli jobs run collect-metadata
+
   frontend:
     name: Frontend (lint, typecheck, test, build)
     runs-on: ubuntu-latest

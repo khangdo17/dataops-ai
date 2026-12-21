@@ -19,6 +19,8 @@ from typing import Literal
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from dataops_ai.api.config import DatabaseSettings
+from dataops_ai.jobs.context import JobContext
 from dataops_ai.jobs.registry import JOBS
 
 logger = logging.getLogger("dataops_ai.jobs")
@@ -39,7 +41,13 @@ def lock_key(name: str) -> int:
     return int.from_bytes(digest[:8], "big", signed=True)
 
 
-def run_job(name: str, lock_engine: Engine, session_factory: sessionmaker[Session]) -> JobResult:
+def run_job(
+    name: str,
+    lock_engine: Engine,
+    session_factory: sessionmaker[Session],
+    settings: DatabaseSettings | None = None,
+    connector_factory=None,
+) -> JobResult:
     if name not in JOBS:
         raise KeyError(f"unknown job: {name}")
     with lock_engine.connect() as conn:
@@ -51,7 +59,13 @@ def run_job(name: str, lock_engine: Engine, session_factory: sessionmaker[Sessio
             logger.info("job %s skipped: another run holds the lock", name)
             return JobResult(name, "skipped_locked")
         try:
-            detail = JOBS[name].func(session_factory)
+            ctx = JobContext(
+                session_factory=session_factory,
+                lock_engine=lock_engine,
+                settings=settings or DatabaseSettings(),
+                connector_factory=connector_factory,
+            )
+            detail = JOBS[name].func(ctx)
             logger.info("job %s ok: %s", name, detail)
             return JobResult(name, "ok", detail)
         except Exception as exc:  # noqa: BLE001 - report, let the next trigger retry
