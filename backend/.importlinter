@@ -1,0 +1,25 @@
+[importlinter]
+root_package = dataops_ai
+include_external_packages = True
+
+# Dependency direction: Intelligence -> Control -> Data (docs/SYSTEM_DESIGN.md §4).
+[importlinter:contract:plane-layers]
+name = Planes are layered: intelligence_plane -> control_plane -> data_plane
+type = layers
+layers =
+    dataops_ai.intelligence_plane
+    dataops_ai.control_plane
+    dataops_ai.data_plane
+
+# Nothing may import from intelligence_plane except api/ (SYSTEM_DESIGN §4).
+[importlinter:contract:intelligence-only-from-api]
+name = Only api may import intelligence_plane
+type = forbidden
+source_modules =
+    dataops_ai.control_plane
+    dataops_ai.data_plane
+forbidden_modules =
+    dataops_ai.intelligence_plane
+
+# NOTE: the simulation -> collectors rule, the public-demo router rule and the banned-dependency
+# rule are enforced by tools/import_boundaries.py (AST based, works before those packages exist).
