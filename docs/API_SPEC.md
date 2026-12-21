@@ -1550,3 +1550,7 @@ auto-resolves without a human" invariant uniform across the whole
 document instead of carving out a second exception that could look like
 the same contradiction resurfacing. Message sent requesting confirmation
 this still satisfies their intended UX (§9.9).
+
+## Phase 1 implementation addendum (2026-12-21)
+
+Implemented endpoints: `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me` (§4.1); `/auth/me` additionally returns `recovery_execute_scope`. Operational probes `/healthz` and `/readyz` are unversioned and defined in `docs/adr/0005-phase1-foundation-decisions.md`. Refresh/logout require header `X-DataOps-CSRF: 1`; refresh-token reuse returns `401 AUTH_REFRESH_REUSED`. Frozen details: `docs/PHASE1_CONTRACT.md`. Per `SYSTEM_DESIGN.md` §16, the generated OpenAPI is authoritative if this ever disagrees.

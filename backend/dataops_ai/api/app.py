@@ -1,0 +1,47 @@
+"""FastAPI application factory."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from dataops_ai import __version__
+from dataops_ai.api import health
+from dataops_ai.api.auth.router import router as auth_router
+from dataops_ai.api.auth.throttle import LoginThrottle
+from dataops_ai.api.config import Settings, get_settings
+from dataops_ai.api.errors import register_exception_handlers
+from dataops_ai.api.middleware import CatchAllMiddleware, RequestIdMiddleware
+from dataops_ai.data_plane.db import make_engine, make_session_factory
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    app = FastAPI(
+        title="DataOps AI",
+        version=__version__,
+        docs_url=None if settings.app_env == "prod" else "/docs",
+        redoc_url=None,
+    )
+    engine = make_engine(settings.database_url)  # lazy: does not connect yet
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.session_factory = make_session_factory(engine)
+    app.state.throttle = LoginThrottle()
+
+    # Added innermost -> outermost.
+    app.add_middleware(CatchAllMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-DataOps-CSRF"],
+        expose_headers=["X-Request-ID", "Retry-After"],
+    )
+    app.add_middleware(RequestIdMiddleware)
+
+    register_exception_handlers(app)
+    app.include_router(health.router)
+    app.include_router(auth_router, prefix="/api/v1")
+    return app

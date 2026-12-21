@@ -4,7 +4,7 @@ Guidance for Claude Code sessions working in this repository.
 
 ## Project
 
-DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; no application code exists yet as of this writing. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
+DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; Phase 1 (project foundation: auth, health, migrations `0001`, Compose, CI) is implemented but uncommitted pending owner review; see `docs/PHASE1_CONTRACT.md` and `docs/LOCAL_DEVELOPMENT.md`. Migrations and generated OpenAPI are now the executable source of truth. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
 
 ## Hard rules (do not violate without explicit user approval)
 

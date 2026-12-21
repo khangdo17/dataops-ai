@@ -48,3 +48,6 @@ Full diagrams and rationale: `docs/SYSTEM_DESIGN.md`.
 ## Target deployment
 
 `dataops.khangdo.dev` (target, not yet deployed — hosting choice is an open question, see `docs/PRD.md` §6).
+
+## Run locally (Phase 1)
+`cp .env.example .env && docker compose up --build` → frontend http://localhost:3000, backend http://localhost:8000. Details: `docs/LOCAL_DEVELOPMENT.md`.

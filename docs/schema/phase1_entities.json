@@ -1,0 +1,41 @@
+{
+  "_comment": "Machine-readable extract of docs/DATA_MODEL.md §2 (Phase 1 entities). Compared against the migrated database by tools/drift/check_drift.py (SYSTEM_DESIGN §16.2). Update in the same PR as any migration.",
+  "source_doc": "docs/DATA_MODEL.md",
+  "tables": {
+    "operator_account": {
+      "columns": {
+        "id": {"type": "uuid", "nullable": false},
+        "email": {"type": "text", "nullable": false},
+        "password_hash": {"type": "text", "nullable": false},
+        "role": {"type": "text", "nullable": false},
+        "recovery_execute_scope": {"type": "boolean", "nullable": false},
+        "is_active": {"type": "boolean", "nullable": false},
+        "created_at": {"type": "timestamptz", "nullable": false},
+        "updated_at": {"type": "timestamptz", "nullable": false}
+      },
+      "primary_key": ["id"],
+      "unique": [["email"]],
+      "foreign_keys": []
+    },
+    "refresh_token": {
+      "columns": {
+        "id": {"type": "uuid", "nullable": false},
+        "operator_account_id": {"type": "uuid", "nullable": false},
+        "token_hash": {"type": "text", "nullable": false},
+        "issued_at": {"type": "timestamptz", "nullable": false},
+        "expires_at": {"type": "timestamptz", "nullable": false},
+        "revoked_at": {"type": "timestamptz", "nullable": true},
+        "rotated_from_id": {"type": "uuid", "nullable": true},
+        "created_from_ip": {"type": "text", "nullable": true}
+      },
+      "primary_key": ["id"],
+      "unique": [["token_hash"]],
+      "foreign_keys": [
+        {"columns": ["operator_account_id"], "references": "operator_account"},
+        {"columns": ["rotated_from_id"], "references": "refresh_token"}
+      ],
+      "indexed": [["operator_account_id"]]
+    }
+  },
+  "ignored_tables": ["alembic_version"]
+}
