@@ -37,7 +37,7 @@ cd backend && uv run ruff check . && uv run ruff format --check . && uv run pyte
 # frontend
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 # repo-level: import boundaries + schema/API drift (after `alembic upgrade head`)
-python3 -m pytest tests/ci            # or: uvx --with pytest pytest tests/ci
+uv run --project backend pytest tests/ci   # needs the backend env (Python 3.12) and DATABASE_URL for the drift-negative tests
 uv run --project backend python tools/drift/check_drift.py
 ```
 
@@ -59,3 +59,16 @@ docker compose exec backend python -m dataops_ai.cli jobs run purge-expired-refr
 - `GET /readyz` checks the database; point platform health checks at `/healthz` so a free Neon database can sleep (ADR 0006).
 - Login only works from same-site origins over the configured CORS origin; it will not work on `*.onrender.com` / `*.vercel.app` in production (deliberate, ADR 0006).
 - Images are pinned by digest. To bump one: pull the new tag, copy `docker buildx imagetools inspect <image:tag>` digest into the Dockerfile/compose/CI (a `tests/ci` check fails on unpinned images). apt/pip/npm packages inside images are pinned only through lockfiles.
+
+## Metadata collection (Phase 2, synthetic data only)
+```bash
+docker compose exec backend python -m dataops_ai.cli registry list            # seeded automatically at container start
+docker compose exec backend python -m dataops_ai.cli jobs run collect-metadata --manual
+docker compose exec backend python -m dataops_ai.cli jobs run reconcile-metadata --manual
+docker compose exec backend python -m dataops_ai.cli registry set-freshness --slug market_pulse --seconds 4500
+```
+- `CONNECTOR_MODE=fixture` (default) reads synthetic runs shipped in `backend/dataops_ai/data_plane/collectors/fixtures/`; **no network, no credentials**. The fixtures are static and dated 2026-12-14, so the dashboard correctly shows both pipelines as *breached* (stale) — that is the fixture, not a bug. Rebasing timestamps was rejected because it would change content hashes every cycle.
+- `CONNECTOR_MODE=http` needs `ALLOW_UPSTREAM_ACCESS=true`, a real (non-`unconfigured-`) project ref and a read-only key in the env var named by the registry credential reference. Not to be used until the owner approves.
+- `COLLECTION_ENABLED=false` turns the jobs into no-ops. Locally the in-process scheduler runs `collect-metadata` every 30 minutes.
+- External scheduler workflow (disabled): `docs/SCHEDULED_COLLECTION.md`.
+- UI: http://localhost:3000 shows the pipeline overview (three-way health badge) and `/pipelines/<slug>` detail. If the backend is down the UI shows "Waking the service…" and keeps the session.

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from alembic import command
@@ -11,19 +12,28 @@ from dataops_ai.data_plane.migration_runner import alembic_config, head_revision
 from tests.integration.conftest import make_settings
 
 PHASE1_TABLES = {"operator_account", "refresh_token"}
+PHASE2_TABLES = {
+    "pipeline",
+    "source",
+    "pipeline_connector_credential",
+    "pipeline_run",
+    "pipeline_run_source_result",
+    "sync_state",
+}
+MIGRATED_TABLES = PHASE1_TABLES | PHASE2_TABLES  # extend per phase; no speculative tables
 
 
 def _tables(engine):
     return set(inspect(engine).get_table_names())
 
 
-def test_migration_up_down_creates_only_phase1_tables(schema_factory):
+def test_migration_up_down_creates_only_migrated_phase_tables(schema_factory):
     url = schema_factory()
     cfg = alembic_config(url)
     engine = create_engine(url)
     try:
         command.upgrade(cfg, "head")
-        assert _tables(engine) == PHASE1_TABLES | {"alembic_version"}
+        assert _tables(engine) == MIGRATED_TABLES | {"alembic_version"}
         insp = inspect(engine)
         ix = {i["name"]: i for i in insp.get_indexes("refresh_token")}
         assert ix["ux_refresh_token_token_hash"]["unique"]
@@ -54,7 +64,7 @@ def test_migration_up_down_creates_only_phase1_tables(schema_factory):
         command.downgrade(cfg, "base")
         assert _tables(engine) == {"alembic_version"}
         command.upgrade(cfg, "head")
-        assert _tables(engine) == PHASE1_TABLES | {"alembic_version"}
+        assert _tables(engine) == MIGRATED_TABLES | {"alembic_version"}
     finally:
         engine.dispose()
 
@@ -99,7 +109,7 @@ def test_db_constraints(migrated_url):
 
 
 def test_head_revision_matches_migration_file():
-    assert head_revision() == "0001"
+    assert head_revision() == "0003"
 
 
 def test_readyz_ok(client):
@@ -157,11 +167,8 @@ def test_openapi_contains_only_expected_paths(client):
     paths = set(json.loads(client.get("/openapi.json").text)["paths"]) - {
         p for p in json.loads(client.get("/openapi.json").text)["paths"] if p.startswith("/_t")
     }
-    assert paths == {
-        "/healthz",
-        "/readyz",
-        "/api/v1/auth/login",
-        "/api/v1/auth/refresh",
-        "/api/v1/auth/logout",
-        "/api/v1/auth/me",
-    }
+    # Single source of the expected surface: the machine-readable extract the drift checker uses.
+    extract = json.loads(
+        (Path(__file__).resolve().parents[3] / "docs/schema/endpoints.json").read_text()
+    )
+    assert paths == {e["path"] for e in extract["endpoints"]}

@@ -1,0 +1,404 @@
+[
+ {
+  "id": 100,
+  "run_at": "2026-12-14T00:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4300,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 101,
+  "run_at": "2026-12-14T00:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4301,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 102,
+  "run_at": "2026-12-14T00:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4302,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 103,
+  "run_at": "2026-12-14T00:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4303,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 104,
+  "run_at": "2026-12-14T01:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4304,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 105,
+  "run_at": "2026-12-14T01:15:00Z",
+  "status": "partial",
+  "rows_written": 32,
+  "duration_ms": 4305,
+  "error_msg": "exchange: HTTP 429 rate limited",
+  "sources": {
+   "crypto": true,
+   "exchange": false,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 106,
+  "run_at": "2026-12-14T01:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4306,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 107,
+  "run_at": "2026-12-14T01:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4307,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 108,
+  "run_at": "2026-12-14T02:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4308,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 109,
+  "run_at": "2026-12-14T02:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4309,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 110,
+  "run_at": "2026-12-14T02:30:00Z",
+  "status": "failed",
+  "rows_written": 0,
+  "duration_ms": 4310,
+  "error_msg": "crypto: timeout; exchange: api_key=notasecret rejected; vnindex: parse error",
+  "sources": {
+   "crypto": false,
+   "exchange": false,
+   "vnindex": false
+  }
+ },
+ {
+  "id": 111,
+  "run_at": "2026-12-14T02:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4311,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 112,
+  "run_at": "2026-12-14T03:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4312,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 113,
+  "run_at": "2026-12-14T03:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4313,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 114,
+  "run_at": "2026-12-14T03:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4314,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 115,
+  "run_at": "2026-12-14T03:45:00Z",
+  "status": "timeout",
+  "rows_written": 48,
+  "duration_ms": 4315,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 116,
+  "run_at": "2026-12-14T04:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4316,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 117,
+  "run_at": "2026-12-14T04:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4317,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 118,
+  "run_at": "2026-12-14T04:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4318,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 119,
+  "run_at": "2026-12-14T04:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4319,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 120,
+  "run_at": "2026-12-14T05:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4320,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true
+  }
+ },
+ {
+  "id": 121,
+  "run_at": "2026-12-14T05:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4321,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 122,
+  "run_at": "2026-12-14T05:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4322,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 123,
+  "run_at": "2026-12-14T05:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4323,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 124,
+  "run_at": "2026-12-14T06:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4324,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 125,
+  "run_at": "2026-12-14T06:15:00Z",
+  "status": "partial",
+  "rows_written": 30,
+  "duration_ms": 4325,
+  "error_msg": "vnindex: stale source",
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": false
+  }
+ },
+ {
+  "id": 126,
+  "run_at": "2026-12-14T06:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4326,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 127,
+  "run_at": "2026-12-14T06:45:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4327,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 128,
+  "run_at": "2026-12-14T07:00:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4328,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 129,
+  "run_at": "2026-12-14T07:15:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4329,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ },
+ {
+  "id": 130,
+  "run_at": "2026-12-14T07:30:00Z",
+  "status": "success",
+  "rows_written": 48,
+  "duration_ms": 4330,
+  "error_msg": null,
+  "sources": {
+   "crypto": true,
+   "exchange": true,
+   "vnindex": true
+  }
+ }
+]

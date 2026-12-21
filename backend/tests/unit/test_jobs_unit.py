@@ -55,3 +55,32 @@ def test_scheduled_jobs_cannot_overlap_in_process():
     sched = build_scheduler(_engine(), sessionmaker(_engine()))
     for job in sched.get_jobs():
         assert job.max_instances == 1 and job.coalesce is True
+
+
+def test_pooled_lock_urls_are_refused():
+    from sqlalchemy.engine import make_url
+
+    from dataops_ai.jobs.runner import pooled_url_reason
+
+    bad = (
+        "postgresql+psycopg://u:p@ep-x-pooler.region.aws.neon.tech/db",
+        "postgresql+psycopg://u:p@db.example.com:6543/db",
+        "postgresql+psycopg://u:p@db.example.com/db?pgbouncer=true",
+    )
+    for url in bad:
+        assert pooled_url_reason(make_url(url)), url
+    for url in (
+        "postgresql+psycopg://u:p@ep-x.region.aws.neon.tech/db",
+        "postgresql+psycopg://u:p@localhost:5432/db",
+    ):
+        assert pooled_url_reason(make_url(url)) is None, url
+
+
+def test_run_job_refuses_pooled_lock_connection_before_connecting():
+    from sqlalchemy import create_engine
+
+    from dataops_ai.jobs.runner import run_job
+
+    engine = create_engine("postgresql+psycopg://u:p@ep-x-pooler.example.invalid/db")
+    result = run_job("collect-metadata", engine, None)  # type: ignore[arg-type]
+    assert (result.status, result.detail) == ("failed", "pooled_lock_connection")

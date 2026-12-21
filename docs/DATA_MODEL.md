@@ -185,6 +185,8 @@ Phase 5 Failure Simulation Lab, §7).
   what real system it observes; a simulated row cannot accidentally be
   mistaken for a connector-backed one.
 
+> **Phase 2 implementation addition (ADR 0009):** `pipeline.freshness_threshold_seconds integer not null` (provisional defaults: `market_pulse` 4500, `air_quality` 7200). Migrations are authoritative; see `docs/schema/entities.json`.
+
 ### `source`
 Unchanged from the Phase 0 design: one row per named upstream data
 source/leg within a pipeline (`google_aq`, `open_meteo_cams`, `crypto`,
@@ -248,7 +250,7 @@ additions below close Item 3's correctness gaps (full detail in §6).
 | `external_run_key` | text, not null | `run_id` (air_quality) \| `id::text` (market_pulse). |
 | `external_id` | bigint, nullable | Source table's own `id`; used for keyset pagination (§6.3). Nullable only for synthetic simulated runs, which have no upstream row. |
 | `started_at` | timestamptz, not null | |
-| `ended_at` | timestamptz, nullable | |
+| `ended_at` | timestamptz, nullable | Air Quality: observed. Market Pulse: derived `run_at + duration_ms` (ADR 0010); NULL when unknown. |
 | `duration_ms` | int, nullable | |
 | `raw_status` | text, not null | Verbatim source value. |
 | `normalized_status` | text enum (`running`\|`succeeded`\|`partial`\|`failed`\|`stuck`\|`unknown`) | `unknown` is new in this revision — §6.7. |

@@ -50,3 +50,25 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; margin: 0; }
 dt { color: var(--muted); }
 dd { margin: 0; word-break: break-all; }
+
+main.wide { max-width: 64rem; }
+.card + .card { margin-top: 1rem; }
+h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+h3 { margin: 1rem 0 0.5rem; font-size: 1rem; }
+a { color: var(--accent); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+thead th { color: var(--muted); font-weight: 600; }
+tbody th { font-weight: 600; }
+table.nested { background: var(--bg); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; border: 1px solid; }
+.badge-healthy { background: #e7f6ec; color: #05603a; border-color: #05603a; }
+.badge-failed { background: #fdecea; color: var(--danger); border-color: var(--danger); }
+.badge-unknown { background: #eceff3; color: #3f4753; border-color: #7a8493; border-style: dashed; }
+.banner { padding: 0.75rem 1rem; display: flex; gap: 1rem; align-items: center; justify-content: center; }
+.banner-waking { background: #fff4d6; color: #5c3d00; }
+.banner-gaveup { background: #fdecea; color: var(--danger); }

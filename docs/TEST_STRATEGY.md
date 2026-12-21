@@ -688,3 +688,15 @@ Executable and run locally (real output in the Phase 1.1 report): backend unit +
 **Not run:** the GitHub Actions workflow (never executed on GitHub — do not claim CI green); a negative test for column *type* drift (the attempted mutation failed on a column default; untested); live-stack 403 role matrix (covered only by integration tests with a test-only router; no real role-gated endpoint exists yet); load/perf and external-mode cron behavior.
 
 **Deferred, NOT passed (need later-phase code):** simulation FK isolation and credential `CHECK` tests; incident dedup-key idempotency; public-demo router isolation test (only the static import rule exists); recovery validation per-source; connector-health vs freshness suppression; sync idempotency; all AI-agent tests; failure-injection catalog; reliability benchmarks.
+
+
+## Phase 2 execution status (2026-12-21, local; real Postgres 16)
+
+**Run and passed (actual counts, see report):** backend 309 (unit + integration, includes real-thread concurrency, fault injection mid-sync, replay/out-of-order, late per-source updates, connector failure/recovery, simulation-isolation raw-SQL FK/CHECK tests, GET-only/allowlist/placeholder/`service_role` refusals against fake transports, read API incl. freshness table tests); `tests/ci` 33 (boundaries R1–R8, digest pinning, drift negatives, workflow guards); frontend 57 (cold-start state machine, three-way badge, pagination, pages); drift 0 mismatches; browser walkthrough of overview/detail/cold-start against Compose; Compose collection run (55 rows in, idempotent re-run 0 changes, reconcile 31 unchanged).
+
+**Not run / not claimed:** GitHub Actions for this branch until pushed and run; real-upstream shape tests; multi-process concurrency; pgbouncer/Neon behavior; Neon CU-hour measurement; accessibility audit.
+
+**Deferred, NOT passed:** incident dedup and the `connector_unavailable` incident (Phase 3 detector), recovery validation, public-demo router test (only static import rule R5 exists), all AI tests, failure-injection catalog beyond sync faults, load/benchmarks.
+
+### Phase 2 review additions (2026-12-21)
+Executed: multi-process tests (`tests/integration/data_plane/test_multiprocess.py`: 4 concurrent CLI workers, cross-process lock skip, SIGKILL lock release, per-pipeline lock) and pooled-lock-URL guard unit tests; backend total 314 passed. **Still deferred (not passed):** a real pgbouncer/Neon pooler test, any live-upstream shape test, Neon CU-hour measurement, load tests.

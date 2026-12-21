@@ -76,7 +76,18 @@ def migrated_url(schema_factory) -> str:
 def clean_db(migrated_url):
     engine = create_engine(migrated_url)
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE refresh_token, operator_account CASCADE"))
+        tables = (
+            conn.execute(
+                text(
+                    "select quote_ident(tablename) from pg_tables "
+                    "where schemaname = current_schema() and tablename <> 'alembic_version'"
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if tables:  # generic: every migrated table, so later phases need no edits here
+            conn.execute(text("TRUNCATE " + ", ".join(tables) + " CASCADE"))
     yield migrated_url
     engine.dispose()
 

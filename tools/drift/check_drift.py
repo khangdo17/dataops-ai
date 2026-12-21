@@ -5,8 +5,8 @@ Run with the backend environment, after `alembic upgrade head`, with DATABASE_UR
     uv run --project backend python tools/drift/check_drift.py
 
 Fails (exit 1) on any mismatch, in either direction:
-  * schema: migrated DB vs docs/schema/phase1_entities.json
-  * contract: FastAPI OpenAPI vs docs/schema/phase1_endpoints.json (and that each endpoint is
+  * schema: migrated DB vs docs/schema/entities.json
+  * contract: FastAPI OpenAPI vs docs/schema/endpoints.json (and that each endpoint is
     mentioned in the doc it names)
 Advisory-lint by design: it explains drift, it does not decide which side is right.
 """
@@ -35,7 +35,7 @@ def _family(sa_type) -> str:
 def check_schema() -> list[str]:
     from sqlalchemy import create_engine, inspect
 
-    spec = json.loads((REPO / "docs/schema/phase1_entities.json").read_text())
+    spec = json.loads((REPO / "docs/schema/entities.json").read_text())
     url = os.environ.get("DATABASE_URL")
     if not url:
         return ["DATABASE_URL is not set; cannot introspect the migrated schema"]
@@ -44,7 +44,7 @@ def check_schema() -> list[str]:
     actual = set(insp.get_table_names()) - set(spec["ignored_tables"])
     expected = set(spec["tables"])
     for t in sorted(actual - expected):
-        errs.append(f"schema: table '{t}' exists in migrations but is not documented in phase1_entities.json")
+        errs.append(f"schema: table '{t}' exists in migrations but is not documented in entities.json")
     for t in sorted(expected - actual):
         errs.append(f"schema: table '{t}' is documented but missing from the migrated database")
     for t in sorted(actual & expected):
@@ -86,7 +86,7 @@ def check_contract() -> list[str]:
     os.environ.setdefault("JWT_SECRET", "drift-check-only-secret-0123456789abcdef")
     from dataops_ai.api.app import create_app  # noqa: PLC0415
 
-    spec = json.loads((REPO / "docs/schema/phase1_endpoints.json").read_text())
+    spec = json.loads((REPO / "docs/schema/endpoints.json").read_text())
     openapi = create_app().openapi()
     ignored = set(spec["ignored_openapi_paths"])
     actual = {
@@ -97,7 +97,7 @@ def check_contract() -> list[str]:
         if m in {"get", "post", "put", "patch", "delete"}
     }
     expected = {(e["method"], e["path"]) for e in spec["endpoints"]}
-    errs = [f"contract: {m} {p} is served but not documented in phase1_endpoints.json" for m, p in sorted(actual - expected)]
+    errs = [f"contract: {m} {p} is served but not documented in endpoints.json" for m, p in sorted(actual - expected)]
     errs += [f"contract: {m} {p} is documented but not served by the app" for m, p in sorted(expected - actual)]
     for e in spec["endpoints"]:
         text = (REPO / e["doc"]).read_text()

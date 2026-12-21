@@ -14,6 +14,9 @@ export const API_BASE_URL = (
 
 const API_PREFIX = "/api/v1";
 
+/** Per-request timeout. A cold free-tier service answers nothing for up to ~1 minute. */
+export const REQUEST_TIMEOUT_MS = 8000;
+
 export type Role = "viewer" | "operator" | "admin";
 
 export interface TokenResponse {
@@ -120,6 +123,8 @@ async function rawRequest(path: string, opts: RawOptions = {}): Promise<Response
   if (opts.csrf) headers["X-DataOps-CSRF"] = "1";
   if (opts.bearer && accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
 
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, {
@@ -127,16 +132,48 @@ async function rawRequest(path: string, opts: RawOptions = {}): Promise<Response
       headers,
       credentials: "include",
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: ctl.signal,
     });
   } catch {
     throw new ApiError({
       status: 0,
-      code: "NETWORK_ERROR",
-      message: "Could not reach the server.",
+      code: ctl.signal.aborted ? "TIMEOUT" : "NETWORK_ERROR",
+      message: ctl.signal.aborted ? "The server took too long to respond." : "Could not reach the server.",
     });
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) throw await parseError(res);
   return res;
+}
+
+/**
+ * True when the failure means "the service may be asleep / unreachable" (network error,
+ * timeout, 502/503/504). This is NEVER a reason to log the user out; only 401 is.
+ */
+export function isUnavailableError(e: unknown): boolean {
+  return (
+    e instanceof ApiError &&
+    (e.status === 0 || e.status === 502 || e.status === 503 || e.status === 504)
+  );
+}
+
+/** GET {API}/healthz (unauthenticated, no credentials). Resolves false on any failure. */
+export async function pingHealth(): Promise<boolean> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE_URL}/healthz`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: ctl.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ---- refresh (single-flight) ----------------------------------------------
@@ -157,7 +194,8 @@ export function refreshSession(): Promise<TokenResponse> {
         setAccessToken(tok.access_token);
         return tok;
       } catch (e) {
-        setAccessToken(null);
+        // An unreachable service says nothing about the session: keep state as is.
+        if (!isUnavailableError(e)) setAccessToken(null);
         throw e;
       }
     })().finally(() => {
@@ -181,7 +219,9 @@ export async function apiRequest<T>(
     if (!(e instanceof ApiError) || e.status !== 401) throw e;
     try {
       await refreshSession();
-    } catch {
+    } catch (re) {
+      // Service asleep during the refresh: surface that, do not log out.
+      if (isUnavailableError(re)) throw re;
       onUnauthenticated?.();
       throw e;
     }
@@ -223,3 +263,111 @@ export async function logout(): Promise<void> {
 export function fetchMe(): Promise<Operator> {
   return apiRequest<Operator>("/auth/me");
 }
+
+// ---- read-only observability endpoints (docs/PHASE2_CONTRACT.md section 7) --
+
+export type ObservedHealth = "healthy" | "failed" | "unknown";
+
+export interface Page<T> {
+  items: T[];
+  next_cursor: string | null;
+}
+
+export interface OverviewItem {
+  pipeline_id: string;
+  slug: string;
+  display_name: string;
+  latest_run_status: string | null;
+  observed_health: ObservedHealth;
+  is_breached: boolean | null;
+  last_synced_at: string | null;
+}
+
+export interface PipelineInfo {
+  id: string;
+  slug: string;
+  display_name: string;
+  declared_schedule: string;
+  declared_schedule_interval_seconds: number;
+  job_timeout_seconds: number;
+  has_run_id_correlator: boolean;
+  freshness_threshold_seconds: number;
+  is_simulated: boolean;
+}
+
+export interface ConnectorHealth {
+  status: "ok" | "error";
+  consecutive_poll_failures: number;
+  last_successful_poll_at: string | null;
+  last_poll_error: string | null;
+}
+
+export interface Freshness {
+  pipeline_id: string;
+  slug: string;
+  observed_health: ObservedHealth;
+  is_breached: boolean | null;
+  connector_health: ConnectorHealth;
+  last_known_run_at: string | null;
+  freshness_threshold_seconds: number;
+}
+
+export interface RunSummary {
+  id: string;
+  pipeline_id: string;
+  external_run_key: string;
+  started_at: string | null;
+  ended_at: string | null;
+  duration_ms: number | null;
+  raw_status: string;
+  normalized_status: string;
+  rows_processed: number | null;
+  rows_failed: number | null;
+  error_summary: string | null;
+}
+
+export interface RunDetail extends RunSummary {
+  raw_error_detail: unknown;
+  source_payload: unknown;
+}
+
+export interface RunSourceResult {
+  source: string;
+  status: string;
+  api_calls: number | null;
+  rows_written: number | null;
+  error_message: string | null;
+}
+
+function query(params: Record<string, string | number | null | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
+  }
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}
+
+const seg = encodeURIComponent;
+
+export const fetchOverview = () =>
+  apiRequest<{ items: OverviewItem[] }>("/metrics/overview");
+
+export const fetchPipeline = (idOrSlug: string) =>
+  apiRequest<PipelineInfo>(`/pipelines/${seg(idOrSlug)}`);
+
+export const fetchFreshness = (idOrSlug: string) =>
+  apiRequest<Freshness>(`/pipelines/${seg(idOrSlug)}/freshness`);
+
+export const fetchRuns = (
+  idOrSlug: string,
+  opts: { cursor?: string | null; limit?: number; status?: string } = {},
+) =>
+  apiRequest<Page<RunSummary>>(
+    `/pipelines/${seg(idOrSlug)}/runs${query({ cursor: opts.cursor, limit: opts.limit, status: opts.status })}`,
+  );
+
+export const fetchRunSources = (idOrSlug: string, runId: string) =>
+  apiRequest<Page<RunSourceResult>>(
+    `/pipelines/${seg(idOrSlug)}/runs/${seg(runId)}/sources`,
+  );

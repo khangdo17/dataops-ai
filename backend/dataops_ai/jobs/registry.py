@@ -5,11 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from sqlalchemy.orm import Session, sessionmaker
+from dataops_ai.jobs import collection, maintenance
+from dataops_ai.jobs.context import JobContext
 
-from dataops_ai.jobs import maintenance
-
-JobFunc = Callable[[sessionmaker[Session]], dict[str, int]]
+JobFunc = Callable[[JobContext], dict[str, int]]
 
 
 @dataclass(frozen=True)
@@ -25,9 +24,21 @@ JOBS: dict[str, JobSpec] = {
     for spec in (
         JobSpec(
             name="purge-expired-refresh-tokens",
-            func=maintenance.purge_expired_refresh_tokens,
+            func=lambda ctx: maintenance.purge_expired_refresh_tokens(ctx.session_factory),
             interval_minutes=60,
             description="Delete refresh tokens expired for more than a day.",
+        ),
+        JobSpec(
+            name="collect-metadata",
+            func=collection.collect_metadata,
+            interval_minutes=30,
+            description="Poll both pipelines' run metadata (no-op unless COLLECTION_ENABLED).",
+        ),
+        JobSpec(
+            name="reconcile-metadata",
+            func=collection.reconcile_metadata,
+            interval_minutes=1440,
+            description="Bounded trailing-window reconciliation of run metadata.",
         ),
     )
 }
