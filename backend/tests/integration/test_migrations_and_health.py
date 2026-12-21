@@ -20,7 +20,10 @@ PHASE2_TABLES = {
     "pipeline_run_source_result",
     "sync_state",
 }
-MIGRATED_TABLES = PHASE1_TABLES | PHASE2_TABLES  # extend per phase; no speculative tables
+PHASE3_TABLES = {"incident", "incident_event", "detection_rule_config", "detection_setting"}
+MIGRATED_TABLES = (
+    PHASE1_TABLES | PHASE2_TABLES | PHASE3_TABLES
+)  # extend per phase; no speculative tables
 
 
 def _tables(engine):
@@ -109,7 +112,7 @@ def test_db_constraints(migrated_url):
 
 
 def test_head_revision_matches_migration_file():
-    assert head_revision() == "0003"
+    assert head_revision() == "0005"
 
 
 def test_readyz_ok(client):

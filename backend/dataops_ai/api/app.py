@@ -14,6 +14,7 @@ from dataops_ai.api.auth.throttle import LoginThrottle
 from dataops_ai.api.config import Settings, get_settings
 from dataops_ai.api.errors import register_exception_handlers
 from dataops_ai.api.middleware import CatchAllMiddleware, RequestIdMiddleware
+from dataops_ai.api.routers import incidents as incidents_router
 from dataops_ai.api.routers import metrics as metrics_router
 from dataops_ai.api.routers import pipelines as pipelines_router
 from dataops_ai.api.scheduler import maybe_start_scheduler
@@ -67,4 +68,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(pipelines_router.router, prefix="/api/v1")
     app.include_router(metrics_router.router, prefix="/api/v1")
+    app.include_router(incidents_router.router, prefix="/api/v1")
     return app

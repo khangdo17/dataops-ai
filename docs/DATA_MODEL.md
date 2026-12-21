@@ -1223,3 +1223,5 @@ erDiagram
 - `docs/SECURITY.md` — credential handling (§2), data retention/PII (§6)
   this document's `pipeline_connector_credential` and
   `incident_resolution_summary` sanitization-boundary notes defer to.
+
+> **Phase 3 implementation additions (ADR 0011; migrations authoritative, see `docs/schema/entities.json`):** `incident.condition_cleared_at`, `incident.evidence jsonb`, `incident_event.{from_state,to_state,tx_id,seq}`, extended `event_type` set, `pipeline.connector_unavailable_threshold`, tables `detection_rule_config` and `detection_setting`, partial unique index `ux_incident_one_open_episode`, append-only / same-transaction-event / immutability triggers. `ai_root_cause` is not created until Phase 4. §5.2's partial-streak definition is narrowed to consecutive `partial` runs only; severities `high`/`medium` are stored as `critical`/`warning`.

@@ -102,6 +102,9 @@ jobs:
       - run: uv run python -m dataops_ai.cli jobs run reconcile-metadata
       - name: Second run must also succeed (idempotent re-run)
         run: uv run python -m dataops_ai.cli jobs run collect-metadata
+      - run: uv run python -m dataops_ai.cli jobs run detect-incidents
+      - name: Repeated detector tick must also succeed (idempotent)
+        run: uv run python -m dataops_ai.cli jobs run detect-incidents
 
   frontend:
     name: Frontend (lint, typecheck, test, build)

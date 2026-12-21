@@ -9,7 +9,6 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-CONNECTOR_DEBOUNCE_FAILURES = 3
 LAST_POLL_ERROR_MAX_CHARS = 200
 
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]+")
@@ -41,10 +40,11 @@ def compute_health(
     latest_run_status: str | None,
     last_known_run_at: datetime | None,
     freshness_threshold_seconds: int,
+    connector_unavailable_threshold: int,
     now: datetime,
 ) -> Health:
     # 1. We cannot see the pipeline: unknown, and never breached.
-    if connector_status == "error" and consecutive_poll_failures >= CONNECTOR_DEBOUNCE_FAILURES:
+    if connector_status == "error" and consecutive_poll_failures >= connector_unavailable_threshold:
         return Health("unknown", None)
     if last_successful_poll_at is None:
         return Health("unknown", None)

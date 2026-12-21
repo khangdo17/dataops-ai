@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from dataops_ai.jobs import collection, maintenance
+from dataops_ai.jobs import collection, detection, maintenance
 from dataops_ai.jobs.context import JobContext
 
 JobFunc = Callable[[JobContext], dict[str, int]]
@@ -39,6 +39,13 @@ JOBS: dict[str, JobSpec] = {
             func=collection.reconcile_metadata,
             interval_minutes=1440,
             description="Bounded trailing-window reconciliation of run metadata.",
+        ),
+        JobSpec(
+            name="detect-incidents",
+            func=detection.detect_incidents,
+            interval_minutes=30,
+            description="Deterministic incident detection over synced metadata "
+            "(no-op unless COLLECTION_ENABLED).",
         ),
     )
 }

@@ -54,6 +54,8 @@ def test_cli_exit_code_zero_on_real_repo():
         ("R5", "api/routers/public_demo.py", "from dataops_ai.intelligence_plane import agent"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.api.auth.security import require_scope"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.control_plane.recovery import approve"),
+        ("R9", "control_plane/detection/x.py", "from dataops_ai.data_plane.collectors import fixture"),
+        ("R9", "control_plane/incidents/x.py", "from dataops_ai.data_plane import collectors"),
         ("R8", "control_plane/x.py", "from dataops_ai.jobs import registry"),
         ("R8", "data_plane/x.py", "from dataops_ai.api.config import Settings"),
         ("R1", "data_plane/sub/x.py", "from ...control_plane import y"),  # relative import

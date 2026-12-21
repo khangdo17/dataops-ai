@@ -1,520 +1,762 @@
 {
-  "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
-  "source_doc": "docs/DATA_MODEL.md",
-  "tables": {
-    "operator_account": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "email": {
-          "type": "text",
-          "nullable": false
-        },
-        "password_hash": {
-          "type": "text",
-          "nullable": false
-        },
-        "role": {
-          "type": "text",
-          "nullable": false
-        },
-        "recovery_execute_scope": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "is_active": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "created_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "updated_at": {
-          "type": "timestamptz",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "email"
-        ]
-      ],
-      "foreign_keys": []
+ "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync + Phase 3 incidents/detection config). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
+ "source_doc": "docs/DATA_MODEL.md",
+ "tables": {
+  "operator_account": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
     },
-    "refresh_token": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "operator_account_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "token_hash": {
-          "type": "text",
-          "nullable": false
-        },
-        "issued_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "expires_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "revoked_at": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "rotated_from_id": {
-          "type": "uuid",
-          "nullable": true
-        },
-        "created_from_ip": {
-          "type": "text",
-          "nullable": true
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "token_hash"
-        ]
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "operator_account_id"
-          ],
-          "references": "operator_account"
-        },
-        {
-          "columns": [
-            "rotated_from_id"
-          ],
-          "references": "refresh_token"
-        }
-      ],
-      "indexed": [
-        [
-          "operator_account_id"
-        ]
-      ]
+    "email": {
+     "type": "text",
+     "nullable": false
     },
-    "pipeline": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "slug": {
-          "type": "text",
-          "nullable": false
-        },
-        "display_name": {
-          "type": "text",
-          "nullable": false
-        },
-        "repo_url": {
-          "type": "text",
-          "nullable": true
-        },
-        "supabase_project_ref": {
-          "type": "text",
-          "nullable": true
-        },
-        "run_metadata_table": {
-          "type": "text",
-          "nullable": true
-        },
-        "declared_schedule": {
-          "type": "text",
-          "nullable": false
-        },
-        "declared_schedule_interval_seconds": {
-          "type": "integer",
-          "nullable": false
-        },
-        "job_timeout_seconds": {
-          "type": "integer",
-          "nullable": false
-        },
-        "has_run_id_correlator": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "partial_streak_threshold": {
-          "type": "integer",
-          "nullable": false
-        },
-        "freshness_threshold_seconds": {
-          "type": "integer",
-          "nullable": false
-        },
-        "is_simulated": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "created_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "updated_at": {
-          "type": "timestamptz",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "slug"
-        ],
-        [
-          "id",
-          "is_simulated"
-        ]
-      ],
-      "foreign_keys": []
+    "password_hash": {
+     "type": "text",
+     "nullable": false
     },
-    "source": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "pipeline_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "key": {
-          "type": "text",
-          "nullable": false
-        },
-        "display_name": {
-          "type": "text",
-          "nullable": false
-        },
-        "is_optional": {
-          "type": "boolean",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "pipeline_id",
-          "key"
-        ]
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "pipeline_id"
-          ],
-          "references": "pipeline"
-        }
-      ]
+    "role": {
+     "type": "text",
+     "nullable": false
     },
-    "pipeline_connector_credential": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "pipeline_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "pipeline_is_simulated": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "secret_reference": {
-          "type": "text",
-          "nullable": false
-        },
-        "credential_kind": {
-          "type": "text",
-          "nullable": false
-        },
-        "rotated_at": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "created_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "updated_at": {
-          "type": "timestamptz",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "pipeline_id"
-        ]
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "pipeline_id",
-            "pipeline_is_simulated"
-          ],
-          "references": "pipeline"
-        }
-      ]
+    "recovery_execute_scope": {
+     "type": "boolean",
+     "nullable": false
     },
-    "pipeline_run": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "pipeline_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "is_simulated": {
-          "type": "boolean",
-          "nullable": false
-        },
-        "external_run_key": {
-          "type": "text",
-          "nullable": false
-        },
-        "external_id": {
-          "type": "bigint",
-          "nullable": true
-        },
-        "started_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "ended_at": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "duration_ms": {
-          "type": "integer",
-          "nullable": true
-        },
-        "raw_status": {
-          "type": "text",
-          "nullable": false
-        },
-        "normalized_status": {
-          "type": "text",
-          "nullable": false
-        },
-        "rows_processed": {
-          "type": "integer",
-          "nullable": true
-        },
-        "rows_failed": {
-          "type": "integer",
-          "nullable": true
-        },
-        "error_summary": {
-          "type": "text",
-          "nullable": true
-        },
-        "raw_error_detail": {
-          "type": "jsonb",
-          "nullable": true
-        },
-        "source_payload": {
-          "type": "jsonb",
-          "nullable": false
-        },
-        "content_hash": {
-          "type": "text",
-          "nullable": false
-        },
-        "last_applied_cycle_seq": {
-          "type": "bigint",
-          "nullable": false
-        },
-        "synced_at": {
-          "type": "timestamptz",
-          "nullable": false
-        },
-        "created_at": {
-          "type": "timestamptz",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "pipeline_id",
-          "external_run_key"
-        ]
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "pipeline_id",
-            "is_simulated"
-          ],
-          "references": "pipeline"
-        }
-      ],
-      "indexed": [
-        [
-          "pipeline_id",
-          "external_id"
-        ]
-      ]
+    "is_active": {
+     "type": "boolean",
+     "nullable": false
     },
-    "pipeline_run_source_result": {
-      "columns": {
-        "id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "pipeline_run_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "source_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "status": {
-          "type": "text",
-          "nullable": false
-        },
-        "api_calls": {
-          "type": "integer",
-          "nullable": true
-        },
-        "rows_written": {
-          "type": "integer",
-          "nullable": true
-        },
-        "error_message": {
-          "type": "text",
-          "nullable": true
-        },
-        "content_hash": {
-          "type": "text",
-          "nullable": false
-        }
-      },
-      "primary_key": [
-        "id"
-      ],
-      "unique": [
-        [
-          "pipeline_run_id",
-          "source_id"
-        ]
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "pipeline_run_id"
-          ],
-          "references": "pipeline_run"
-        },
-        {
-          "columns": [
-            "source_id"
-          ],
-          "references": "source"
-        }
-      ],
-      "indexed": [
-        [
-          "source_id"
-        ]
-      ]
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
     },
-    "sync_state": {
-      "columns": {
-        "pipeline_id": {
-          "type": "uuid",
-          "nullable": false
-        },
-        "last_seen_external_id": {
-          "type": "bigint",
-          "nullable": true
-        },
-        "next_cycle_seq": {
-          "type": "bigint",
-          "nullable": false
-        },
-        "open_run_watch_list": {
-          "type": "jsonb",
-          "nullable": false
-        },
-        "last_poll_at": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "last_poll_status": {
-          "type": "text",
-          "nullable": true
-        },
-        "last_poll_error": {
-          "type": "text",
-          "nullable": true
-        },
-        "last_reconciliation_at": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "collector_lock_held_until": {
-          "type": "timestamptz",
-          "nullable": true
-        },
-        "connector_health": {
-          "type": "text",
-          "nullable": false
-        },
-        "consecutive_poll_failures": {
-          "type": "integer",
-          "nullable": false
-        },
-        "last_successful_poll_at": {
-          "type": "timestamptz",
-          "nullable": true
-        }
-      },
-      "primary_key": [
-        "pipeline_id"
-      ],
-      "unique": [],
-      "foreign_keys": [
-        {
-          "columns": [
-            "pipeline_id"
-          ],
-          "references": "pipeline"
-        }
-      ]
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
     }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "email"
+    ]
+   ],
+   "foreign_keys": []
   },
-  "ignored_tables": [
-    "alembic_version"
-  ]
+  "refresh_token": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "operator_account_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "token_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "issued_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "expires_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "revoked_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "rotated_from_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "created_from_ip": {
+     "type": "text",
+     "nullable": true
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "token_hash"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "operator_account_id"
+     ],
+     "references": "operator_account"
+    },
+    {
+     "columns": [
+      "rotated_from_id"
+     ],
+     "references": "refresh_token"
+    }
+   ],
+   "indexed": [
+    [
+     "operator_account_id"
+    ]
+   ]
+  },
+  "pipeline": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "slug": {
+     "type": "text",
+     "nullable": false
+    },
+    "display_name": {
+     "type": "text",
+     "nullable": false
+    },
+    "repo_url": {
+     "type": "text",
+     "nullable": true
+    },
+    "supabase_project_ref": {
+     "type": "text",
+     "nullable": true
+    },
+    "run_metadata_table": {
+     "type": "text",
+     "nullable": true
+    },
+    "declared_schedule": {
+     "type": "text",
+     "nullable": false
+    },
+    "declared_schedule_interval_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "job_timeout_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "has_run_id_correlator": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "partial_streak_threshold": {
+     "type": "integer",
+     "nullable": false
+    },
+    "freshness_threshold_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "connector_unavailable_threshold": {
+     "type": "integer",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ],
+    [
+     "id",
+     "is_simulated"
+    ]
+   ],
+   "foreign_keys": []
+  },
+  "source": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "key": {
+     "type": "text",
+     "nullable": false
+    },
+    "display_name": {
+     "type": "text",
+     "nullable": false
+    },
+    "is_optional": {
+     "type": "boolean",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pipeline_id",
+     "key"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id"
+     ],
+     "references": "pipeline"
+    }
+   ]
+  },
+  "pipeline_connector_credential": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "secret_reference": {
+     "type": "text",
+     "nullable": false
+    },
+    "credential_kind": {
+     "type": "text",
+     "nullable": false
+    },
+    "rotated_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pipeline_id"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id",
+      "pipeline_is_simulated"
+     ],
+     "references": "pipeline"
+    }
+   ]
+  },
+  "pipeline_run": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "external_run_key": {
+     "type": "text",
+     "nullable": false
+    },
+    "external_id": {
+     "type": "bigint",
+     "nullable": true
+    },
+    "started_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "ended_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "duration_ms": {
+     "type": "integer",
+     "nullable": true
+    },
+    "raw_status": {
+     "type": "text",
+     "nullable": false
+    },
+    "normalized_status": {
+     "type": "text",
+     "nullable": false
+    },
+    "rows_processed": {
+     "type": "integer",
+     "nullable": true
+    },
+    "rows_failed": {
+     "type": "integer",
+     "nullable": true
+    },
+    "error_summary": {
+     "type": "text",
+     "nullable": true
+    },
+    "raw_error_detail": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "source_payload": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "content_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "last_applied_cycle_seq": {
+     "type": "bigint",
+     "nullable": false
+    },
+    "synced_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pipeline_id",
+     "external_run_key"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id",
+      "is_simulated"
+     ],
+     "references": "pipeline"
+    }
+   ],
+   "indexed": [
+    [
+     "pipeline_id",
+     "external_id"
+    ]
+   ]
+  },
+  "pipeline_run_source_result": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_run_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "source_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "api_calls": {
+     "type": "integer",
+     "nullable": true
+    },
+    "rows_written": {
+     "type": "integer",
+     "nullable": true
+    },
+    "error_message": {
+     "type": "text",
+     "nullable": true
+    },
+    "content_hash": {
+     "type": "text",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pipeline_run_id",
+     "source_id"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_run_id"
+     ],
+     "references": "pipeline_run"
+    },
+    {
+     "columns": [
+      "source_id"
+     ],
+     "references": "source"
+    }
+   ],
+   "indexed": [
+    [
+     "source_id"
+    ]
+   ]
+  },
+  "sync_state": {
+   "columns": {
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "last_seen_external_id": {
+     "type": "bigint",
+     "nullable": true
+    },
+    "next_cycle_seq": {
+     "type": "bigint",
+     "nullable": false
+    },
+    "open_run_watch_list": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "last_poll_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "last_poll_status": {
+     "type": "text",
+     "nullable": true
+    },
+    "last_poll_error": {
+     "type": "text",
+     "nullable": true
+    },
+    "last_reconciliation_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "collector_lock_held_until": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "connector_health": {
+     "type": "text",
+     "nullable": false
+    },
+    "consecutive_poll_failures": {
+     "type": "integer",
+     "nullable": false
+    },
+    "last_successful_poll_at": {
+     "type": "timestamptz",
+     "nullable": true
+    }
+   },
+   "primary_key": [
+    "pipeline_id"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id"
+     ],
+     "references": "pipeline"
+    }
+   ]
+  },
+  "incident": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "triggering_pipeline_run_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "type": {
+     "type": "text",
+     "nullable": false
+    },
+    "dedup_key": {
+     "type": "text",
+     "nullable": false
+    },
+    "severity": {
+     "type": "text",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "lifecycle_state": {
+     "type": "text",
+     "nullable": false
+    },
+    "acknowledged_by": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "acknowledged_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "condition_cleared_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "detected_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "resolved_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "summary": {
+     "type": "text",
+     "nullable": false
+    },
+    "evidence": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pipeline_id",
+     "type",
+     "dedup_key"
+    ],
+    [
+     "id",
+     "is_simulated"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id",
+      "is_simulated"
+     ],
+     "references": "pipeline"
+    },
+    {
+     "columns": [
+      "triggering_pipeline_run_id"
+     ],
+     "references": "pipeline_run"
+    },
+    {
+     "columns": [
+      "acknowledged_by"
+     ],
+     "references": "operator_account"
+    }
+   ],
+   "indexed": [
+    [
+     "pipeline_id",
+     "detected_at"
+    ]
+   ]
+  },
+  "incident_event": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "incident_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "actor": {
+     "type": "text",
+     "nullable": false
+    },
+    "event_type": {
+     "type": "text",
+     "nullable": false
+    },
+    "from_state": {
+     "type": "text",
+     "nullable": true
+    },
+    "to_state": {
+     "type": "text",
+     "nullable": true
+    },
+    "detail": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "tx_id": {
+     "type": "bigint",
+     "nullable": false
+    },
+    "occurred_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "seq": {
+     "type": "bigint",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "seq"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "incident_id",
+      "is_simulated"
+     ],
+     "references": "incident"
+    }
+   ],
+   "indexed": [
+    [
+     "incident_id",
+     "occurred_at"
+    ]
+   ]
+  },
+  "detection_rule_config": {
+   "columns": {
+    "rule_type": {
+     "type": "text",
+     "nullable": false
+    },
+    "severity": {
+     "type": "text",
+     "nullable": false
+    },
+    "enabled": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "auto_resolve_on_clear": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "rule_type"
+   ],
+   "unique": [],
+   "foreign_keys": []
+  },
+  "detection_setting": {
+   "columns": {
+    "id": {
+     "type": "smallint",
+     "nullable": false
+    },
+    "max_poll_age_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "run_age_limit_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "foreign_keys": []
+  }
+ },
+ "ignored_tables": [
+  "alembic_version"
+ ]
 }

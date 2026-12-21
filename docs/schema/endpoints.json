@@ -1,81 +1,126 @@
 {
-  "_comment": "Machine-readable extract of the implemented API surface (API_SPEC.md + ADR 0005/0009). Compared against FastAPI's generated OpenAPI by tools/drift/check_drift.py.",
-  "endpoints": [
-    {
-      "method": "GET",
-      "path": "/healthz",
-      "doc": "docs/adr/0005-phase1-foundation-decisions.md"
-    },
-    {
-      "method": "GET",
-      "path": "/readyz",
-      "doc": "docs/adr/0005-phase1-foundation-decisions.md"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/login",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/refresh",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/logout",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/auth/me",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}/sources",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}/runs",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}/runs/{run_id}",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}/runs/{run_id}/sources",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/pipelines/{pipeline_id}/freshness",
-      "doc": "docs/API_SPEC.md"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/metrics/overview",
-      "doc": "docs/API_SPEC.md"
-    }
-  ],
-  "ignored_openapi_paths": [
-    "/docs",
-    "/redoc",
-    "/openapi.json",
-    "/docs/oauth2-redirect"
-  ]
+ "_comment": "Machine-readable extract of the implemented API surface (API_SPEC.md + ADR 0005/0009). Compared against FastAPI's generated OpenAPI by tools/drift/check_drift.py.",
+ "endpoints": [
+  {
+   "method": "GET",
+   "path": "/healthz",
+   "doc": "docs/adr/0005-phase1-foundation-decisions.md"
+  },
+  {
+   "method": "GET",
+   "path": "/readyz",
+   "doc": "docs/adr/0005-phase1-foundation-decisions.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/login",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/refresh",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/logout",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/auth/me",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}/sources",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}/runs",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}/runs/{run_id}",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}/runs/{run_id}/sources",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/pipelines/{pipeline_id}/freshness",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/metrics/overview",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents/{incident_id}",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents/{incident_id}/timeline",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/comments",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/acknowledge",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/unacknowledge",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/resolve",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/close-no-action",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/reopen",
+   "doc": "docs/API_SPEC.md"
+  }
+ ],
+ "ignored_openapi_paths": [
+  "/docs",
+  "/redoc",
+  "/openapi.json",
+  "/docs/oauth2-redirect"
+ ]
 }

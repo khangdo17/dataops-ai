@@ -30,6 +30,8 @@ class PipelineOut(BaseModel):
     job_timeout_seconds: int
     has_run_id_correlator: bool
     freshness_threshold_seconds: int
+    partial_streak_threshold: int
+    connector_unavailable_threshold: int
     is_simulated: bool
 
 
@@ -94,6 +96,7 @@ class OverviewItem(BaseModel):
     observed_health: ObservedHealth
     is_breached: bool | None
     last_synced_at: datetime | None
+    open_incident_count: int = 0
 
 
 class OverviewOut(BaseModel):

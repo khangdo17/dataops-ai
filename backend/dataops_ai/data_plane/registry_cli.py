@@ -9,6 +9,8 @@ from collections.abc import Callable
 
 from sqlalchemy.orm import Session
 
+from dataops_ai.data_plane.models import INCIDENT_TYPES, SEVERITIES
+from dataops_ai.data_plane.repository import detection as det
 from dataops_ai.data_plane.repository import registry as reg
 from dataops_ai.data_plane.repository import runs as run_repo
 from dataops_ai.data_plane.repository.registry import PipelineSeed, SourceSeed
@@ -65,6 +67,8 @@ def run(session: Session, action: str, args: dict[str, object], out=print) -> in
             created = reg.seed_pipeline(session, seed)
             made = [k for k, v in created.items() if v]
             out(f"{seed.slug}: " + (f"created {', '.join(made)}" if made else "unchanged"))
+        if det.seed_detection_defaults(session):
+            out("detection defaults: created missing rows")
         return 0
     if action == "list":
         for p, st in run_repo.pipelines_with_state(session):
@@ -75,7 +79,69 @@ def run(session: Session, action: str, args: dict[str, object], out=print) -> in
                 f"connector_health={st.connector_health if st else 'n/a'}"
             )
         return 0
+    if action == "detection-list":
+        for rule_type, r in sorted(det.load_rule_configs(session).items()):
+            out(
+                f"{rule_type}\tseverity={r.severity}\tenabled={r.enabled}\t"
+                f"auto_resolve_on_clear={r.auto_resolve_on_clear}"
+            )
+        st = det.load_setting(session)
+        if st:
+            out(
+                f"settings\tmax_poll_age_seconds={st.max_poll_age_seconds}\t"
+                f"run_age_limit_seconds={st.run_age_limit_seconds}"
+            )
+        return 0
+    if action == "detection-set-rule":
+        rule = str(args.get("rule_type"))
+        if rule not in INCIDENT_TYPES:
+            print(f"error: unknown rule type {rule!r}", file=sys.stderr)
+            return 1
+        sev = args.get("severity")
+        if sev is not None and sev not in SEVERITIES:
+            print("error: severity must be info|warning|critical", file=sys.stderr)
+            return 1
+        if args.get("auto_resolve") is True and rule != "run_stuck":
+            print("error: only run_stuck may auto-resolve (ADR 0011)", file=sys.stderr)
+            return 1
+        if not det.set_rule(
+            session,
+            rule,
+            severity=sev,  # type: ignore[arg-type]
+            enabled=args.get("enabled"),  # type: ignore[arg-type]
+            auto_resolve=args.get("auto_resolve"),  # type: ignore[arg-type]
+        ):
+            print(f"error: no config row for {rule} (run `registry seed`)", file=sys.stderr)
+            return 1
+        out("detection set-rule: ok")
+        return 0
+    if action == "detection-set-setting":
+        mp, ra = args.get("max_poll_age_seconds"), args.get("run_age_limit_seconds")
+        if (mp is None) == (ra is None) or any(v is not None and int(v) <= 0 for v in (mp, ra)):  # type: ignore[arg-type]
+            print(
+                "error: give exactly one positive --max-poll-age-seconds|--run-age-limit-seconds",
+                file=sys.stderr,
+            )
+            return 1
+        if not det.set_setting(session, max_poll_age_seconds=mp, run_age_limit_seconds=ra):  # type: ignore[arg-type]
+            print("error: detection_setting missing (run `registry seed`)", file=sys.stderr)
+            return 1
+        out("detection set-setting: ok")
+        return 0
     slug = str(args.get("slug"))
+    if action == "set-thresholds":
+        ps, cf = args.get("partial_streak"), args.get("connector_failures")
+        if ps is None and cf is None:
+            print("error: give --partial-streak and/or --connector-failures", file=sys.stderr)
+            return 1
+        if (ps is not None and int(ps) < 2) or (cf is not None and int(cf) < 1):  # type: ignore[arg-type]
+            print("error: partial-streak must be >= 2 and connector-failures >= 1", file=sys.stderr)
+            return 1
+        if not det.set_thresholds(session, slug, partial_streak=ps, connector_failures=cf):  # type: ignore[arg-type]
+            print(f"error: no such pipeline: {slug}", file=sys.stderr)
+            return 1
+        out("set-thresholds: ok")
+        return 0
     if action == "set-freshness":
         seconds = int(args["seconds"])  # type: ignore[arg-type]
         if seconds <= 0:

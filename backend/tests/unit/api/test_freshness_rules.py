@@ -25,6 +25,7 @@ def case(**kw):
         latest_run_status="succeeded",
         last_known_run_at=NOW - timedelta(seconds=600),
         freshness_threshold_seconds=THRESHOLD,
+        connector_unavailable_threshold=3,
         now=NOW,
     )
     base.update(kw)
@@ -157,3 +158,13 @@ class TestSanitizePollError:
 
     def test_leaves_ordinary_messages_alone(self):
         assert sanitize_poll_error("connection timeout") == "connection timeout"
+
+
+def test_debounce_threshold_comes_from_pipeline_setting():
+    kw = dict(connector_status="error", consecutive_poll_failures=2)
+    assert (
+        compute_health(**case(connector_unavailable_threshold=2, **kw)).observed_health == "unknown"
+    )
+    assert (
+        compute_health(**case(connector_unavailable_threshold=5, **kw)).observed_health != "unknown"
+    )

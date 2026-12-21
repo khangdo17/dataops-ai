@@ -20,6 +20,7 @@ const item = (slug: string, health: string, breached: boolean | null) => ({
   observed_health: health,
   is_breached: breached,
   last_synced_at: "2026-12-20T08:00:00Z",
+  open_incident_count: 2,
 });
 
 describe("overview page", () => {
@@ -42,6 +43,7 @@ describe("overview page", () => {
     expect(screen.getByRole("link", { name: "A" })).toHaveAttribute("href", "/pipelines/a");
     // freshness breach note only for the failed one, never for unknown
     expect(screen.getAllByText(/freshness breached/)).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: "2" })[0]).toHaveAttribute("href", "/incidents?pipeline_id=a");
     expect(String(f.mock.calls[2]![0])).toMatch(/\/metrics\/overview$/);
   });
 });
