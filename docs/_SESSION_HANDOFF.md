@@ -1,0 +1,54 @@
+# Session Handoff Record (internal — not a Phase 0/0.1/1 deliverable)
+
+Persisted at the project owner's request before context compaction risk, so continuation (in this session or a fresh one) doesn't depend on conversation history. Analogous in spirit to `docs/_team_tasklist.md` (which remains the detailed task-by-task ledger) — this file is the compressed "what happened and why" layer above it.
+
+## Where things stand
+
+Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation) are both **complete and approved** by the project owner. Pre-Phase-1 verification work is in progress now, solo (no teammates spawned), per the owner's explicit instruction to minimize token usage after a prior shared-usage-limit incident. **No application code has been written. No dependencies installed. Nothing pushed to remote.**
+
+## Key architectural decisions (durable — don't re-litigate without a new ADR)
+
+- Modular monolith: FastAPI + Next.js + one PostgreSQL+pgvector instance. One-directional import dependency Intelligence → Control → Data, CI-enforced.
+- Canonical DB model lives in `docs/DATA_MODEL.md` alone — no other doc redefines an entity.
+- Incident dedup is a non-null `dedup_key` (run-triggered types key on the run id; episode-based types key on a deterministic uuid5 of an episode-boundary fact), not the old broken `(pipeline_id, type, triggering_pipeline_run_id)` nullable tuple.
+- No exactly-once claim anywhere without naming the specific DB constraint that makes it true; sync/polling/scheduling/AI-triggering are at-least-once, made safe by idempotent upserts.
+- Simulation isolation is DB-structural (composite-FK pinned to `is_simulated`, `CHECK`-constrained credential table), not an app-layer convention.
+- Public demo (`docs/adr/0004-public-demo-isolation.md`, Final/Accepted) reuses that same isolation verbatim via a separate unauthenticated router with zero import of real collectors/recovery-execute/live-investigation-trigger; sample investigations are pre-generated, never a live per-view LLM call.
+- Recovery stays advisory-only; validation is per-source (`target.affected_source_keys`), never aggregate-run-status; resolve is always human-clicked (3 `resolution_method` values, none zero-click).
+- Connector health is a 3-way state (healthy/failed/unknown) — a DataOps-side fault must never read as a pipeline failure.
+- Single in-process scheduler singleton; MVP is a hard single-process deployment constraint; no horizontal replicas without a separately-designed distributed lock.
+- **New, this pre-Phase-1 step**: once Phase 1 code exists, Alembic migrations are the executable source of truth for DB schema structure and FastAPI/Pydantic models (+ generated OpenAPI) are the executable source of truth for the API contract — `DATA_MODEL.md`/`API_SPEC.md` become rationale documents kept in sync with code, not the reverse (`SYSTEM_DESIGN.md` §16). A Phase 1 CI drift-check job is specified (not built) to enforce this.
+
+## Resolved findings from Phase 0.1's final consistency pass (fixed, not just noted)
+
+- 3 stale `(pipeline_id, type, triggering_pipeline_run_id)` references in `AI_AGENT_DESIGN.md` and `TEST_STRATEGY.md` (×2) — fixed to `dedup_key`. (`DATA_MODEL.md`'s own historical mentions of the old tuple, in its "what changed"/"the Phase 0 bug, precisely" sections, are intentional and were left alone.)
+- A self-contradictory "exactly-once" claim in `DATA_MODEL.md` §8 (investigation table) — reframed as at-least-once triggering, exactly-once-stored via the unique index.
+- 2 real hardening gaps qa-security-reviewer found adversarially in the Item-4 sign-off (missing composite-FK/CHECK pin on `simulation_run`; missing import-exception cross-reference in `SYSTEM_DESIGN.md` §4) — fixed directly by team-lead since original file owners had retired.
+- 1 R10 gap: `incident_event.detail`'s `resolution_method` convention listed only 2 of 3 legal values — fixed.
+- `docs/_team_tasklist.md` row 37 (ADR 0004 status) was stale after finalization — updated to reflect Final/Accepted.
+- **Lesson recorded in `ARCHITECTURE_REVIEW.md`**: several of these gaps existed precisely because they fell outside any individual teammate's file-ownership scope, or because a file's owner had already retired by the time a downstream issue surfaced. A tracking-list "done" is a claim, not independent proof.
+
+## Completed tasks (full detail: `docs/_team_tasklist.md` rows 1-45, all `done`)
+
+Phase 0: all 16 rows. Phase 0.1: all rows 17-45, including the team-lead-owned wrap-up (`docs/ARCHITECTURE_REVIEW.md` compiled with all 9 items RESOLVED; `docs/PRD.md`/`docs/ROADMAP.md`/`CLAUDE.md` updated for revised MVP scope, public-demo isolation, and v0.1-v1.0 incremental release slices).
+
+## In-progress / pending (this pre-Phase-1 step, per the owner's latest approved instructions)
+
+1. ~~Review git diff for consistency~~ — done: only `README.md` modified + `CLAUDE.md`/`docs/` untracked (first substantive commit since the initial scaffold).
+2. **Create one dedicated Phase 0.1 commit, no push** — next action after this file is written; must leave a clean working tree including the Step 4/6 doc edits below.
+3. **Confirm exact Phase 1 scope from `docs/ROADMAP.md`** (not yet restated in the Phase 1 plan output).
+4. ~~Translate architecture invariants into executable acceptance test specifications~~ — done: new section added to `TEST_STRATEGY.md` ("Architecture Invariant Acceptance Tests"), 8 invariants with file/fixture/assertion, explicitly marked not-yet-executable (no Phase 1 code exists).
+5. **Propose a detailed Phase 1 implementation plan** (team composition, file ownership, task dependencies, integration checkpoints, complexity estimates) — not yet written; the next deliverable, to be presented and then held for approval before any implementation code.
+6. ~~Single source of truth for schemas/migrations/API contracts~~ — done: `SYSTEM_DESIGN.md` §16 added (the rule + a Phase 1 CI drift-detection mechanism, specified not built); `DATA_MODEL.md` and `API_SPEC.md` cross-reference it.
+
+## Acceptance criteria for this pre-Phase-1 step (owner's own wording)
+
+- Clean working tree after one dedicated Phase 0.1 commit (no push).
+- Design specs vs. executable sources of truth clearly distinguished, with a drift-detection mechanism specified.
+- This handoff record persisted before compaction risk.
+- Proceed solo — no teammates spawned, no application code, no dependency installs, no push.
+- Present verification results + commit hash + detailed Phase 1 plan, then **stop and wait for approval** before any implementation code.
+
+## Hard rules still in force (unchanged — see `CLAUDE.md`)
+
+Sibling repos read-only; DataOps AI never a runtime dependency of either pipeline; deterministic detection before any LLM call; recovery advisory-only; no fabricated benchmarks; no exactly-once claims without naming the constraint; simulation isolation structural, not conventional; public demo reuses it verbatim, never its own second mechanism; exactly two read-only external credentials; single-process MVP deployment constraint; no commit/push without explicit per-instance approval (this step's commit is explicitly approved; a push is not).
