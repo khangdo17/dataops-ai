@@ -41,6 +41,26 @@ def lock_key(name: str) -> int:
     return int.from_bytes(digest[:8], "big", signed=True)
 
 
+def pooled_url_reason(url) -> str | None:
+    """Why `url` looks like a transaction-pooled endpoint, or None.
+
+    Session-level advisory locks are only meaningful on a session-stable connection. Behind a
+    transaction pooler (Neon `-pooler` host, pgbouncer on 6543) the lock can be taken on one
+    server backend and the unlock land on another, leaking the lock and wedging the job as
+    `skipped_locked`. Heuristic only: it cannot prove a URL is direct (ADR 0010).
+    """
+    host = (getattr(url, "host", None) or "").lower()
+    port = getattr(url, "port", None)
+    query = str(getattr(url, "query", "")).lower()
+    if "-pooler" in host or "pooler." in host:
+        return f"lock connection host '{host}' looks like a pooled endpoint"
+    if port == 6543:
+        return "lock connection uses port 6543 (pgbouncer transaction pooling)"
+    if "pgbouncer" in query:
+        return "lock connection URL carries a pgbouncer parameter"
+    return None
+
+
 def run_job(
     name: str,
     lock_engine: Engine,
@@ -50,6 +70,12 @@ def run_job(
 ) -> JobResult:
     if name not in JOBS:
         raise KeyError(f"unknown job: {name}")
+    pooled = pooled_url_reason(lock_engine.url)
+    if pooled:
+        logger.error(
+            "job %s refused: %s; set DATABASE_URL_DIRECT to the unpooled URL", name, pooled
+        )
+        return JobResult(name, "failed", "pooled_lock_connection")
     with lock_engine.connect() as conn:
         got = conn.execute(
             text("select pg_try_advisory_lock(:k)"), {"k": lock_key(name)}

@@ -24,7 +24,7 @@ Everything is verifiable locally with synthetic data; the real-upstream path exi
 
 ## Implementation notes and trade-offs (added at Phase 2 completion)
 - **Per-source results are derived from each run row** by the normalizer (`DATA_MODEL.md` §6.6); the `Connector` protocol therefore has no separate per-source fetch.
-- **Market Pulse `ended_at` stays NULL** (upstream exposes only `run_at` and `duration_ms`); Air Quality `duration_ms` is derived.
+- **Market Pulse `ended_at`**: first implemented as NULL; superseded by ADR 0010 (derived as `run_at + duration_ms`). Air Quality `duration_ms` is derived from its timestamps.
 - **Watch list** is a query over a partial index (running/stuck, started within 3 days, ≤200 keys) mirrored into `sync_state.open_run_watch_list`; the DB query, not the jsonb, is authoritative.
 - **Unchanged rows seen by a newer cycle get a sequence-only bump** so the stale-update guard stays effective; `synced_at` moves only on real change. A status-only change (e.g. `running`→`stuck` by clock) also triggers an upsert.
 - **Connector errors are health signals, not job failures**: the job reports `ok` with `pipelines_connector_error` counters; an unexpected exception on one pipeline is isolated, the other pipeline still runs, then the job reports `failed`.

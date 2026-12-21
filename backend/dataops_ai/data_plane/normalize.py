@@ -260,11 +260,15 @@ def _normalize_market_pulse(raw: dict[str, Any], timeout_s: int, now: datetime) 
     duration = _int(raw.get("duration_ms"))
     rows_processed = _int(raw.get("rows_written"))
     srcs = tuple(sources)
+    # Upstream captures run_at at run START and inserts the row only after the run finished
+    # (vietnam-market-pulse pipeline/run.py), so row existence means "finished" and the end time
+    # is run_at + duration_ms. Derived, not observed; None when duration is unknown.
+    ended = started + timedelta(milliseconds=duration) if duration is not None else None
     return NormalizedRun(
         external_run_key=str(rid),
         external_id=rid,
         started_at=started,
-        ended_at=None,
+        ended_at=ended,
         duration_ms=duration,
         raw_status=raw_status,
         normalized_status=status,
@@ -275,7 +279,7 @@ def _normalize_market_pulse(raw: dict[str, Any], timeout_s: int, now: datetime) 
         source_payload=raw,
         content_hash=compute_content_hash(
             raw_status=raw_status,
-            ended_at=None,
+            ended_at=ended,
             duration_ms=duration,
             rows_processed=rows_processed,
             rows_failed=None,

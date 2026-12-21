@@ -697,3 +697,6 @@ Executable and run locally (real output in the Phase 1.1 report): backend unit +
 **Not run / not claimed:** GitHub Actions for this branch until pushed and run; real-upstream shape tests; multi-process concurrency; pgbouncer/Neon behavior; Neon CU-hour measurement; accessibility audit.
 
 **Deferred, NOT passed:** incident dedup and the `connector_unavailable` incident (Phase 3 detector), recovery validation, public-demo router test (only static import rule R5 exists), all AI tests, failure-injection catalog beyond sync faults, load/benchmarks.
+
+### Phase 2 review additions (2026-12-21)
+Executed: multi-process tests (`tests/integration/data_plane/test_multiprocess.py`: 4 concurrent CLI workers, cross-process lock skip, SIGKILL lock release, per-pipeline lock) and pooled-lock-URL guard unit tests; backend total 314 passed. **Still deferred (not passed):** a real pgbouncer/Neon pooler test, any live-upstream shape test, Neon CU-hour measurement, load tests.

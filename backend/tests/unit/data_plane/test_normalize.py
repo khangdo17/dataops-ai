@@ -93,7 +93,9 @@ def test_market_pulse_golden_rows():
     assert (n.external_run_key, n.external_id) == ("101", 101)
     assert n.normalized_status == "succeeded"
     assert n.started_at == datetime(2026, 12, 14, 0, 15, tzinfo=UTC)
-    assert n.ended_at is None and n.duration_ms == 4301 and n.rows_processed == 48
+    assert n.duration_ms == 4301 and n.rows_processed == 48
+    # derived: upstream run_at is the START and the row is written after the run finished
+    assert n.ended_at == datetime(2026, 12, 14, 0, 15, 4, 301000, tzinfo=UTC)
     assert {s.source_key: s.status for s in n.sources} == {
         "crypto": "succeeded",
         "exchange": "succeeded",
