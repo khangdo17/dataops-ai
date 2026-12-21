@@ -50,8 +50,12 @@ def test_cli_exit_code_zero_on_real_repo():
         ("R4", "control_plane/simulation/x.py", "from dataops_ai.data_plane import collectors\nfrom dataops_ai.data_plane.collectors import c"),
         ("R5", "api/routers/public_demo.py", "from dataops_ai.data_plane.collectors import c"),
         ("R5", "api/routers/public_demo.py", "from dataops_ai.control_plane.recovery import execute"),
+        ("R5", "api/routers/public_demo.py", "import openai"),
+        ("R5", "api/routers/public_demo.py", "from dataops_ai.intelligence_plane import agent"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.api.auth.security import require_scope"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.control_plane.recovery import approve"),
+        ("R8", "control_plane/x.py", "from dataops_ai.jobs import registry"),
+        ("R8", "data_plane/x.py", "from dataops_ai.api.config import Settings"),
         ("R1", "data_plane/sub/x.py", "from ...control_plane import y"),  # relative import
     ],
 )
@@ -78,3 +82,19 @@ def test_rejected_dependency_detected(tmp_path):
     f = tmp_path / "pyproject.toml"
     f.write_text('[project]\ndependencies = [\n  "fastapi",\n  "celery>=5",\n]\n')
     assert [v.rule for v in ib.check_dependencies(f)] == ["R7"]
+
+
+def test_container_images_are_digest_pinned():
+    """Reproducibility: no mutable image tags in Dockerfiles, Compose or CI service images."""
+    import re
+
+    files = [REPO / "backend/Dockerfile", REPO / "frontend/Dockerfile", REPO / "docker-compose.yml",
+             REPO / ".github/workflows/ci.yml"]
+    unpinned = []
+    for f in files:
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            m = re.search(r"(?:^FROM\s+(\S+)|COPY --from=(\S+)|\bimage:\s*(\S+))", line)
+            ref = m and next(g for g in m.groups() if g)
+            if ref and "@sha256:" not in ref and not re.fullmatch(r"(deps|build|runner)", ref):
+                unpinned.append(f"{f.name}:{n}: {ref}")
+    assert unpinned == []

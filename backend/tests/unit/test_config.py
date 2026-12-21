@@ -27,7 +27,14 @@ def test_weak_or_placeholder_secret_refused_outside_dev(env, secret):
 
 
 def test_strong_secret_accepted_outside_dev():
-    assert Settings(app_env="prod", database_url=DB, jwt_secret=GOOD).jwt_secret == GOOD
+    s = Settings(
+        app_env="prod",
+        database_url=DB,
+        jwt_secret=GOOD,
+        cookie_secure=True,
+        cors_allowed_origins="https://app.example.test",
+    )
+    assert s.jwt_secret == GOOD
 
 
 def test_dev_generates_ephemeral_secret_and_default_db():
@@ -52,3 +59,19 @@ def test_defaults_match_contract():
     s = Settings(app_env="dev")
     assert s.access_token_ttl_seconds == 900 and s.refresh_token_ttl_days == 7
     assert s.cookie_secure is False
+
+
+def test_prod_requires_secure_cookie_and_https_origins():
+    import pytest
+
+    base = dict(
+        app_env="prod",
+        database_url="postgresql+psycopg://u:p@h/d",
+        jwt_secret="Zk9qLw2VxR7mPb4Nc8Ye1HdGf6UsA0TjQ3",
+    )
+    with pytest.raises(ValueError, match="COOKIE_SECURE"):
+        Settings(**base, cookie_secure=False, cors_allowed_origins="https://a.test")
+    with pytest.raises(ValueError, match="https"):
+        Settings(**base, cookie_secure=True, cors_allowed_origins="http://a.test")
+    ok = Settings(**base, cookie_secure=True, cors_allowed_origins="https://a.test")
+    assert ok.cors_origins == ["https://a.test"]

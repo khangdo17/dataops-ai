@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     cors_allowed_origins: str = "http://localhost:3000"
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
+    # Exactly one scheduler owner at a time (docs/adr/0007): "off" | "local" (in-process
+    # APScheduler) | "external" (GitHub Actions invokes `python -m dataops_ai.cli jobs run`).
+    scheduler_mode: Literal["off", "local", "external"] = "off"
+    # Unpooled connection (needed for session-level advisory locks behind a transaction pooler).
+    database_url_direct: str | None = None
 
     @model_validator(mode="after")
     def _validate(self) -> Settings:
@@ -70,6 +75,15 @@ class Settings(BaseSettings):
             problem = jwt_secret_problem(self.jwt_secret)
             if problem:
                 raise ValueError(f"{problem} (required when APP_ENV is not 'dev')")
+        if self.app_env == "prod":
+            # Never weaken auth to make a deployment work (docs/adr/0006): production cookies are
+            # Secure and the only allowed origins are explicit https origins.
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE must be true when APP_ENV is 'prod'")
+            if any(not o.startswith("https://") for o in self.cors_origins):
+                raise ValueError(
+                    "CORS_ALLOWED_ORIGINS must be https:// origins when APP_ENV is 'prod'"
+                )
         if "*" in self.cors_origins:
             raise ValueError("CORS_ALLOWED_ORIGINS must be an explicit list, never '*'")
         return self
@@ -87,6 +101,8 @@ class DatabaseSettings(BaseSettings):
     )
 
     database_url: str | None = None
+    database_url_direct: str | None = None
+    scheduler_mode: Literal["off", "local", "external"] = "off"
     bootstrap_admin_email: str | None = None
     bootstrap_admin_password: str | None = None
 

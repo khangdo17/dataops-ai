@@ -945,3 +945,14 @@ now available and reviewed:
    adopts the recommendation to scope `manual_override` from
    `recovery_failed` at `admin`/`recovery:execute` rather than `operator`
    — their call, not a blocker either way.
+
+
+## Phase 1.1 addendum — production auth deployment, scheduler and LLM spend (2026-12-21)
+
+Design requirements (not yet exercised against a deployed system; nothing is deployed):
+- **P1 — Refresh cookie in production:** `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, host-only (no `Domain`), served from `api.dataops.khangdo.dev` to a frontend on `dataops.khangdo.dev` (same site). `SameSite=None` and a widened `Domain` are rejected; consequently login does not work on `*.onrender.com`/`*.vercel.app` hostnames (ADR 0006). *Enforced in code:* `APP_ENV=prod` refuses to start without `COOKIE_SECURE=true` and https-only CORS origins (unit-tested).
+- **P2 — Refresh-token reuse:** rotated-token replay after a 10 s grace window revokes all sessions; logout replay and near-simultaneous refreshes do not cascade (ADR 0005 §3). Tested (integration).
+- **P3 — Login throttling limits:** in-memory and reset by every restart/sleep; see ADR 0005 §6. Residual risk accepted for a single-operator portfolio deployment; argon2id remains the primary brake.
+- **P4 — Secrets in free CI/hosting:** DB URLs, `JWT_SECRET`, future upstream read-only credentials and `OPENAI_API_KEY` live only in Render env vars and GitHub Actions secrets; never in the repo, frontend env (`NEXT_PUBLIC_*` is public), logs or error bodies. A public repo makes `gitleaks` in CI mandatory (workflow present; unrun on GitHub).
+- **P5 — Scheduler:** unattended job runs are refused unless `SCHEDULER_MODE=external`; the DB advisory lock prevents double execution; jobs hold only the credentials of their own phase and `control_plane/simulation` still cannot reach collectors (R4).
+- **P6 — LLM spend:** budgets, rate limits, caching and graceful degradation per ADR 0008; the public demo has zero live LLM path (R5 extended to forbid `intelligence_plane` and LLM SDK imports; tested).

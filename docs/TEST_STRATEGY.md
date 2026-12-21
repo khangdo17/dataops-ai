@@ -679,3 +679,12 @@ This table itself is a Phase 1 dependency (ROADMAP.md Phase 1/2/3 tasks should r
    engineer's incident `type` list (already fixed, `API_SPEC.md` §5) is
    cross-walked against it; needed to make §5's `SufficiencyGate` test
    corpus exhaustive rather than illustrative.
+
+
+## Phase 1 / 1.1 execution status (2026-12-21)
+
+Executable and run locally (real output in the Phase 1.1 report): backend unit + integration (122 tests, real PostgreSQL), frontend (21 tests), `tests/ci` architecture checks (21 tests; includes digest-pinning and rules R1–R8 with planted violations), import-linter, schema+API drift checker (plus manual negative tests in a throwaway clone/DB), browser-driven auth flow against Docker Compose, fresh-clone `docker compose up`.
+
+**Not run:** the GitHub Actions workflow (never executed on GitHub — do not claim CI green); a negative test for column *type* drift (the attempted mutation failed on a column default; untested); live-stack 403 role matrix (covered only by integration tests with a test-only router; no real role-gated endpoint exists yet); load/perf and external-mode cron behavior.
+
+**Deferred, NOT passed (need later-phase code):** simulation FK isolation and credential `CHECK` tests; incident dedup-key idempotency; public-demo router isolation test (only the static import rule exists); recovery validation per-source; connector-health vs freshness suppression; sync idempotency; all AI-agent tests; failure-injection catalog; reliability benchmarks.

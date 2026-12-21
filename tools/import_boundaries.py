@@ -10,6 +10,7 @@ Rules (docs/SYSTEM_DESIGN.md §4/§12.1, docs/adr/0004, CLAUDE.md hard rules):
      path, or the investigation-trigger entrypoint
   R6 intelligence_plane must not import api.auth (no path to role/scope helpers) nor
      control_plane.recovery (no path to /recovery-actions/*)
+  R8 the three planes must not import dataops_ai.jobs or dataops_ai.api (jobs/api sit above them)
   R7 pyproject must not declare explicitly rejected dependencies (Celery, Kafka, agent frameworks)
 Exit code 1 on any violation. Complements (does not replace) `lint-imports`.
 """
@@ -93,9 +94,15 @@ def check_tree(pkg_root: Path) -> list[Violation]:
                 if (
                     _under(imp, f"{PKG}.data_plane.collectors")
                     or re.search(r"recovery", imp)
+                    or _under(imp, f"{PKG}.intelligence_plane")
+                    or imp.split(".")[0] in {"openai", "anthropic"}  # zero live LLM cost (ADR 0004/0008)
                     or re.search(r"investigation.*(trigger|entry)|trigger.*investigation", imp)
                 ):
                     bad("R5", "public demo router must stay structurally separate (ADR 0004)")
+            if any(_under(me, f"{PKG}.{pl}") for pl in ("data_plane", "control_plane", "intelligence_plane")) and (
+                _under(imp, f"{PKG}.jobs") or _under(imp, f"{PKG}.api")
+            ):
+                bad("R8", "planes sit below jobs/ and api/; jobs and API call planes, never the reverse")
             if _under(me, f"{PKG}.intelligence_plane") and (
                 _under(imp, f"{PKG}.api.auth") or _under(imp, f"{PKG}.control_plane.recovery")
             ):

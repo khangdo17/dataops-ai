@@ -4,9 +4,13 @@ Persisted at the project owner's request before context compaction risk, so cont
 
 ## Where things stand
 
-Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation) are both **complete and approved** by the project owner. Pre-Phase-1 verification is also complete and approved: one dedicated commit (`0a850ae`) captures all Phase 0/0.1 docs, the architecture-invariant test specifications, and the design-vs-executable source-of-truth clarification. The agent team (all 7: the original 5 plus the 2 reduced-team members) has been sent graceful shutdown requests and the team is considered wound down — none are owed further work. A Phase 1 implementation plan (team composition, file ownership, task dependencies, integration checkpoints, complexity estimates) has been proposed and is awaiting the owner's approval. **No application code has been written. No dependencies installed. Nothing pushed to remote** (local is 1 commit ahead of `origin/main`, by design — push was never requested).
+Phase 0, 0.1, 1 and 1.1 are done **locally**. Commits (oldest first): `0a850ae` Phase 0/0.1 docs; handoff refresh; Phase 1 foundation (FastAPI + Next.js + Alembic 0001 + Compose + CI definition + import-boundary and drift tools); Phase 1.1 hardening (see `git log`). **Nothing is pushed, nothing is deployed, no cloud resource exists, and the GitHub Actions workflow has never run on GitHub.** Agent teammates from Phase 1 were shut down; work since is solo. **Awaiting the owner's explicit approval** before pushing, provisioning anything, or starting Phase 2. Proposed Phase 2 scope is in the Phase 1.1 report.
+
+Phase 1.1 summary: browser-verified auth against Compose; drift checker proven to fail on injected schema/API mismatches (type-drift case untested); images digest-pinned; refresh-reuse refined (ADR 0005 §3); `/readyz` failure string `not_ready`; job framework + `SCHEDULER_MODE` (ADR 0007); prod config validation; zero-cost deployment design with free-tier limits (ADR 0006); OpenAI constraints (ADR 0008). Source-of-truth rule unchanged: migrations/OpenAPI/compose/workflows are runtime truth; docs and ADRs are rationale.
 
 ## Key architectural decisions (durable — don't re-litigate without a new ADR)
+
+- **Added in Phase 1/1.1:** ADR 0005 (foundation/auth), 0006 (zero-cost deployment, same-site cookie design), 0007 (scheduler modes `local|external`, advisory-lock concurrency), 0008 (OpenAI provider, budgets, caching, degradation; public demo zero LLM).
 
 - Modular monolith: FastAPI + Next.js + one PostgreSQL+pgvector instance. One-directional import dependency Intelligence → Control → Data, CI-enforced.
 - Canonical DB model lives in `docs/DATA_MODEL.md` alone — no other doc redefines an entity.
@@ -42,10 +46,11 @@ Phase 0: all 16 rows. Phase 0.1: all rows 17-45, including the team-lead-owned w
 6. ~~Single source of truth for schemas/migrations/API contracts~~ — done: `SYSTEM_DESIGN.md` §16 (rule + Phase 1 CI drift-detection mechanism, specified not built); cross-referenced from `DATA_MODEL.md`/`API_SPEC.md`.
 7. ~~Gracefully shut down all teammates, clean up the agent team~~ — done: `shutdown_request` sent to all 7 (data-engineer, data-architect, backend-engineer, qa-security-engineer, ai-engineer, impl-docs-engineer, qa-security-reviewer). No further work is owed by or assigned to any of them.
 
-## Pending
+## Pending (owner decisions)
 
-- Owner's approval of the proposed Phase 1 plan (team composition/ownership/dependencies/checkpoints) before any implementation code is written.
-- Phase 1 itself has not started. Nothing to pick up mid-flight.
+- Approval to push the local commits (never requested so far) and to run GitHub Actions for the first time.
+- Approval of the Phase 1.1 deployment design (ADR 0006–0008) and of the proposed Phase 2 scope; no cloud provisioning or deploy until then.
+- Open items needing the owner: confirm DNS control of `khangdo.dev`; repo public vs. private (Actions minutes, ADR 0006); freshness-SLA threshold (must reflect ≥15-minute, best-effort cadence); Render Docker-on-free-tier confirmation at provisioning time; re-verify Neon limits at provisioning time.
 
 ## Acceptance criteria for this pre-Phase-1 step (owner's own wording) — all met
 

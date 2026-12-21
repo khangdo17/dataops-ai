@@ -43,3 +43,19 @@ uv run --project backend python tools/drift/check_drift.py
 
 ## Where the truth lives
 Migrations (`backend/dataops_ai/data_plane/migrations/`) and the generated OpenAPI are authoritative; `docs/DATA_MODEL.md` / `docs/API_SPEC.md` explain them. Changing a table or endpoint means updating `docs/schema/phase1_*.json` in the same PR (`tools/drift/check_drift.py` fails otherwise). Phase 1 ownership/contract: `docs/PHASE1_CONTRACT.md`.
+
+
+## Scheduler and jobs (Phase 1.1)
+`SCHEDULER_MODE` selects exactly one owner: `local` (backend runs APScheduler; Compose default), `external` (GitHub Actions calls the CLI; backend schedules nothing — cloud design only, no workflow added yet), `off`.
+```bash
+docker compose exec backend python -m dataops_ai.cli jobs list
+docker compose exec backend python -m dataops_ai.cli jobs run purge-expired-refresh-tokens --manual   # unattended runs need SCHEDULER_MODE=external
+```
+`jobs run` exit codes: 0 ok/skipped (another run holds the advisory lock), 1 job failed, 2 refused. Locks need `DATABASE_URL_DIRECT` when `DATABASE_URL` is a transaction pooler (cloud only; empty locally).
+
+## Known limitations
+- Login throttling is in-memory: resets on restart/sleep, per process (ADR 0005 §6).
+- Refresh: replaying a logged-out token or racing two tabs gives a plain 401 (no global logout); replaying a rotated token after 10 s revokes all sessions.
+- `GET /readyz` checks the database; point platform health checks at `/healthz` so a free Neon database can sleep (ADR 0006).
+- Login only works from same-site origins over the configured CORS origin; it will not work on `*.onrender.com` / `*.vercel.app` in production (deliberate, ADR 0006).
+- Images are pinned by digest. To bump one: pull the new tag, copy `docker buildx imagetools inspect <image:tag>` digest into the Dockerfile/compose/CI (a `tests/ci` check fails on unpinned images). apt/pip/npm packages inside images are pinned only through lockfiles.

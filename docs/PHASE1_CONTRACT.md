@@ -28,7 +28,7 @@ Package layout: `backend/dataops_ai/{data_plane,control_plane,intelligence_plane
 
 ## 4. Frozen auth API contract (base `/api/v1`)
 
-Operational endpoints (unversioned, unauthenticated): `GET /healthz` → `200 {"status":"ok"}` (liveness, touches nothing); `GET /readyz` → `200 {"status":"ready","checks":{"database":"ok","migrations":"ok"}}` or `503` with same shape and failing checks as `"fail"` (DB reachable + `alembic_version` equals code head). No secrets or exception text in either body.
+Operational endpoints (unversioned, unauthenticated): `GET /healthz` → `200 {"status":"ok"}` (liveness, touches nothing); `GET /readyz` → `200 {"status":"ready","checks":{"database":"ok","migrations":"ok"}}` or `503` `{"status":"not_ready","checks":{...}}` with failing checks as `"fail"` (status string `not_ready` is fixed, resolved in Phase 1.1) (DB reachable + `alembic_version` equals code head). No secrets or exception text in either body.
 
 | Method | Path | Min role | Behaviour |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Operational endpoints (unversioned, unauthenticated): `GET /healthz` → `200 {"
 
 Rules:
 - **Access token**: JWT HS256, claims `sub` (operator uuid), `role`, `scope` (list; `["recovery:execute"]` only if flag true AND role is `admin`, else `[]`), `iat`, `exp`, `jti`, `typ:"access"`. Verification pins the algorithm and requires `exp`,`sub`,`typ`. **Authorization never trusts token claims for role**: the dependency loads the account row per request and rejects if missing/inactive; role/scope come from the row.
-- **Refresh cookie**: name `refresh_token`, opaque random (≥256 bit), `HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`, `Secure` per `COOKIE_SECURE`, `Max-Age` 7 days. Only the SHA-256 hash is stored (`refresh_token.token_hash`). Rotated on every refresh: new row with `rotated_from_id` = old; old row gets `revoked_at`. **Reuse detection**: presenting an already-revoked/rotated token revokes every active refresh token of that account and returns 401 `AUTH_REFRESH_REUSED`. Expired/unknown → 401 `AUTH_REFRESH_INVALID`.
+- **Refresh cookie**: name `refresh_token`, opaque random (≥256 bit), `HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`, `Secure` per `COOKIE_SECURE`, `Max-Age` 7 days. Only the SHA-256 hash is stored (`refresh_token.token_hash`). Rotated on every refresh: new row with `rotated_from_id` = old; old row gets `revoked_at`. **Reuse detection (amended in Phase 1.1, ADR 0005 §3)**: a token that was *rotated* and is replayed more than 10 s after its replacement was issued revokes every active refresh token of that account and returns 401 `AUTH_REFRESH_REUSED`. A replay within the 10 s grace window (e.g. two tabs refreshing at once) and a replay of a token revoked by *logout* (never rotated) return plain 401 `AUTH_REFRESH_INVALID` with no cascade and no new token. Expired/unknown → 401 `AUTH_REFRESH_INVALID`.
 - **Passwords**: argon2id (argon2-cffi defaults or stronger). Login is constant-ish time for unknown emails (verify against a dummy hash). Inactive accounts fail exactly like bad credentials. Failure message is always generic (`AUTH_INVALID_CREDENTIALS`, 401).
 - **Login throttling** (single-process in-memory is acceptable for MVP, `SYSTEM_DESIGN.md` §14): 5 failures / 15 min per (lower-cased email, client IP) → `429 AUTH_RATE_LIMITED` with `Retry-After`.
 - **Central authz** in `api/auth/security.py`: `get_current_operator`, `require_role("viewer"|"operator"|"admin")` (hierarchy viewer<operator<admin), `require_scope("recovery:execute")` (requires admin role + flag). No per-handler ad-hoc role checks. Nothing in the intelligence plane may be able to import these recovery-scope helpers' execute path (n/a in Phase 1; boundary test covers `intelligence_plane`).
@@ -52,3 +52,6 @@ Frontend contract: access token held **in memory only** (never localStorage/sess
 
 ## 5. Phase 1 database scope
 Migration `0001` creates **only** `operator_account` and `refresh_token` exactly per `DATA_MODEL.md` §2 (plus `CHECK` on `role`; `alembic_version`). No Phase 2+ tables, no `vector` extension yet. Timestamps `timestamptz`; `updated_at` maintained by the application.
+
+## 6. Phase 1.1 additions
+Env: `SCHEDULER_MODE` (`off`|`local`|`external`, default `off`; Compose uses `local`), `DATABASE_URL_DIRECT` (optional unpooled URL). `APP_ENV=prod` additionally requires `COOKIE_SECURE=true` and https-only `CORS_ALLOWED_ORIGINS`. CLI: `python -m dataops_ai.cli jobs list | run NAME [--manual]`. Job framework: `backend/dataops_ai/jobs/`; local scheduler: `backend/dataops_ai/api/scheduler/`. See ADR 0006–0008.

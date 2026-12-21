@@ -38,9 +38,17 @@ def main(argv: list[str] | None = None) -> int:
     co.add_argument("--role", required=True, choices=["viewer", "operator", "admin"])
     co.add_argument("--recovery-execute", action="store_true")
     co.add_argument("--password-stdin", action="store_true")
+    jb = sub.add_parser("jobs", help="list or run scheduled jobs (docs/adr/0007)")
+    jb.add_argument("action", choices=["list", "run"])
+    jb.add_argument("name", nargs="?")
+    jb.add_argument("--manual", action="store_true", help="deliberate one-off outside the owner")
     sub.add_parser("bootstrap-admin", help="create admin from BOOTSTRAP_ADMIN_* env if absent")
     args = parser.parse_args(argv)
 
+    if args.command == "jobs":
+        from dataops_ai.jobs.cli import jobs_command
+
+        return jobs_command(args.action, args.name, args.manual)
     try:
         if args.command == "create-operator":
             password = _read_password(args.password_stdin)

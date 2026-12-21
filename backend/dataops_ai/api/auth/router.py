@@ -29,6 +29,8 @@ from dataops_ai.data_plane.repository import auth as auth_repo
 logger = logging.getLogger("dataops_ai.api.auth")
 
 REFRESH_COOKIE = "refresh_token"
+# Window in which replaying a just-rotated token is treated as a benign concurrent refresh.
+REFRESH_REUSE_GRACE_SECONDS = 10
 COOKIE_PATH = "/api/v1/auth"
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -146,7 +148,16 @@ def refresh(
     if row is None:
         raise AppError(401, "AUTH_REFRESH_INVALID", "Refresh token is missing or invalid.")
     if row.revoked_at is not None:
-        # Reuse of a revoked/rotated token: assume theft, revoke the whole family.
+        child = auth_repo.get_rotation_child(session, row.id)
+        if child is None:
+            # Revoked by logout (or an earlier family revocation), never rotated: not evidence
+            # of theft. Plain failure, no cascade.
+            raise AppError(401, "AUTH_REFRESH_INVALID", "Refresh token is missing or invalid.")
+        if now - child.issued_at <= timedelta(seconds=REFRESH_REUSE_GRACE_SECONDS):
+            # Concurrent refresh (e.g. two tabs loading at once) racing the same cookie. No new
+            # token is issued here, so the grace window costs nothing security-wise.
+            raise AppError(401, "AUTH_REFRESH_INVALID", "Refresh token is missing or invalid.")
+        # A rotated-away token replayed after the grace window: assume theft, revoke the family.
         auth_repo.revoke_all_active_tokens(session, row.operator_account_id, now)
         session.commit()
         logger.warning("refresh token reuse detected")

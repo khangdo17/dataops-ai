@@ -851,8 +851,8 @@ singleton-by-coordination-protocol. If a future phase needs multiple API
 replicas (e.g., for request-handling throughput), the Scheduler's jobs
 must move behind a Postgres advisory lock keyed per job (`pg_try_advisory_lock`
 on a hash of `(pipeline_id, job_type)`) so only one replica's scheduler
-actually executes a given tick — **not built now**, named here so it is
-not rediscovered as a surprise if replica count ever changes from one.
+actually executes a given tick — **not built now for replicas**, named here so it is
+not rediscovered as a surprise if replica count ever changes from one. *(Phase 1.1 note: a per-job advisory lock now exists in `jobs/runner.py` to arbitrate between scheduler triggers — see §17 / ADR 0007 — but replicas remain unsupported and untested.)*
 
 ### 14.2 Job types and overlap prevention
 
@@ -1096,3 +1096,11 @@ route definitions, not before:
 This mechanism is a Phase 1 deliverable (ROADMAP.md Phase 1's CI-skeleton
 task should reference it), not implemented now — no code exists yet to
 introspect.
+
+## 17. Phase 1.1 deployment and scheduler addendum (2026-12-21)
+
+Design decisions (this section and ADR 0006–0008) versus runtime sources of truth (§16: migrations, OpenAPI, `docker-compose.yml`, workflows, `SCHEDULER_MODE` code) are kept separate: if they disagree, the executable artifact wins and the document is the bug.
+- **§14 amended, not repealed.** The scheduler is still a single owner and MVP is still single-process. What changed: ownership is one of `local` (in-process APScheduler) or `external` (GitHub Actions invoking the job CLI), selected by `SCHEDULER_MODE` and enforced at startup, in the CLI, and by a per-job Postgres advisory lock (ADR 0007). The in-process scheduler is only a true singleton in `local` mode.
+- **Free-cloud topology** (ADR 0006): Vercel Hobby → Render Free (Docker, sleeps) → Neon Free. The API may be asleep; scheduled work must not depend on it.
+- **Module placement:** `dataops_ai/jobs/` (registry, runner, CLI wiring) and `api/scheduler/` sit above the three planes; planes must not import them (static rule R8).
+- **Sleeping backend vs. §13 connector health:** an unobserved window (job delayed/dropped, backend asleep) is `unknown`, never `failed`.

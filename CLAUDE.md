@@ -4,7 +4,7 @@ Guidance for Claude Code sessions working in this repository.
 
 ## Project
 
-DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; Phase 1 (project foundation: auth, health, migrations `0001`, Compose, CI) is implemented but uncommitted pending owner review; see `docs/PHASE1_CONTRACT.md` and `docs/LOCAL_DEVELOPMENT.md`. Migrations and generated OpenAPI are now the executable source of truth. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
+DataOps AI — see `README.md` for the overview and `docs/` for the full design. Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation — see `docs/ARCHITECTURE_REVIEW.md`) are both complete; Phase 1 (project foundation: auth, health, migrations `0001`, Compose, CI) and Phase 1.1 (foundation hardening + zero-cost deployment *design*, ADR 0006–0008) are implemented and committed locally, awaiting owner approval before any push; nothing is deployed and GitHub Actions has never run. See `docs/PHASE1_CONTRACT.md`, `docs/LOCAL_DEVELOPMENT.md`. Migrations and the generated OpenAPI are the executable source of truth; design docs/ADRs explain them. Before writing code, read `docs/SYSTEM_DESIGN.md`, `docs/DATA_MODEL.md`, `docs/API_SPEC.md`, and `docs/adr/0004-public-demo-isolation.md` — they are the authoritative source of truth for structure, not this file.
 
 ## Hard rules (do not violate without explicit user approval)
 
@@ -18,6 +18,10 @@ DataOps AI — see `README.md` for the overview and `docs/` for the full design.
 - The public recruiter demo (`docs/adr/0004-public-demo-isolation.md`) reuses this same simulation isolation verbatim — it must never get its own, second isolation mechanism. The public demo router must have zero import of `data_plane/collectors`, the recovery execute path, or the live investigation-trigger entrypoint; all sample investigations are pre-generated offline and served statically, never a live LLM call per view.
 - Credentials: DataOps AI holds exactly two read-only external credentials (one per source pipeline) plus full control of its own database. Never use or suggest a `service_role` key against either upstream Supabase project.
 - MVP is a hard single-process deployment constraint (`docs/SYSTEM_DESIGN.md` §14) — the in-process scheduler is a true singleton only because of this; do not introduce horizontal replicas without a separately-designed distributed-lock upgrade.
+
+- Deployment budget is **$0/month** (ADR 0006): never provision paid resources; do not provision or deploy anything without explicit approval. Auth is never weakened for hosting convenience (no `SameSite=None`, no wide cookie `Domain`, no wildcard CORS); `APP_ENV=prod` config validation stays.
+- Exactly one scheduler owner per deployment (`SCHEDULER_MODE=local|external`, ADR 0007); jobs are idempotent functions in `dataops_ai/jobs/` run under a per-job advisory lock; planes never import `jobs/` or `api/`. Do not add a keep-alive pinger.
+- OpenAI is the preferred LLM/embedding provider (ADR 0008) behind the provider abstraction; never request, commit or log an API key; the public demo has zero live LLM path.
 
 ## Architecture (see `docs/SYSTEM_DESIGN.md` for full detail)
 

@@ -41,6 +41,12 @@ This mapping is a first cut (`docs/PRD.md` §6, open question #12), not validate
 - **Risks**: none architecture-specific; mainly standard setup risk.
 - **Estimated effort**: 3–5 days.
 
+## Phase 1.1 — Foundation Hardening & Zero-Cost Deployment Architecture ✅ (design + hardening; nothing deployed)
+
+- Delivered: browser-verified auth flows against Compose, drift-checker negative tests, digest-pinned images, refresh-reuse refinement, readiness contract fixed (`not_ready`), job framework + scheduler modes (ADR 0007), prod config validation, deployment design (ADR 0006), OpenAI constraints (ADR 0008).
+- **Not done / not claimed:** no cloud resources provisioned, nothing deployed, GitHub Actions workflow has not run on GitHub, no external-mode cron workflow added.
+- Deployment target is now $0/month (Vercel Hobby + Render Free + Neon Free + GitHub Actions); free-tier limits (cold starts, 100 CU-hours, 15-minute cadence floor) constrain Phase 2–3 design: see ADR 0006.
+
 ## Phase 2 — Metadata Integration & Observability (v0.1)
 
 - **Objective**: implement the Data Plane per `docs/DATA_MODEL.md` and `docs/adr/0002-metadata-integration.md`.
@@ -92,6 +98,8 @@ This mapping is a first cut (`docs/PRD.md` §6, open question #12), not validate
 - **Estimated effort**: 5–8 days.
 
 ## Cross-Phase Notes
+
+- **Free-tier constraints (Phase 1.1):** collectors are jobs in `dataops_ai/jobs/` runnable by either scheduler mode; cadence no tighter than 15 minutes; a missed run is `unknown`, not `failed`; the frontend needs a "waking the service" state (Phase 2 task); the public demo must not depend on the backend being awake (Phase 6).
 
 - Every phase above explicitly carries forward the Phase 0 constraint that DataOps AI must never become a runtime dependency of either existing pipeline — this is re-verified, not just assumed, at the end of Phase 2 and again in Phase 6's security pass.
 - ClickHouse, a dedicated vector DB, Celery, and an agent framework remain explicitly out of scope for all of Phases 1–6 as currently planned; `docs/adr/0001-architecture.md` and `docs/adr/0003-ai-investigation.md` name the volume/complexity conditions under which revisiting them would be justified.

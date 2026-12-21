@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,12 +14,29 @@ from dataops_ai.api.auth.throttle import LoginThrottle
 from dataops_ai.api.config import Settings, get_settings
 from dataops_ai.api.errors import register_exception_handlers
 from dataops_ai.api.middleware import CatchAllMiddleware, RequestIdMiddleware
+from dataops_ai.api.scheduler import maybe_start_scheduler
 from dataops_ai.data_plane.db import make_engine, make_session_factory
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Only SCHEDULER_MODE=local starts an in-process scheduler (single owner, ADR 0007).
+        app.state.scheduler = maybe_start_scheduler(
+            settings,
+            make_engine(settings.database_url_direct or settings.database_url),
+            app.state.session_factory,
+        )
+        try:
+            yield
+        finally:
+            if app.state.scheduler is not None:
+                app.state.scheduler.shutdown(wait=False)
+
     app = FastAPI(
+        lifespan=lifespan,
         title="DataOps AI",
         version=__version__,
         docs_url=None if settings.app_env == "prod" else "/docs",

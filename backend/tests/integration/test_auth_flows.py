@@ -95,12 +95,41 @@ def test_refresh_rotates_and_stores_only_hash(client, make_operator, db):
     assert first.status_code == 200
 
 
+def _age_rotations(db, seconds=60):
+    """Age issued tokens by `seconds` so replays fall outside the reuse grace window."""
+    db.execute(
+        text("update refresh_token set issued_at = issued_at - make_interval(secs => :s)"),
+        {"s": seconds},
+    )
+    db.commit()
+
+
+def test_replay_within_grace_window_is_plain_failure_not_family_revocation(
+    client, make_operator, db
+):
+    make_operator()
+    login(client)
+    old = client.cookies.get("refresh_token", path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 200
+    newest = client.cookies.get("refresh_token", path="/api/v1/auth")
+    client.cookies.clear()
+    client.cookies.set("refresh_token", old, path="/api/v1/auth")
+    r = client.post("/api/v1/auth/refresh", headers=CSRF)
+    assert r.status_code == 401 and r.json()["error"]["code"] == "AUTH_REFRESH_INVALID"
+    assert "set-cookie" not in r.headers  # nothing issued during the grace window
+    # the legitimate newest token still works
+    client.cookies.clear()
+    client.cookies.set("refresh_token", newest, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 200
+
+
 def test_reuse_detection_revokes_everything(client, make_operator, db):
     make_operator()
     login(client)
     old = client.cookies.get("refresh_token", path="/api/v1/auth")
     assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 200
     newest = client.cookies.get("refresh_token", path="/api/v1/auth")
+    _age_rotations(db)
     # attacker replays the rotated-away token
     client.cookies.clear()
     client.cookies.set("refresh_token", old, path="/api/v1/auth")
@@ -118,7 +147,7 @@ def test_reuse_detection_revokes_everything(client, make_operator, db):
     client.cookies.clear()
     client.cookies.set("refresh_token", newest, path="/api/v1/auth")
     r = client.post("/api/v1/auth/refresh", headers=CSRF)
-    assert r.status_code == 401 and r.json()["error"]["code"] == "AUTH_REFRESH_REUSED"
+    assert r.status_code == 401 and r.json()["error"]["code"] == "AUTH_REFRESH_INVALID"
 
 
 def test_reuse_only_affects_that_account(client, make_operator, db):
@@ -183,7 +212,23 @@ def test_logout_revokes_token_and_clears_cookie(client, make_operator, db):
     client.cookies.set("refresh_token", raw, path="/api/v1/auth")
     again = client.post("/api/v1/auth/refresh", headers=CSRF)
     assert again.status_code == 401
-    assert again.json()["error"]["code"] == "AUTH_REFRESH_REUSED"
+    # logout is not theft evidence: plain failure, no family revocation
+    assert again.json()["error"]["code"] == "AUTH_REFRESH_INVALID"
+
+
+def test_replay_after_logout_does_not_revoke_other_sessions(client, make_operator, db):
+    make_operator()
+    r1 = login(client)
+    raw1 = client.cookies.get("refresh_token", path="/api/v1/auth")
+    client.post("/api/v1/auth/logout", headers={**bearer(r1), **CSRF})
+    login(client)  # second session
+    other = client.cookies.get("refresh_token", path="/api/v1/auth")
+    client.cookies.clear()
+    client.cookies.set("refresh_token", raw1, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 401
+    client.cookies.clear()
+    client.cookies.set("refresh_token", other, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh", headers=CSRF).status_code == 200
 
 
 def test_logout_requires_bearer(client, make_operator):

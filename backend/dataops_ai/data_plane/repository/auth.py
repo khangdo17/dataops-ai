@@ -84,3 +84,8 @@ def revoke_all_active_tokens(
         .values(revoked_at=now)
     )
     return result.rowcount or 0
+
+
+def get_rotation_child(session: Session, token_id: uuid.UUID) -> RefreshToken | None:
+    """Token issued when `token_id` was rotated; None if it was revoked by logout/family revoke."""
+    return session.scalar(select(RefreshToken).where(RefreshToken.rotated_from_id == token_id))
