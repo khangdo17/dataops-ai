@@ -1,0 +1,11 @@
+# Scoped allowlist for deliberately fake, labelled test fixtures. Everything else is scanned
+# with the default ruleset (CI scans full history).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test-only fixtures (JWT secret / password constants used by the unit+integration suites)"
+paths = [
+  '''^backend/tests/conftest\.py$''',
+  '''^backend/tests/unit/test_config\.py$''',
+]

@@ -29,8 +29,6 @@ jobs:
       - name: Install backend
         working-directory: backend
         run: uv sync --frozen
-      - name: Import boundaries (static checker + CI invariant tests)
-        run: uvx --with pytest pytest tests/ci -q
       - name: import-linter contracts
         working-directory: backend
         run: uv run lint-imports
@@ -39,6 +37,9 @@ jobs:
         run: uv run alembic upgrade head
       - name: Schema + contract drift checks
         run: uv run --project backend python tools/drift/check_drift.py
+      - name: Architecture invariants + drift negative tests (needs DB)
+        env: { REQUIRE_DB_TESTS: "1" }
+        run: uv run --project backend pytest tests/ci -q
 
   backend:
     name: Backend (lint + tests)

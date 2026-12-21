@@ -312,3 +312,69 @@ def test_login_response_never_exposes_hash(client, make_operator, db):
     h = db.scalar(select(OperatorAccount.password_hash))
     r = login(client)
     assert h not in r.text and h not in r.headers.get("set-cookie", "")
+
+
+def test_concurrent_refresh_with_one_cookie_one_winner_no_cascade(app, make_operator, db):
+    """Two tabs refreshing at the same instant with the same cookie (real concurrency).
+
+    Exactly one rotation succeeds; the loser gets a plain 401 (not REUSED), no session is
+    revoked beyond the rotated token, and the winner's new cookie keeps working.
+    """
+    import threading
+
+    from fastapi.testclient import TestClient
+
+    make_operator()
+    with TestClient(app) as seed:
+        login(seed)
+        raw = seed.cookies.get("refresh_token", path="/api/v1/auth")
+    barrier = threading.Barrier(2)
+    results: list = []
+    errors: list = []
+
+    def worker():
+        try:
+            with TestClient(app) as c:
+                c.cookies.set("refresh_token", raw, path="/api/v1/auth")
+                barrier.wait()
+                r = c.post("/api/v1/auth/refresh", headers=CSRF)
+                set_cookie = r.headers.get("set-cookie", "")
+                new = set_cookie.split("refresh_token=")[1].split(";")[0] if set_cookie else None
+                code = None if r.status_code == 200 else r.json()["error"]["code"]
+                results.append((r.status_code, code, new))
+        except Exception as exc:  # surface thread failures instead of losing them
+            errors.append(repr(exc))
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert errors == []
+    statuses = sorted(r[0] for r in results)
+    assert statuses == [200, 401], results
+    loser = next(r for r in results if r[0] == 401)
+    assert loser[1] == "AUTH_REFRESH_INVALID"
+    winner_cookie = next(r for r in results if r[0] == 200)[2]
+    db.expire_all()
+    active = db.scalar(
+        select(text("count(*)")).select_from(RefreshToken).where(RefreshToken.revoked_at.is_(None))
+    )
+    assert active == 1  # only the winner's new token is live; nothing was cascaded
+    with TestClient(app) as c:
+        c.cookies.set("refresh_token", winner_cookie, path="/api/v1/auth")
+        assert c.post("/api/v1/auth/refresh", headers=CSRF).status_code == 200
+
+
+def test_grace_window_gives_attacker_nothing(client, make_operator, db):
+    """Replaying a just-rotated token inside the grace window must never mint a token."""
+    make_operator()
+    login(client)
+    old = client.cookies.get("refresh_token", path="/api/v1/auth")
+    client.post("/api/v1/auth/refresh", headers=CSRF)
+    before = db.scalar(select(text("count(*)")).select_from(RefreshToken))
+    client.cookies.clear()
+    client.cookies.set("refresh_token", old, path="/api/v1/auth")
+    for _ in range(3):
+        r = client.post("/api/v1/auth/refresh", headers=CSRF)
+        assert r.status_code == 401 and "access_token" not in r.text
+    db.expire_all()
+    assert db.scalar(select(text("count(*)")).select_from(RefreshToken)) == before
