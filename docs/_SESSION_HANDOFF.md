@@ -4,7 +4,7 @@ Persisted at the project owner's request before context compaction risk, so cont
 
 ## Where things stand
 
-Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation) are both **complete and approved** by the project owner. Pre-Phase-1 verification work is in progress now, solo (no teammates spawned), per the owner's explicit instruction to minimize token usage after a prior shared-usage-limit incident. **No application code has been written. No dependencies installed. Nothing pushed to remote.**
+Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review remediation) are both **complete and approved** by the project owner. Pre-Phase-1 verification is also complete and approved: one dedicated commit (`0a850ae`) captures all Phase 0/0.1 docs, the architecture-invariant test specifications, and the design-vs-executable source-of-truth clarification. The agent team (all 7: the original 5 plus the 2 reduced-team members) has been sent graceful shutdown requests and the team is considered wound down — none are owed further work. A Phase 1 implementation plan (team composition, file ownership, task dependencies, integration checkpoints, complexity estimates) has been proposed and is awaiting the owner's approval. **No application code has been written. No dependencies installed. Nothing pushed to remote** (local is 1 commit ahead of `origin/main`, by design — push was never requested).
 
 ## Key architectural decisions (durable — don't re-litigate without a new ADR)
 
@@ -32,22 +32,29 @@ Phase 0 (architecture/planning) and Phase 0.1 (independent architecture review r
 
 Phase 0: all 16 rows. Phase 0.1: all rows 17-45, including the team-lead-owned wrap-up (`docs/ARCHITECTURE_REVIEW.md` compiled with all 9 items RESOLVED; `docs/PRD.md`/`docs/ROADMAP.md`/`CLAUDE.md` updated for revised MVP scope, public-demo isolation, and v0.1-v1.0 incremental release slices).
 
-## In-progress / pending (this pre-Phase-1 step, per the owner's latest approved instructions)
+## Completed (pre-Phase-1 step)
 
-1. ~~Review git diff for consistency~~ — done: only `README.md` modified + `CLAUDE.md`/`docs/` untracked (first substantive commit since the initial scaffold).
-2. **Create one dedicated Phase 0.1 commit, no push** — next action after this file is written; must leave a clean working tree including the Step 4/6 doc edits below.
-3. **Confirm exact Phase 1 scope from `docs/ROADMAP.md`** (not yet restated in the Phase 1 plan output).
-4. ~~Translate architecture invariants into executable acceptance test specifications~~ — done: new section added to `TEST_STRATEGY.md` ("Architecture Invariant Acceptance Tests"), 8 invariants with file/fixture/assertion, explicitly marked not-yet-executable (no Phase 1 code exists).
-5. **Propose a detailed Phase 1 implementation plan** (team composition, file ownership, task dependencies, integration checkpoints, complexity estimates) — not yet written; the next deliverable, to be presented and then held for approval before any implementation code.
-6. ~~Single source of truth for schemas/migrations/API contracts~~ — done: `SYSTEM_DESIGN.md` §16 added (the rule + a Phase 1 CI drift-detection mechanism, specified not built); `DATA_MODEL.md` and `API_SPEC.md` cross-reference it.
+1. ~~Review git diff for consistency~~ — done, clean.
+2. ~~Create one dedicated Phase 0.1 commit, no push~~ — done: `0a850ae`, working tree clean, not pushed.
+3. ~~Confirm exact Phase 1 scope from `docs/ROADMAP.md`~~ — done, restated verbatim to the owner alongside the plan (no scope expansion).
+4. ~~Translate architecture invariants into executable acceptance test specifications~~ — done: new section in `TEST_STRATEGY.md` ("Architecture Invariant Acceptance Tests"), 8 invariants with file/fixture/assertion, explicitly marked not-yet-executable.
+5. ~~Propose a detailed Phase 1 implementation plan~~ — done: presented to the owner (2 implementers + lead, file ownership by module, dependency/checkpoint sequencing, complexity estimates); **awaiting approval**.
+6. ~~Single source of truth for schemas/migrations/API contracts~~ — done: `SYSTEM_DESIGN.md` §16 (rule + Phase 1 CI drift-detection mechanism, specified not built); cross-referenced from `DATA_MODEL.md`/`API_SPEC.md`.
+7. ~~Gracefully shut down all teammates, clean up the agent team~~ — done: `shutdown_request` sent to all 7 (data-engineer, data-architect, backend-engineer, qa-security-engineer, ai-engineer, impl-docs-engineer, qa-security-reviewer). No further work is owed by or assigned to any of them.
 
-## Acceptance criteria for this pre-Phase-1 step (owner's own wording)
+## Pending
 
-- Clean working tree after one dedicated Phase 0.1 commit (no push).
-- Design specs vs. executable sources of truth clearly distinguished, with a drift-detection mechanism specified.
-- This handoff record persisted before compaction risk.
-- Proceed solo — no teammates spawned, no application code, no dependency installs, no push.
-- Present verification results + commit hash + detailed Phase 1 plan, then **stop and wait for approval** before any implementation code.
+- Owner's approval of the proposed Phase 1 plan (team composition/ownership/dependencies/checkpoints) before any implementation code is written.
+- Phase 1 itself has not started. Nothing to pick up mid-flight.
+
+## Acceptance criteria for this pre-Phase-1 step (owner's own wording) — all met
+
+- Clean working tree after one dedicated Phase 0.1 commit (no push). ✅
+- Design specs vs. executable sources of truth clearly distinguished, with a drift-detection mechanism specified. ✅
+- This handoff record persisted before compaction risk. ✅
+- Proceed solo — no teammates spawned, no application code, no dependency installs, no push. ✅
+- Present verification results + commit hash + detailed Phase 1 plan, then stop and wait for approval. ✅ (plan presented; approval pending)
+- Team gracefully shut down once no longer needed. ✅
 
 ## Hard rules still in force (unchanged — see `CLAUDE.md`)
 
