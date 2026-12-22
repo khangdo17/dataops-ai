@@ -1,6 +1,6 @@
 # Bounded live evaluation plan (suite D) — PROPOSAL, nothing here has been run
 
-Status: **not approved, not executed. No key has been requested and no OpenAI request has been made.** It needs the owner's explicit go-ahead, a dedicated key set in the owner's own shell, and a small runner (see "What must be built first").
+Status: **not approved, not executed. No key has been requested and no OpenAI request has been made.** The runner now exists (Phase 4.1) and is tested with fake providers only; owner steps are in `docs/LIVE_EVAL_RUNBOOK.md`. The section "What was built (Phase 4.1)" at the end supersedes any older detail below where they differ (smoke max tokens, stop rules, per-case embedding calls, retrieval calibration).
 
 Data: **synthetic and sanitized only.** Inputs are the repository's own synthetic corpus (`knowledge/**`, `eval/synthetic_history/`, `eval/cases/`, `eval/final/`). No real upstream data, no credentials, no real incidents are used. OpenAI retains abuse-monitoring logs for up to 30 days (docs/AI_MODEL_SELECTION.md), which is acceptable for synthetic data and is why nothing else may be sent.
 
@@ -52,8 +52,18 @@ Root-cause accuracy is scored by the case's expected keywords plus a manual read
 ## Stop conditions (automatic)
 Stop and report if: any reservation is refused or any request ends `uncertain`; a 429 with a spend-limit code appears; two consecutive transport failures; actual cost of the first five calls exceeds 1.5x the estimate; any output cites an evidence id that does not exist more than twice; the configured eval budget is reached. No automatic retry of a stopped run: it needs a fresh owner go-ahead.
 
-## What must be built first (not done; needs approval because it touches live paths)
+## Superseded: what had to be built first (now built, see the next section)
 `eval live` currently refuses and reports "deferred" even when every gate holds. A runner that executes steps 1 to 4 must be added and tested **offline through the fake transport only** (it reuses the machine, ledger and harness), plus a sanitized results writer (no key, no raw prompts beyond the synthetic evidence). Estimated size: a few hundred lines and tests; no new infrastructure.
 
 ## Outputs
 `eval/live_results/<UTC date>.json` (metrics, per-case outcome, token and cost totals; synthetic content only) and a new section in `eval/RESULTS.md`, with the exact model id strings and response `model` values observed. Failures are reported as failures.
+
+## What was built (Phase 4.1) and where it differs from the text above
+`intelligence_plane/eval/live_runner.py` + `live_cli.py`, migration `0008` (`eval_run`, `eval_run_item`), 22 integration tests with fake providers that carry the `openai` ledger label (real PostgreSQL, real reservations, no network, no SDK import: asserted). Commands: `eval live --plan | --rehearsal | --smoke | (default) | --retry-uncertain K | --skip-uncertain K`, `eval live-status`.
+- **Phases:** smoke (separate run), index embeddings, query embeddings, default-model generation, optional comparison. Items are idempotent keys; a done item is immutable (DB trigger); rows are never deleted.
+- **Reservation before call:** worst-case cost of the *estimated* input plus the full output cap, atomic under the ledger advisory lock; refusals mean no call. Caps: daily / monthly / evaluation (ledger), per-run USD, per-run request count.
+- **Pause vs stop:** only the daily limit pauses (resume after the next UTC midnight); monthly, evaluation, run cap, request cap stop. Verified with an injected clock across a UTC day boundary: no request is sent twice.
+- **Interrupted / uncertain:** `sending` items become `uncertain` on resume and are never re-sent automatically; the reservation stays charged; explicit `--retry-uncertain` / `--skip-uncertain` per item. A run lease prevents concurrent resumers. A changed configuration or plan hash is refused.
+- **Stop rules actually implemented:** any uncertain outcome; provider spend-limit error; 2 consecutive transport failures (rate-limit rejections are released, not charged); smoke failure; a settled cost above its reservation (replaces the "first 5 calls > 1.5x" rule, which would need an estimate of typical cost that does not exist yet); more than 2 outputs citing non-existent evidence ids; default phase incomplete before the comparison.
+- **Differences from the plan text:** generation prompts contain no retrieved references (retrieval is scored separately with the real embeddings against `eval/final2`, in the same run), so there is no per-case query embedding; the smoke chat is capped at 300 output tokens (minimum allowed is 16; reasoning needs headroom); comparison uses one non-gated case per scenario (correct root cause, ambiguous, contradictory, injection), not the missing-evidence case, because abstention cases never reach the provider; the retrieval floor is **not** re-calibrated for real embeddings in the runner (the tuned offline defaults are used and the result is reported as is).
+- **Measured cost bound (list prices, 2026-12-22, current corpus):** `eval live --plan --include-comparison` prints about **0.48 USD** worst case for 45 requests (default-model generation 0.149, comparison 0.332, embeddings 0.0004), **0.96 USD** if every item were sent twice; the plan text's 1.52 USD included a more conservative input cap and 2 attempts per request. Actual cost is metered from returned usage and will be lower.
