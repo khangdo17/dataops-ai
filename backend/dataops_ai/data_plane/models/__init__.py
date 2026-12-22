@@ -14,6 +14,8 @@ from dataops_ai.data_plane.models.incidents import (
     IncidentEvent,
 )
 from dataops_ai.data_plane.models.intelligence import (
+    EvalRun,
+    EvalRunItem,
     IncidentResolutionSummary,
     Investigation,
     KnowledgeBaseChunk,
@@ -48,6 +50,8 @@ __all__ = [
     "TERMINAL_STATES",
     "DetectionRuleConfig",
     "DetectionSetting",
+    "EvalRun",
+    "EvalRunItem",
     "Incident",
     "IncidentEvent",
     "CREDENTIAL_KINDS",

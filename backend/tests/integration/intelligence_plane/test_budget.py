@@ -237,13 +237,13 @@ def test_eval_cap_is_inside_the_daily_cap(ip):
         reserve(ip, purpose="eval")
     reserve(ip, purpose="investigation")  # other purposes unaffected by the eval cap
     configure(ip, daily="0.012", monthly="15", eval_="3")
-    ip.q("truncate llm_usage")
+    ip.q("truncate llm_usage cascade")
     reserve(ip, purpose="eval")
     reserve(ip, purpose="eval")
     with pytest.raises(BudgetExhausted, match="daily"):
         reserve(ip, purpose="eval")  # eval budget 3 USD cannot exceed the 0.012 daily cap
     configure(ip, eval_="0")
-    ip.q("truncate llm_usage")
+    ip.q("truncate llm_usage cascade")
     with pytest.raises(BudgetExhausted, match="eval"):
         reserve(ip, purpose="eval")
 

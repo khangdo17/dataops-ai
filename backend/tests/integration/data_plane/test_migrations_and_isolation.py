@@ -24,6 +24,8 @@ PHASE4 = {
     "knowledge_base_chunk",
     "incident_resolution_summary",
     "investigation",
+    "eval_run",
+    "eval_run_item",
     "llm_usage",
     "llm_model_price",
     "llm_setting",
@@ -39,7 +41,7 @@ def test_migration_0002_0003_up_down_up(schema_factory):
         assert set(inspect(engine).get_table_names()) == (
             PHASE1 | PHASE2 | PHASE3 | PHASE4 | {"alembic_version"}
         )
-        assert head_revision() == "0007"
+        assert head_revision() == "0008"
         command.downgrade(cfg, "0005")  # Phase 4 gone, Phase 3 intact
         assert set(inspect(engine).get_table_names()) == (
             PHASE1 | PHASE2 | PHASE3 | {"alembic_version"}

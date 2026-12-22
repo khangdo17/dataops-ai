@@ -419,3 +419,88 @@ class LlmSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now, server_default=text("now()")
     )
+
+
+EVAL_RUN_STATUSES = ("planned", "running", "paused", "completed", "stopped", "failed")
+EVAL_ITEM_STATUSES = ("pending", "sending", "done", "failed", "uncertain", "skipped")
+
+
+class EvalRun(Base):
+    """A resumable evaluation run (migration 0008)."""
+
+    __tablename__ = "eval_run"
+    __table_args__ = (
+        UniqueConstraint("name", name="uq_eval_run_name"),
+        CheckConstraint(_in("status", EVAL_RUN_STATUSES), name="status"),
+        CheckConstraint(_in("kind", ("live", "rehearsal")), name="kind"),
+        CheckConstraint("max_requests > 0 AND max_usd >= 0", name="limits_positive"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="planned", server_default=text("'planned'")
+    )
+    stop_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    plan_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    config: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )
+    max_requests: Mapped[int] = mapped_column(Integer, nullable=False)
+    max_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), nullable=False)
+    resume_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    lease_owner: Mapped[str | None] = mapped_column(Text, nullable=True)
+    lease_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class EvalRunItem(Base):
+    __tablename__ = "eval_run_item"
+    __table_args__ = (
+        UniqueConstraint("run_id", "item_key", name="uq_eval_run_item_run_id_item_key"),
+        CheckConstraint(_in("status", EVAL_ITEM_STATUSES), name="status"),
+        CheckConstraint("status <> 'done' OR result IS NOT NULL", name="done_has_result"),
+        CheckConstraint("attempts >= 0", name="attempts_nonnegative"),
+        Index("ix_eval_run_item_run_id_position", "run_id", "position"),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("eval_run.id"), nullable=False
+    )
+    item_key: Mapped[str] = mapped_column(Text, nullable=False)
+    phase: Mapped[str] = mapped_column(Text, nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending", server_default=text("'pending'")
+    )
+    attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    usage_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("llm_usage.id"), nullable=True
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    input_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    output_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), nullable=True)
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )

@@ -26,6 +26,8 @@ PHASE4_TABLES = {
     "knowledge_base_chunk",
     "incident_resolution_summary",
     "investigation",
+    "eval_run",
+    "eval_run_item",
     "llm_usage",
     "llm_model_price",
     "llm_setting",
@@ -121,7 +123,7 @@ def test_db_constraints(migrated_url):
 
 
 def test_head_revision_matches_migration_file():
-    assert head_revision() == "0007"
+    assert head_revision() == "0008"
 
 
 def test_readyz_ok(client):

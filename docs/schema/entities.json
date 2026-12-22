@@ -1305,6 +1305,180 @@
    ],
    "unique": [],
    "foreign_keys": []
+  },
+  "eval_run": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "name": {
+     "type": "text",
+     "nullable": false
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "stop_reason": {
+     "type": "text",
+     "nullable": true
+    },
+    "plan_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "config": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "max_requests": {
+     "type": "integer",
+     "nullable": false
+    },
+    "max_usd": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "resume_after": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "lease_owner": {
+     "type": "text",
+     "nullable": true
+    },
+    "lease_expires_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "result": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "name"
+    ]
+   ],
+   "foreign_keys": []
+  },
+  "eval_run_item": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "run_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "item_key": {
+     "type": "text",
+     "nullable": false
+    },
+    "phase": {
+     "type": "text",
+     "nullable": false
+    },
+    "position": {
+     "type": "integer",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "attempts": {
+     "type": "integer",
+     "nullable": false
+    },
+    "usage_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "payload": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "result": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "input_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "output_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "cost_usd": {
+     "type": "numeric",
+     "nullable": true
+    },
+    "latency_ms": {
+     "type": "integer",
+     "nullable": true
+    },
+    "error_code": {
+     "type": "text",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "run_id",
+     "item_key"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "run_id"
+     ],
+     "references": "eval_run"
+    },
+    {
+     "columns": [
+      "usage_id"
+     ],
+     "references": "llm_usage"
+    }
+   ],
+   "indexed": [
+    [
+     "run_id",
+     "position"
+    ]
+   ]
   }
  },
  "ignored_tables": [
