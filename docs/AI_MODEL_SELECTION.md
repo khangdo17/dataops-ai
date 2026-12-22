@@ -29,3 +29,46 @@ Worst case per call is what the budget reserves: `max_input_tokens x input price
 - **Structured outputs** (strict JSON Schema): root must be an object, all fields required (optional as nullable), `additionalProperties: false` on every object, no `allOf/not/if/then/else`, limited nesting and size. Refusals arrive as a refusal content part. We validate again server side regardless.
 - **Data handling (verify before live use):** per the data-controls page summary, API data is not used for training by default and abuse-monitoring logs are kept up to 30 days; Zero Data Retention needs OpenAI approval. We send `store: false` and only sanitized, allowlisted evidence.
 - **Unverified:** price staleness (pages carry no date), actual latency, whether Luna honors low reasoning effort well on this task, exact `dimensions` upper bound, rate-limit tier of the owner's account.
+
+---
+
+# Second verification pass (2026-12-22, after Phase 4 implementation)
+
+Method: a fetch agent re-read the official developers.openai.com pages (models, each model page, pricing, embeddings guide and reference, structured-outputs guide, Responses reference, your-data, spend-limits, rate-limits, ChatGPT-credits). Items the agent marked as summaries of a page section (not verbatim) are marked "summary" below. **No API call was made**; the models list endpoint needs a key, so "the id is accepted by the API" is **documented but not call-verified**: the first live step (below) is a ~1-cent smoke call that proves it.
+
+## Exact identifiers (each page's "Model ID" line; code samples exist for `gpt-6.3-astra` (structured-outputs guide) and `gpt-6-luna` (rate-limits and embeddings guides) only)
+`gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-5.4-mini` (dated snapshot `gpt-5.4-mini-2026-03-17`), `gpt-5.6-luna`, `gpt-5.6-sol` (alias `gpt-5.6`), `text-embedding-3-small`, `text-embedding-3-large`. The GPT-6 models and gpt-5.6-* list only the undated alias (no pinned snapshot): behavior can change under the same id, so every evaluation records the date and response `model` string.
+
+## Verified facts per model (USD per 1M tokens: input / cached input / output)
+| model | price | context / max input / max output | structured outputs | reasoning effort | notes |
+|---|---|---|---|---|---|
+| gpt-6-luna | 0.10 / 0.01 / 0.50 | 1.05M / 922K / 128K | listed | none, low, medium (default), high, xhigh, max | "Latest"; Responses + Chat Completions; 2x input / 1.5x output above 272K input |
+| gpt-6.2-sol | 2 / 0.10 / 10 | 1.05M / 922K / 128K | listed | low...max; `none` rejected; default not stated | "Latest" |
+| gpt-6.3-astra | 8 / 0.40 / 40 | 1.05M / 922K / 128K | listed | low...max; default not stated | "Latest"; the docs' flagship and the structured-outputs guide's "start with" model; too expensive for this budget |
+| gpt-5.4-mini | 0.75 / 0.075 / 4.50 | 400K / 272K / 128K | listed | none (default), low...xhigh | no status label; not on the deprecated list |
+| gpt-5.6-luna | 0.20 / 0.02 / 1.20 | 1.05M / 922K / 128K | listed | none...max, default medium | not deprecated; twice Luna-6's input price |
+| gpt-5.6-sol | 5 / 0.50 / 30 | 1.05M / 922K / 128K | listed | none...max, default medium | not deprecated |
+
+The models page says: use GPT-6.3 Astra if unsure where to start; "GPT-6.2 Sol to balance intelligence and cost, or GPT-6 Luna for cost-sensitive, high-volume workloads". **No page calls any model the cheapest suitable one for structured JSON; "cost-efficient default" is our judgment from the price and feature columns.** The price/feature table in `config/llm_prices.json` matches these pages exactly (checked 2026-12-22).
+
+Embeddings: `text-embedding-3-small` $0.02, default 1536 dimensions; `text-embedding-3-large` $0.13, default 3072; the `dimensions` parameter is supported (minimum 1; no maximum stated on the page); 8,192 tokens per input; 1 to 2,048 inputs and 300,000 tokens per request. No newer embedding model is listed (`text-embedding-ada-002`, $0.10, is still listed).
+
+## Recommendation (unchanged by verification)
+1. **Default investigation model: `gpt-6-luna`.** Lowest price among current models that list structured outputs. Risk: it is the most "efficient" tier, so reasoning quality on ambiguous evidence is the thing the live evaluation must measure; fallback `gpt-5.4-mini` (7.5x the input price) or `gpt-6.2-sol`.
+2. **Optional higher-capability model: `gpt-6.2-sol`**, 20x Luna's price, never auto-selected, used only for an explicit operator choice or the small comparison arm of the evaluation.
+3. **Embedding model: `text-embedding-3-small`** (1536 dimensions matches the `vector(1536)` column).
+
+## Structured outputs (guide; the schema-subset paragraph is a summary)
+Request path in the Responses API: `text.format = {type: "json_schema", name, schema, strict: true}` (strict defaults to false in the reference, so it must be set; the client sets it). Root must be an object; all properties required (optional = nullable); `additionalProperties: false` on every object; unsupported: `allOf`, `not`, `dependentRequired`, `dependentSchemas`, `if/then/else`; at most 5,000 properties and 10 nesting levels. A refusal is an output content item of type `refusal`; truncation shows as `status: incomplete` with `incomplete_details.reason: max_output_tokens`. Both are mapped to typed errors in the client.
+
+## Responses API fields the client uses
+`max_output_tokens` (integer, **minimum 16**, counts visible plus reasoning tokens), `reasoning.effort` (default `medium`; accepted values vary by model, so our configured effort `low` is valid for Luna, Sol and mini), `store` (**default true**: the client always sends `false`), usage fields `input_tokens`, `input_tokens_details.cached_tokens`, `output_tokens`, `output_tokens_details.reasoning_tokens` (summary).
+
+## Data retention and handling
+API data is not used to train OpenAI models unless the customer opts in. Abuse-monitoring logs are kept up to 30 days by default. Zero Data Retention needs prior OpenAI approval (sales); with it `store` is treated as false. `/v1/responses`, `/v1/embeddings` and `/v1/chat/completions` are ZDR-eligible; files, batches and conversations are not (we use none of those). With `store: true` (the Responses default) responses are retained 30 days, which is why the client sends `store: false`. Implication for the evaluation: sanitized synthetic data only, accepting up-to-30-day provider-side abuse-monitoring retention.
+
+## Availability / gating
+No page in this pass states an organization-verification or usage-tier requirement for these models. The gpt-5.6-luna page says a rate-limit entry for your tier "does not confirm model access", and the rate-limits page says model access and rate limits are separate. So access is **unconfirmed until the smoke call**. Rate limits depend on the usage tier (tier thresholds are by cumulative purchases) and per-model RPM/TPM tables.
+
+## Spend controls (what to rely on)
+Alerts only notify. Hard limits exist at organization, project and key scope and return HTTP 429 with `organization_spend_limit_exceeded`, `project_spend_limit_exceeded` or `api_key_spend_limit_exceeded`; the page states enforcement "is not instantaneous, so recorded spend can slightly exceed the configured amount". A separate tier-based approved usage limit returns `organization_usage_limit_exceeded`. Exhausted prepaid credits return 429 `credit_balance_exhausted`. **Not found on the pages read:** whether purchased credits expire, and the auto-recharge defaults (the page about promotional ChatGPT credits says unused ones expire at the end of the billing cycle, which is a different product); **the owner should check the expiry and auto-recharge settings of the existing 300 USD credits in the billing dashboard before the evaluation and turn auto-recharge off.** Batch and Flex are priced at 50% of Standard (not used here).
