@@ -199,15 +199,19 @@ def index_sources(
     return rep
 
 
-def embed_missing(session: Session, embedder: Embedder, *, now: Callable[[], datetime]) -> int:
+def embed_missing(
+    session: Session,
+    embedder: Embedder,
+    *,
+    now: Callable[[], datetime],
+    purpose: str = "embedding_index",
+) -> int:
     """Embed only rows lacking an embedding from this model/dimension (cost via the ledger)."""
     todo = repo.rows_needing_embedding(session, embedder.model, embedder.dimensions)
     done = 0
     for i in range(0, len(todo), BATCH):
         batch = todo[i : i + BATCH]
-        res = embed_texts(
-            session, embedder, [t for _, _, t in batch], purpose="embedding_index", now=now
-        )
+        res = embed_texts(session, embedder, [t for _, _, t in batch], purpose=purpose, now=now)
         for (table, rid, _), vec in zip(batch, res.vectors, strict=True):
             repo.set_embedding(session, table, rid, vec, embedder.model, embedder.dimensions)
         session.commit()

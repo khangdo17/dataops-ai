@@ -171,6 +171,25 @@ def run_case(
     return rec
 
 
+class _RawReplay:
+    """LLMClient stand-in that returns an already-obtained provider output (live results)."""
+
+    provider = "replay"
+
+    def __init__(self, raw: dict[str, Any]) -> None:
+        self._raw = raw
+
+    def generate(self, request: LLMRequest) -> Any:
+        from dataops_ai.intelligence_plane.providers.protocols import LLMResult, ProviderUsage
+
+        return LLMResult(self._raw, ProviderUsage())
+
+
+def record_from_raw(case: dict[str, Any], raw: dict[str, Any]) -> CaseRecord:
+    """Score a provider output as suite C scores the offline one (validator, cap, checks)."""
+    return run_case(case, _RawReplay(raw))  # type: ignore[arg-type]
+
+
 def _checks(exp: dict[str, Any], rec: CaseRecord) -> dict[str, bool]:
     text = rec.text.lower()
     checks = {

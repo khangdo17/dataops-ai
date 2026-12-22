@@ -193,12 +193,20 @@ def test_eval_live_refuses_without_every_gate_and_never_calls_a_provider(ip, mon
         "BUDGET_EXHAUSTED",
         "EVAL_BUDGET_NOT_SET",
     } <= set(out.replace("REFUSED: live evaluation needs every gate: ", "").split(", "))
-    # even with every gate satisfied it is deferred in this phase: still no provider call, no ledger row
+    # with every gate satisfied the runner starts, but only ever with the injected fakes here
     monkeypatch.setenv("OPENAI_API_KEY", "fake-not-a-key")
     configure(ip)
-    code, out = cli(ip, "eval", "live", "--i-approve-live-spend", settings=live_cfg())
-    assert code == 2 and "deferred" in out and "no provider call was made" in out
-    assert ip.scalar("select count(*) from llm_usage") == 0
+    import dataops_ai.intelligence_plane.providers.factory as factory_mod
+
+    from .fakes import FakeLLM
+    from .test_live_runner import SMOKE_OK, FakeEmbedder
+
+    fake = FakeLLM([SMOKE_OK])
+    monkeypatch.setattr(factory_mod, "make_llm", lambda _s: fake)
+    monkeypatch.setattr(factory_mod, "make_embedder", lambda _s: FakeEmbedder())
+    code, out = cli(ip, "eval", "live", "--smoke", "--i-approve-live-spend", settings=live_cfg())
+    assert code == 0 and "completed" in out, out
+    assert len(fake.calls) == 1 and ip.scalar("select count(*) from llm_usage") == 2
     code, out = cli(
         ip, "eval", "live", "--i-approve-live-spend", settings=cfg()
     )  # provider offline
@@ -246,3 +254,27 @@ def test_cli_end_to_end_via_subprocess_wiring(ip):
         ).stdout
     )
     assert MODEL and OfflineEmbedder
+
+
+def test_eval_live_plan_makes_no_call_and_writes_nothing(ip, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    configure(ip)
+    code, out = cli(
+        ip, "eval", "live", "--plan", "--repo-root", str(REPO)
+    )  # no flag, no key needed
+    assert code == 0 and "plan only" in out and "worst_case_usd_single_pass" in out, out
+    assert ip.scalar("select count(*) from eval_run") == 0
+    assert ip.scalar("select count(*) from llm_usage") == 0
+
+
+def test_eval_live_rehearsal_runs_offline_without_gates_and_reports_status(ip, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    ip.q("delete from llm_setting")
+    code, out = cli(ip, "eval", "live", "--rehearsal", "--repo-root", str(REPO))
+    assert code == 0 and "completed" in out, out
+    assert ip.scalar("select count(*) from llm_usage where provider <> 'offline'") == 0
+    assert ip.scalar("select coalesce(sum(actual_usd),0) from llm_usage") == 0
+    code, out = cli(ip, "eval", "live", "--rehearsal", "--repo-root", str(REPO))  # resume: no-op
+    assert code == 0 and "resuming" in out
+    code, out = cli(ip, "eval", "live-status")
+    assert code == 0 and '"status": "completed"' in out and '"kind": "rehearsal"' in out

@@ -99,9 +99,9 @@ def reserve(
     d0, d1 = day_window(now)
     m0, m1 = month_window(now)
     if repo.spend_between(session, d0, d1) + worst > daily:
-        raise BudgetExhausted("daily budget would be exceeded")
+        raise BudgetExhausted("daily budget would be exceeded", scope="daily")
     if repo.spend_between(session, m0, m1) + worst > monthly:
-        raise BudgetExhausted("monthly budget would be exceeded")
+        raise BudgetExhausted("monthly budget would be exceeded", scope="monthly")
     if purpose == "eval":
         eval_cap = Decimal(setting.eval_budget_usd)
         epoch = datetime(2000, 1, 1, tzinfo=UTC)
@@ -111,7 +111,7 @@ def reserve(
             repo.spend_between(session, epoch, now + timedelta(days=1), purpose="eval") + worst
             > eval_cap
         ):
-            raise BudgetExhausted("eval budget would be exceeded")
+            raise BudgetExhausted("eval budget would be exceeded", scope="eval")
     row = LlmUsage(
         investigation_id=investigation_id,
         purpose=purpose,

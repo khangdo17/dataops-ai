@@ -24,7 +24,7 @@ from dataops_ai.data_plane.repository import intelligence as repo
 from dataops_ai.data_plane.repository import registry as registry_repo
 from dataops_ai.intelligence_plane.budget import ledger
 from dataops_ai.intelligence_plane.budget.errors import BudgetError
-from dataops_ai.intelligence_plane.eval import harness
+from dataops_ai.intelligence_plane.eval import harness, live_cli
 from dataops_ai.intelligence_plane.investigation.runtime import IntelligenceRuntime
 from dataops_ai.intelligence_plane.investigation.service import live_blockers
 from dataops_ai.intelligence_plane.providers.factory import make_embedder
@@ -85,7 +85,7 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
     kb.add_argument("--repo-root", default=None)
 
     ev = sub.add_parser("eval", help="evaluation suites (reported separately)")
-    ev.add_argument("suite", choices=["retrieval", "offline", "live"])
+    ev.add_argument("suite", choices=["retrieval", "offline", "live", "live-status"])
     ev.add_argument("--repo-root", default=None)
     ev.add_argument("--i-approve-live-spend", dest="approve_live", action="store_true")
     ev.add_argument("--json", action="store_true")
@@ -100,6 +100,8 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="retrieval only: use eval/retrieval_cases_heldout.json (informational)",
     )
+
+    live_cli.add_arguments(ev)
 
     iv = sub.add_parser("investigation", help="reconcile orphans / run pending investigations")
     iv.add_argument("action", choices=["reconcile", "run"])
@@ -331,30 +333,12 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
 
 
 def _eval_live(args, factory, settings, out: Out, clock) -> int:
-    """Suite D is deferred. This command only ever REFUSES or reports it is not implemented; it
-    makes no provider call in any branch."""
-    from dataops_ai.intelligence_plane.providers.openai_client import api_key_present
-
-    reasons: list[str] = []
-    if not args.approve_live:
-        reasons.append("MISSING_FLAG --i-approve-live-spend")
-    if not settings.intelligence_enabled:
-        reasons.append("INTELLIGENCE_DISABLED")
-    if not api_key_present():
-        reasons.append("NO_API_KEY")
-    with factory() as s:
-        reasons += [r for r in live_blockers(s, settings, clock()) if r not in reasons]
-        setting = repo.get_setting(s)
-        if setting is None or Decimal(setting.eval_budget_usd) <= 0:
-            reasons.append("EVAL_BUDGET_NOT_SET")
-    if reasons:
-        out("REFUSED: live evaluation needs every gate: " + ", ".join(reasons))
-        return 1
-    out(
-        "live evaluation is deferred for this phase (docs/PHASE4_CONTRACT.md section 11, suite D): "
-        "not implemented, no provider call was made"
-    )
-    return 2
+    """Suite D. ``--plan`` / ``--rehearsal`` never use a provider key; a real run needs every gate
+    (see ``live_cli``) and is refused otherwise, before any provider object is built."""
+    root = find_repo_root(args.repo_root)
+    if args.suite == "live-status":
+        return live_cli.eval_live_status(args, factory, out)
+    return live_cli.eval_live(args, factory, settings, out, clock, root)
 
 
 # ------------------------------------------------------------------------- investigation

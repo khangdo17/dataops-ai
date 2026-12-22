@@ -25,6 +25,13 @@ class NoPrice(BudgetError):
 
 class BudgetExhausted(BudgetError):
     code = "BUDGET_EXHAUSTED"
+    #: which limit refused: ``daily`` (clears at 00:00 UTC), ``monthly``, ``eval`` (cumulative cap)
+    #: or ``config`` (a limit is 0 / unset). Callers that can wait use it to pause vs stop.
+    scope = "config"
+
+    def __init__(self, detail: str = "", *, scope: str = "config") -> None:
+        super().__init__(detail)
+        self.scope = scope
 
 
 class AdmissionRejected(BudgetError):
