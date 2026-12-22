@@ -4,7 +4,7 @@ Persisted at the project owner's request before context compaction risk, so cont
 
 ## Where things stand
 
-Phases 0, 0.1, 1, 1.1, 2 and 3 are **merged to `main`** (PRs #1-#3; CI green on each). **Phase 4 (AI investigation and RAG) is committed locally on `feature/phase-4-ai-investigation`, not pushed, no PR.** Offline provider and synthetic fixtures only: **no live OpenAI call has ever been made, no key was requested, nothing is deployed, and GitHub Actions has not run on Phase 4.**
+Phases 0, 0.1, 1, 1.1, 2 and 3 are **merged to `main`** (PRs #1-#3; CI green on each). **Phase 4 (AI investigation and RAG) is open as PR #4 (https://github.com/khangdo17/dataops-ai/pull/4), not merged**; all six GitHub Actions jobs passed on head `9c865e5` (backend, frontend, import boundaries and drift, compose smoke, secret scan, collection rehearsal). Offline provider and synthetic fixtures only: **no live OpenAI call has ever been made, no key was requested, nothing is deployed, and GitHub Actions has not run on Phase 4.**
 
 Read first: `docs/PHASE4_CONTRACT.md`, ADR 0012 (operator-triggered only: a deliberate deviation from the roadmap; budget ledger; cache rules; honest record of how the offline results were obtained), `docs/AI_MODEL_SELECTION.md` (proposed models and prices, **awaiting owner approval before any live call**), `eval/thresholds.json` (frozen before evaluation).
 
