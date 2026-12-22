@@ -19,6 +19,15 @@ PHASE2 = {
 
 
 PHASE3 = {"incident", "incident_event", "detection_rule_config", "detection_setting"}
+PHASE4 = {
+    "knowledge_base_document",
+    "knowledge_base_chunk",
+    "incident_resolution_summary",
+    "investigation",
+    "llm_usage",
+    "llm_model_price",
+    "llm_setting",
+}
 
 
 def test_migration_0002_0003_up_down_up(schema_factory):
@@ -28,9 +37,14 @@ def test_migration_0002_0003_up_down_up(schema_factory):
     try:
         command.upgrade(cfg, "head")
         assert set(inspect(engine).get_table_names()) == (
+            PHASE1 | PHASE2 | PHASE3 | PHASE4 | {"alembic_version"}
+        )
+        assert head_revision() == "0007"
+        command.downgrade(cfg, "0005")  # Phase 4 gone, Phase 3 intact
+        assert set(inspect(engine).get_table_names()) == (
             PHASE1 | PHASE2 | PHASE3 | {"alembic_version"}
         )
-        assert head_revision() == "0005"
+        command.upgrade(cfg, "head")
         command.downgrade(cfg, "0003")  # Phase 3 gone, Phase 2 intact
         assert set(inspect(engine).get_table_names()) == PHASE1 | PHASE2 | {"alembic_version"}
         assert "connector_unavailable_threshold" not in {

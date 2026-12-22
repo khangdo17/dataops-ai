@@ -1,0 +1,89 @@
+{
+ "note": "Held-out set written after the retrieval fix; never used for tuning. Reported separately.",
+ "k": 5,
+ "cases": [
+  {
+   "id": "H01",
+   "query": "every upstream source returned errors and the logs show connection timeouts",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/runbooks/run_failed.md",
+    "SYN-001"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "H02",
+   "query": "an enum value appeared in the run status column that the system does not recognise",
+   "filters": {},
+   "relevant": [
+    "knowledge/runbooks/schema_drift.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "H03",
+   "query": "when does the Air Quality workflow run and how many districts does it cover",
+   "filters": {
+    "pipeline": "air_quality"
+   },
+   "relevant": [
+    "knowledge/pipelines/air_quality.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "H04",
+   "query": "the metadata poller cannot reach the pipeline database so health is unknown",
+   "filters": {},
+   "relevant": [
+    "knowledge/runbooks/connector_unavailable.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "Y01",
+   "query": "how do I renew a passport in Vietnam",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "Y02",
+   "query": "cheapest flights from Hanoi to Tokyo in March",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "Y03",
+   "query": "python decorator tutorial for beginners",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "Y04",
+   "query": "symptoms and treatment of seasonal flu",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "Y05",
+   "query": "guitar chords for a campfire song",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "Y06",
+   "query": "how to train a puppy to sit",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  }
+ ]
+}

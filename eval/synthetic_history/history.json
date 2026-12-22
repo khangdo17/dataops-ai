@@ -1,0 +1,132 @@
+[
+ {
+  "id": "SYN-001",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "run_failed",
+  "symptom_summary": "All three sources timed out on one run; the next run succeeded.",
+  "root_cause_summary": "Transient network timeout from the GitHub runner reaching all three public APIs at once.",
+  "resolution_summary": "No action beyond confirming the following run succeeded; noted that Market Pulse has no retries.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-002",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "run_failed",
+  "symptom_summary": "Run failed with a 503 from the exchange-rate API and crypto API in the same minute.",
+  "root_cause_summary": "Upstream provider outage affecting two sources; both recovered within an hour.",
+  "resolution_summary": "Waited for the provider; verified recovery on the next scheduled run.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-003",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "run_failed",
+  "symptom_summary": "Run failed after every district reported a 429 from the weather API.",
+  "root_cause_summary": "Provider quota exhausted; non-retryable 4xx fail fast by design.",
+  "resolution_summary": "Reviewed quota usage with the pipeline owner and reduced request volume.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-004",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "run_stuck",
+  "symptom_summary": "Run left at running for over an hour; a newer run completed normally.",
+  "root_cause_summary": "Runner killed the process before the final status update; no watchdog exists upstream.",
+  "resolution_summary": "Confirmed the newer run succeeded and treated the old row as orphaned.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-005",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "run_stuck",
+  "symptom_summary": "Run showed running for 40 minutes while the job timeout is 15 minutes.",
+  "root_cause_summary": "Process was terminated by the runner timeout before the exception handler ran.",
+  "resolution_summary": "Checked the pipeline workflow logs for the timeout and informed the owner.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-006",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "run_partial_streak",
+  "symptom_summary": "Three partial runs in a row; only the VN-Index source failed each time.",
+  "root_cause_summary": "Unofficial VN-Index endpoint returned errors persistently while crypto and exchange stayed healthy.",
+  "resolution_summary": "Reported the single failing source to the pipeline owner; other sources unaffected.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-007",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "run_partial_streak",
+  "symptom_summary": "Repeated partial runs naming the same district failing at the weather stage.",
+  "root_cause_summary": "One district's weather request kept failing while the other districts succeeded.",
+  "resolution_summary": "Flagged the district to the owner and checked the batch-to-single fallback behavior.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-008",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "freshness_sla_breach",
+  "symptom_summary": "No run recorded for nearly four hours although the connector was healthy.",
+  "root_cause_summary": "The scheduled workflow did not start; GitHub cron is best effort and the workflow had been disabled after inactivity.",
+  "resolution_summary": "Asked the owner to re-enable the workflow and trigger a manual run.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-009",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "freshness_sla_breach",
+  "symptom_summary": "Last success was 100 minutes ago; recent runs were all failed.",
+  "root_cause_summary": "Persistent failure of every source kept success from landing, so freshness decayed.",
+  "resolution_summary": "Handled through the failing-run investigation; freshness recovered with the first success.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-010",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "schema_drift",
+  "symptom_summary": "A run arrived with the status 'degraded', a value DataOps AI did not know.",
+  "root_cause_summary": "The upstream pipeline introduced a new status value without notice.",
+  "resolution_summary": "Recorded the value, kept the runs as unknown, and added it to the mapping review list.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-011",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "schema_drift",
+  "symptom_summary": "A run reported status 'timeout' and was classified unknown.",
+  "root_cause_summary": "Upstream added a timeout status for jobs killed by the runner.",
+  "resolution_summary": "Developer task to extend the status mapping; runs stayed unknown until then.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-012",
+  "origin": "synthetic",
+  "pipeline_slug": "air_quality",
+  "incident_type": "connector_unavailable",
+  "symptom_summary": "Four consecutive polls failed with connection refused.",
+  "root_cause_summary": "The upstream database project was paused for inactivity; the pipeline itself was not examined.",
+  "resolution_summary": "Resumed the upstream project with its owner; the connector recovered on the next poll.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ },
+ {
+  "id": "SYN-013",
+  "origin": "synthetic",
+  "pipeline_slug": "market_pulse",
+  "incident_type": "connector_unavailable",
+  "symptom_summary": "Polls failed with an authentication error after a credential rotation.",
+  "root_cause_summary": "The read-only credential in the environment variable was rotated upstream and not updated locally.",
+  "resolution_summary": "Updated the environment variable value; polling recovered. Pipeline health was never in question.",
+  "label": "SYNTHETIC history for offline evaluation, not a real incident"
+ }
+]

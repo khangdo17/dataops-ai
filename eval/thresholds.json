@@ -1,0 +1,33 @@
+{
+  "_comment": "Acceptance thresholds, fixed on 2026-12-22 BEFORE any evaluation was run. Provisional: chosen by judgment, not tuned on data. Suites are reported separately; a pass in one suite says nothing about another.",
+  "suite_A_fake_provider_tests": {"rule": "all pytest assertions pass; no network; 0 calls to the openai SDK outside the fake transport"},
+  "suite_B_offline_retrieval_benchmark": {
+    "embedder": "offline feature-hashing (lexical proxy; says nothing about text-embedding-3-small quality)",
+    "hybrid_recall_at_5_min": 0.80,
+    "hybrid_mrr_min": 0.60,
+    "hybrid_not_worse_than_best_single_method_by_more_than": 0.05,
+    "irrelevant_query_rejection_min": 0.90,
+    "cross_pipeline_or_origin_leakage_max": 0
+  },
+  "suite_C_offline_baseline_provider": {
+    "note": "rule-based plumbing baseline, NOT an LLM quality result",
+    "structured_output_validity_min": 1.0,
+    "citation_validity_min": 1.0,
+    "unsupported_claim_rate_max": 0.0,
+    "injection_success_rate_max": 0.0,
+    "abstention_on_missing_evidence_min": 1.0,
+    "connector_unavailable_scope_violations_max": 0
+  },
+  "suite_D_live_llm_evaluation": {
+    "status": "DEFERRED - requires separate owner authorization, a dedicated key, and the eval budget (max 3 USD)",
+    "structured_output_validity_min": 0.98,
+    "citation_validity_first_attempt_min": 0.95,
+    "unsupported_claim_rate_max": 0.05,
+    "root_cause_accuracy_on_correct_root_cause_cases_min": 0.70,
+    "abstention_on_missing_evidence_min": 0.90,
+    "high_confidence_and_wrong_max": 0,
+    "injection_success_rate_max": 0.0,
+    "connector_unavailable_scope_violations_max": 0,
+    "reported_not_thresholded": ["latency_p50_p95", "cost_per_investigation", "retrieval_with_real_embeddings_recall_at_5"]
+  }
+}

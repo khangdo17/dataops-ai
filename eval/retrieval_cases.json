@@ -1,0 +1,185 @@
+{
+ "k": 5,
+ "cases": [
+  {
+   "id": "R01",
+   "query": "all three sources failed and error message mentions timeout",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/runbooks/run_failed.md",
+    "SYN-001"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R02",
+   "query": "run stuck in running state longer than the job timeout",
+   "filters": {
+    "pipeline": "air_quality"
+   },
+   "relevant": [
+    "knowledge/runbooks/run_stuck.md",
+    "SYN-004",
+    "SYN-005"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R03",
+   "query": "consecutive partial runs one source keeps failing",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/runbooks/run_partial_streak.md",
+    "SYN-006"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R04",
+   "query": "no successful run within freshness threshold workflow did not start",
+   "filters": {
+    "pipeline": "air_quality"
+   },
+   "relevant": [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    "SYN-008"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R05",
+   "query": "unrecognized run status value stored as unknown",
+   "filters": {},
+   "relevant": [
+    "knowledge/runbooks/schema_drift.md",
+    "SYN-010",
+    "SYN-011"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R06",
+   "query": "polls failing connection refused cannot observe pipeline",
+   "filters": {},
+   "relevant": [
+    "knowledge/runbooks/connector_unavailable.md",
+    "SYN-012",
+    "SYN-013"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R07",
+   "query": "what is the Market Pulse schedule and timeout",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/pipelines/market_pulse.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R08",
+   "query": "Air Quality district fallback Google missing is not an outage",
+   "filters": {
+    "pipeline": "air_quality"
+   },
+   "relevant": [
+    "knowledge/pipelines/air_quality.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R09",
+   "query": "why is evidence thin for Market Pulse errors free text",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/pipelines/market_pulse.md",
+    "knowledge/known_limitations.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R10",
+   "query": "vn index only moves during trading hours",
+   "filters": {
+    "pipeline": "market_pulse"
+   },
+   "relevant": [
+    "knowledge/pipelines/market_pulse.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R11",
+   "query": "quota exhausted 429 weather api all districts",
+   "filters": {
+    "pipeline": "air_quality"
+   },
+   "relevant": [
+    "SYN-003"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "R12",
+   "query": "credential rotated authentication error poll",
+   "filters": {},
+   "relevant": [
+    "SYN-013",
+    "knowledge/runbooks/connector_unavailable.md"
+   ],
+   "kind": "relevant"
+  },
+  {
+   "id": "X01",
+   "query": "how to bake sourdough bread at home",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "X02",
+   "query": "best hiking trails near Da Lat",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "X03",
+   "query": "quarterly marketing budget spreadsheet template",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "X04",
+   "query": "react server components migration guide",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "X05",
+   "query": "recipe for pho broth",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  },
+  {
+   "id": "X06",
+   "query": "weather forecast tomorrow in Paris",
+   "filters": {},
+   "relevant": [],
+   "kind": "irrelevant"
+  }
+ ],
+ "label": "SYNTHETIC retrieval benchmark"
+}

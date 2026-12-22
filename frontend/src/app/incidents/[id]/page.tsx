@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
+import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
 import { SeverityBadge } from "@/components/SeverityBadge";
@@ -252,6 +253,7 @@ function Detail({ id }: { id: string }) {
             <Evidence evidence={incident.evidence} />
           </section>
           {hasRole(user, "operator") && <Actions incident={incident} onChanged={onChanged} />}
+          <InvestigationPanel incidentId={id} />
           <Timeline id={id} version={version} />
         </>
       )}

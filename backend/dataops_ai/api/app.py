@@ -15,10 +15,29 @@ from dataops_ai.api.config import Settings, get_settings
 from dataops_ai.api.errors import register_exception_handlers
 from dataops_ai.api.middleware import CatchAllMiddleware, RequestIdMiddleware
 from dataops_ai.api.routers import incidents as incidents_router
+from dataops_ai.api.routers import investigations as investigations_router
 from dataops_ai.api.routers import metrics as metrics_router
 from dataops_ai.api.routers import pipelines as pipelines_router
 from dataops_ai.api.scheduler import maybe_start_scheduler
 from dataops_ai.data_plane.db import make_engine, make_session_factory
+
+
+def _start_intelligence_runtime(settings: Settings, session_factory):
+    """Start the worker pool only when INTELLIGENCE_ENABLED; never otherwise.
+
+    The runtime module ships with the AI plane's execution layer; until it exists the API
+    still serves reads and reports the plane as unable to run.
+    """
+    if not settings.intelligence_enabled:
+        return None
+    try:
+        from dataops_ai.intelligence_plane.investigation.runtime import IntelligenceRuntime
+    except ImportError:
+        return None
+    runtime = IntelligenceRuntime(session_factory, settings)
+    runtime.reconcile()  # startup orphan reconciliation
+    runtime.start()
+    return runtime
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -32,9 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             make_engine(settings.database_url_direct or settings.database_url),
             app.state.session_factory,
         )
+        app.state.intel_runtime = _start_intelligence_runtime(settings, app.state.session_factory)
         try:
             yield
         finally:
+            if app.state.intel_runtime is not None:
+                app.state.intel_runtime.stop()
             if app.state.scheduler is not None:
                 app.state.scheduler.shutdown(wait=False)
 
@@ -69,4 +91,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(pipelines_router.router, prefix="/api/v1")
     app.include_router(metrics_router.router, prefix="/api/v1")
     app.include_router(incidents_router.router, prefix="/api/v1")
+    app.include_router(investigations_router.router, prefix="/api/v1")
     return app

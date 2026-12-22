@@ -1,5 +1,5 @@
 {
- "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync + Phase 3 incidents/detection config). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
+ "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync + Phase 3 incidents/detection config + Phase 4 knowledge base/investigation/LLM ledger). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
  "source_doc": "docs/DATA_MODEL.md",
  "tables": {
   "operator_account": {
@@ -741,6 +741,557 @@
      "nullable": false
     },
     "run_age_limit_seconds": {
+     "type": "integer",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "foreign_keys": []
+  },
+  "knowledge_base_document": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "corpus": {
+     "type": "text",
+     "nullable": false
+    },
+    "source_type": {
+     "type": "text",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "source_path": {
+     "type": "text",
+     "nullable": false
+    },
+    "title": {
+     "type": "text",
+     "nullable": false
+    },
+    "content_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "last_refreshed_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "corpus",
+     "source_path"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id"
+     ],
+     "references": "pipeline"
+    }
+   ]
+  },
+  "knowledge_base_chunk": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "document_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "chunk_index": {
+     "type": "integer",
+     "nullable": false
+    },
+    "heading_breadcrumb": {
+     "type": "text",
+     "nullable": false
+    },
+    "chunk_text": {
+     "type": "text",
+     "nullable": false
+    },
+    "chunk_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "token_count": {
+     "type": "integer",
+     "nullable": false
+    },
+    "embedding": {
+     "type": "vector",
+     "nullable": true
+    },
+    "embedding_model": {
+     "type": "text",
+     "nullable": true
+    },
+    "embedding_dimensions": {
+     "type": "integer",
+     "nullable": true
+    },
+    "tsv": {
+     "type": "tsvector",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "document_id",
+     "chunk_index"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "document_id"
+     ],
+     "references": "knowledge_base_document"
+    }
+   ],
+   "indexed": [
+    [
+     "document_id"
+    ]
+   ]
+  },
+  "incident_resolution_summary": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "origin": {
+     "type": "text",
+     "nullable": false
+    },
+    "incident_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "pipeline_slug": {
+     "type": "text",
+     "nullable": false
+    },
+    "incident_type": {
+     "type": "text",
+     "nullable": false
+    },
+    "symptom_summary": {
+     "type": "text",
+     "nullable": false
+    },
+    "root_cause_summary": {
+     "type": "text",
+     "nullable": false
+    },
+    "resolution_summary": {
+     "type": "text",
+     "nullable": false
+    },
+    "content_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "embedding": {
+     "type": "vector",
+     "nullable": true
+    },
+    "embedding_model": {
+     "type": "text",
+     "nullable": true
+    },
+    "embedding_dimensions": {
+     "type": "integer",
+     "nullable": true
+    },
+    "tsv": {
+     "type": "tsvector",
+     "nullable": false
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "origin",
+     "content_hash"
+    ],
+    [
+     "incident_id"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "incident_id"
+     ],
+     "references": "incident"
+    }
+   ]
+  },
+  "investigation": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "incident_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "trigger": {
+     "type": "text",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "outcome": {
+     "type": "text",
+     "nullable": true
+    },
+    "requested_by": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "provider": {
+     "type": "text",
+     "nullable": false
+    },
+    "model": {
+     "type": "text",
+     "nullable": false
+    },
+    "prompt_version": {
+     "type": "text",
+     "nullable": false
+    },
+    "schema_version": {
+     "type": "text",
+     "nullable": false
+    },
+    "corpus_version": {
+     "type": "text",
+     "nullable": false
+    },
+    "evidence_snapshot_hash": {
+     "type": "text",
+     "nullable": false
+    },
+    "cache_key": {
+     "type": "text",
+     "nullable": false
+    },
+    "evidence": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "retrieved": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "result": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "citation_validation": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "confidence_level": {
+     "type": "text",
+     "nullable": true
+    },
+    "uncertainty_reason": {
+     "type": "text",
+     "nullable": true
+    },
+    "error_code": {
+     "type": "text",
+     "nullable": true
+    },
+    "error_detail": {
+     "type": "text",
+     "nullable": true
+    },
+    "attempt_count": {
+     "type": "integer",
+     "nullable": false
+    },
+    "provider_calls": {
+     "type": "integer",
+     "nullable": false
+    },
+    "lease_expires_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "heartbeat_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "started_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "completed_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "latency_ms": {
+     "type": "integer",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "incident_id",
+      "is_simulated"
+     ],
+     "references": "incident"
+    },
+    {
+     "columns": [
+      "requested_by"
+     ],
+     "references": "operator_account"
+    }
+   ],
+   "indexed": [
+    [
+     "incident_id",
+     "created_at"
+    ]
+   ]
+  },
+  "llm_usage": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "investigation_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "purpose": {
+     "type": "text",
+     "nullable": false
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false
+    },
+    "provider": {
+     "type": "text",
+     "nullable": false
+    },
+    "model": {
+     "type": "text",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "reserved_usd": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "actual_usd": {
+     "type": "numeric",
+     "nullable": true
+    },
+    "overrun": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "input_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "cached_input_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "output_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "reasoning_tokens": {
+     "type": "integer",
+     "nullable": true
+    },
+    "price_snapshot": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "latency_ms": {
+     "type": "integer",
+     "nullable": true
+    },
+    "outcome": {
+     "type": "text",
+     "nullable": true
+    },
+    "error_code": {
+     "type": "text",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "settled_at": {
+     "type": "timestamptz",
+     "nullable": true
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "investigation_id"
+     ],
+     "references": "investigation"
+    }
+   ],
+   "indexed": [
+    [
+     "created_at"
+    ]
+   ]
+  },
+  "llm_model_price": {
+   "columns": {
+    "model": {
+     "type": "text",
+     "nullable": false
+    },
+    "kind": {
+     "type": "text",
+     "nullable": false
+    },
+    "input_per_mtok": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "cached_input_per_mtok": {
+     "type": "numeric",
+     "nullable": true
+    },
+    "output_per_mtok": {
+     "type": "numeric",
+     "nullable": true
+    },
+    "as_of": {
+     "type": "date",
+     "nullable": false
+    },
+    "source_url": {
+     "type": "text",
+     "nullable": false
+    },
+    "updated_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "model"
+   ],
+   "unique": [],
+   "foreign_keys": []
+  },
+  "llm_setting": {
+   "columns": {
+    "id": {
+     "type": "smallint",
+     "nullable": false
+    },
+    "daily_budget_usd": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "monthly_budget_usd": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "eval_budget_usd": {
+     "type": "numeric",
+     "nullable": false
+    },
+    "max_concurrent": {
+     "type": "integer",
+     "nullable": false
+    },
+    "max_starts_per_minute": {
+     "type": "integer",
+     "nullable": false
+    },
+    "max_starts_per_hour": {
+     "type": "integer",
+     "nullable": false
+    },
+    "max_per_incident_per_hour": {
      "type": "integer",
      "nullable": false
     },

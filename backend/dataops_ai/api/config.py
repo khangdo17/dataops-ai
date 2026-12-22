@@ -6,7 +6,7 @@ import secrets
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _PLACEHOLDER_MARKERS = (
@@ -41,7 +41,36 @@ def jwt_secret_problem(secret: str | None) -> str | None:
     return None
 
 
-class Settings(BaseSettings):
+class IntelligenceFields(BaseModel):
+    """Phase 4 settings (ADR 0012). Everything defaults to off / fail-closed / offline."""
+
+    intelligence_enabled: bool = False  # AI plane off: detection and everything else unaffected
+    llm_provider: Literal["offline", "openai"] = "offline"  # offline = deterministic, zero cost
+    llm_live_enabled: bool = False  # second switch: a real provider call needs this too
+    llm_model_investigation: str = "gpt-6-luna"  # proposed, unapproved (docs/AI_MODEL_SELECTION.md)
+    llm_model_investigation_alt: str = "gpt-6.2-sol"  # never auto-selected
+    llm_model_embedding: str = "text-embedding-3-small"
+    embedding_dimensions: int = 1536  # the pgvector column is fixed at 1536
+    llm_reasoning_effort: Literal["none", "low", "medium", "high", "xhigh", "max"] = "low"
+    llm_max_input_tokens: int = Field(default=16000, ge=1000, le=200000)
+    llm_max_output_tokens: int = Field(default=16000, ge=500, le=128000)  # includes reasoning
+    llm_timeout_seconds: int = Field(default=45, ge=5, le=300)
+    llm_transport_retries: int = Field(default=1, ge=0, le=3)
+    llm_content_retries: int = Field(default=1, ge=0, le=2)
+    intel_workers: int = Field(default=2, ge=1, le=8)
+    intel_lease_seconds: int = Field(default=120, ge=30, le=3600)
+    retrieval_top_k: int = Field(default=6, ge=1, le=20)
+    retrieval_min_score: float = Field(default=0.15, ge=0.0, le=1.0)
+    evidence_max_blocks: int = Field(default=24, ge=4, le=64)
+
+    @model_validator(mode="after")
+    def _check_embedding_dims(self) -> IntelligenceFields:
+        if self.embedding_dimensions != 1536:
+            raise ValueError("EMBEDDING_DIMENSIONS must be 1536 (the column is vector(1536))")
+        return self
+
+
+class Settings(IntelligenceFields, BaseSettings):
     model_config = SettingsConfigDict(
         env_file=None, extra="ignore", case_sensitive=False, hide_input_in_errors=True
     )
@@ -99,7 +128,7 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
 
 
-class DatabaseSettings(BaseSettings):
+class DatabaseSettings(IntelligenceFields, BaseSettings):
     """Minimal settings for the CLI/bootstrap: no JWT secret needed."""
 
     model_config = SettingsConfigDict(

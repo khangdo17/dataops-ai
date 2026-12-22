@@ -4,13 +4,15 @@
 Rules (docs/SYSTEM_DESIGN.md §4/§12.1, docs/adr/0004, CLAUDE.md hard rules):
   R1 data_plane must not import control_plane or intelligence_plane
   R2 control_plane must not import intelligence_plane
-  R3 nothing except api/ may import intelligence_plane
+  R3 nothing except api/ (and the top-level CLI entry module dataops_ai.cli, for operator commands) may import intelligence_plane
   R4 control_plane/simulation must not import data_plane.collectors
   R5 api/routers/public_demo.py must not import data_plane.collectors, recovery execute
      path, or the investigation-trigger entrypoint
   R6 intelligence_plane must not import api.auth (no path to role/scope helpers) nor
      control_plane.recovery (no path to /recovery-actions/*)
   R9 the whole control_plane (detector, lifecycle) must not import data_plane.collectors
+  R10 only intelligence_plane/providers/openai_client.py may import the openai SDK
+  R11 the AI plane must not import incident lifecycle/service code (it can read, never change incident state)
   R8 the three planes must not import dataops_ai.jobs or dataops_ai.api (jobs/api sit above them)
   R7 pyproject must not declare explicitly rejected dependencies (Celery, Kafka, agent frameworks)
 Exit code 1 on any violation. Complements (does not replace) `lint-imports`.
@@ -86,13 +88,19 @@ def check_tree(pkg_root: Path) -> list[Violation]:
             if _under(me, f"{PKG}.control_plane") and _under(imp, f"{PKG}.intelligence_plane"):
                 bad("R2", "control_plane must not depend on intelligence_plane")
             if _under(imp, f"{PKG}.intelligence_plane") and not (
-                _under(me, f"{PKG}.api") or _under(me, f"{PKG}.intelligence_plane")
+                _under(me, f"{PKG}.api") or _under(me, f"{PKG}.intelligence_plane") or me == f"{PKG}.cli"
             ):
                 bad("R3", "only api/ may import intelligence_plane")
             if _under(me, f"{PKG}.control_plane.simulation") and _under(imp, f"{PKG}.data_plane.collectors"):
                 bad("R4", "simulation isolation: no path to real collectors")
             if _under(me, f"{PKG}.control_plane") and _under(imp, f"{PKG}.data_plane.collectors"):
                 bad("R9", "detection/lifecycle read stored facts only; collectors belong to jobs/")
+            if imp.split(".")[0] == "openai" and me != f"{PKG}.intelligence_plane.providers.openai_client":
+                bad("R10", "only the single OpenAI provider module may import the vendor SDK (ADR 0012)")
+            if _under(me, f"{PKG}.intelligence_plane") and (
+                _under(imp, f"{PKG}.control_plane.incidents") or _under(imp, f"{PKG}.data_plane.collectors")
+            ):
+                bad("R11", "the AI plane may read incidents but has no import path to change their state")
             if me == f"{PKG}.api.routers.public_demo":
                 if (
                     _under(imp, f"{PKG}.data_plane.collectors")

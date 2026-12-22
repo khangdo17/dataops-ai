@@ -54,6 +54,11 @@ def test_cli_exit_code_zero_on_real_repo():
         ("R5", "api/routers/public_demo.py", "from dataops_ai.intelligence_plane import agent"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.api.auth.security import require_scope"),
         ("R6", "intelligence_plane/x.py", "from dataops_ai.control_plane.recovery import approve"),
+        ("R3", "jobs/x.py", "from dataops_ai.intelligence_plane import cli"),
+        ("R10", "intelligence_plane/agent/x.py", "import openai"),
+        ("R10", "api/routers/x.py", "from openai import OpenAI"),
+        ("R11", "intelligence_plane/investigation/x.py", "from dataops_ai.control_plane.incidents import service"),
+        ("R11", "intelligence_plane/investigation/x.py", "from dataops_ai.control_plane.incidents.lifecycle import resolve"),
         ("R9", "control_plane/detection/x.py", "from dataops_ai.data_plane.collectors import fixture"),
         ("R9", "control_plane/incidents/x.py", "from dataops_ai.data_plane import collectors"),
         ("R8", "control_plane/x.py", "from dataops_ai.jobs import registry"),
@@ -71,10 +76,11 @@ def test_allowed_directions_pass(tmp_path):
         tmp_path,
         {
             "api/routers/inv.py": "from dataops_ai.intelligence_plane import agent\nfrom dataops_ai.control_plane import incidents",
-            "intelligence_plane/agent.py": "from dataops_ai.control_plane import incidents\nfrom dataops_ai.data_plane import models",
+            "intelligence_plane/agent.py": "from dataops_ai.control_plane import detection\nfrom dataops_ai.data_plane import models",  # R11: incident lifecycle is off limits to the AI plane
             "control_plane/incidents.py": "from dataops_ai.data_plane import models",
             "control_plane/simulation/s.py": "from dataops_ai.data_plane.repository import r",
             "api/routers/public_demo.py": "from dataops_ai.control_plane.simulation import s",
+            "cli.py": "from dataops_ai.intelligence_plane import cli",  # R3 exception: operator CLI entry module
         },
     )
     assert ib.check_tree(root) == []

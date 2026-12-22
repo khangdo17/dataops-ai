@@ -115,6 +115,26 @@
    "method": "POST",
    "path": "/api/v1/incidents/{incident_id}/reopen",
    "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/intelligence/status",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/investigations",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents/{incident_id}/investigations",
+   "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/investigations/{investigation_id}",
+   "doc": "docs/API_SPEC.md"
   }
  ],
  "ignored_openapi_paths": [

@@ -24,7 +24,11 @@ TYPE_FAMILY = {
 }
 
 
-def _family(sa_type) -> str:
+def _family(sa_type, udt: str | None = None) -> str:
+    # Extension types (pgvector `vector`, `tsvector`) reflect as NullType; fall back to the
+    # catalog's udt_name so they are still compared, not skipped.
+    if type(sa_type).__name__ == "NullType" and udt:
+        return udt.lower()
     name = sa_type.compile(dialect=__import__("sqlalchemy.dialects.postgresql", fromlist=["dialect"]).dialect()).lower()
     name = name.split("(")[0].strip()
     if name.startswith("timestamp") and "with time zone" in name:
@@ -33,13 +37,14 @@ def _family(sa_type) -> str:
 
 
 def check_schema() -> list[str]:
-    from sqlalchemy import create_engine, inspect
+    from sqlalchemy import create_engine, inspect, text
 
     spec = json.loads((REPO / "docs/schema/entities.json").read_text())
     url = os.environ.get("DATABASE_URL")
     if not url:
         return ["DATABASE_URL is not set; cannot introspect the migrated schema"]
-    insp = inspect(create_engine(url))
+    engine = create_engine(url)
+    insp = inspect(engine)
     errs: list[str] = []
     actual = set(insp.get_table_names()) - set(spec["ignored_tables"])
     expected = set(spec["tables"])
@@ -50,14 +55,19 @@ def check_schema() -> list[str]:
     for t in sorted(actual & expected):
         want = spec["tables"][t]
         cols = {c["name"]: c for c in insp.get_columns(t)}
+        with engine.connect() as _c:
+            udts = dict(_c.execute(text(
+                "select column_name, udt_name from information_schema.columns "
+                "where table_schema = current_schema() and table_name = :t"), {"t": t}).all())
         for c in sorted(set(cols) - set(want["columns"])):
             errs.append(f"schema: {t}.{c} exists in migrations but is not documented")
         for c in sorted(set(want["columns"]) - set(cols)):
             errs.append(f"schema: {t}.{c} is documented but missing from migrations")
         for c in sorted(set(cols) & set(want["columns"])):
             w = want["columns"][c]
-            if _family(cols[c]["type"]) != w["type"]:
-                errs.append(f"schema: {t}.{c} type is {_family(cols[c]['type'])}, documented {w['type']}")
+            fam = _family(cols[c]["type"], udts.get(c))
+            if fam != w["type"]:
+                errs.append(f"schema: {t}.{c} type is {fam}, documented {w['type']}")
             if cols[c]["nullable"] != w["nullable"]:
                 errs.append(f"schema: {t}.{c} nullable={cols[c]['nullable']}, documented {w['nullable']}")
         if insp.get_pk_constraint(t)["constrained_columns"] != want["primary_key"]:

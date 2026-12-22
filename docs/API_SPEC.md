@@ -1560,3 +1560,16 @@ Implemented (read-only, `viewer`+): `GET /pipelines`, `/pipelines/{pipeline_id}`
 
 ## Phase 3 implementation addendum (2026-12-21)
 Implemented: `GET /incidents` (filters `pipeline_id`, `lifecycle_state`, `status`, `severity`, `type`, `open_only`; keyset cursor), `GET /incidents/{id}`, `GET /incidents/{id}/timeline` (ordered by `incident_event.seq`, opaque cursor; the path is `timeline`), `POST /incidents/{id}/comments|acknowledge|unacknowledge|resolve|close-no-action|reopen`. Deferred: `POST /incidents` (manual creation). Deviations from §4.5/§5, all in ADR 0011: the system may auto-resolve **only** `run_stuck` incidents on affirmative evidence (§5's "no system auto-resolve" is narrowed accordingly); `resolve` with `manual_override` is allowed from `detected`/`reopened` (no recovery states exist yet); `automated_revalidation` returns 409 until Phase 5; `dedup_key` is never exposed. Errors: 404 `INCIDENT_NOT_FOUND`; 409 `INCIDENT_STATE_CONFLICT`, `ALREADY_ACKNOWLEDGED`, `CONDITION_NOT_CLEARED`, `RESOLUTION_METHOD_UNAVAILABLE`; 400 `RESOLUTION_REASON_REQUIRED` and input-length codes; 422 malformed id/cursor. OpenAPI is authoritative.
+
+## Phase 4 addendum — AI investigation (offline provider; ADR 0012, `docs/PHASE4_CONTRACT.md` §9)
+
+Authoritative source is the generated OpenAPI; these four routes are drift-checked against `docs/schema/endpoints.json`.
+
+| Method + path | Role | Purpose |
+|---|---|---|
+| `GET /api/v1/intelligence/status` | viewer | Whether the AI plane is enabled, which provider, whether a live call would currently be allowed (`live_ready`) and every unmet gate (`reasons`: `INTELLIGENCE_DISABLED`, `LIVE_DISABLED`, `NO_API_KEY`, `NO_PRICE`, `BUDGET_EXHAUSTED`, ...), configured model ids, price table date, budgets, spend and remaining. Never returns key material. |
+| `POST /api/v1/incidents/{incident_id}/investigations` | operator | Operator-triggered investigation. `202` created; `200` existing active or cached result; `503 INTELLIGENCE_DISABLED`; `409` cannot run (reasons in `details`); `404 INCIDENT_NOT_FOUND`; `422` malformed. Never changes incident state. |
+| `GET /api/v1/incidents/{incident_id}/investigations` | viewer | Newest first, keyset cursor. |
+| `GET /api/v1/investigations/{investigation_id}` | viewer | One investigation: structured result, evidence blocks, retrieved chunks, citation validation, usage and `cost_usd` (computed from configured prices, not a billed amount), heuristic confidence (not a probability). `404 INVESTIGATION_NOT_FOUND`. |
+
+Guarantees named, not assumed: one active investigation per incident (partial unique index), one completed result per cache key for `hypotheses`/`insufficient_evidence` outcomes (partial unique index); the external provider call itself is **not** exactly-once.

@@ -58,6 +58,8 @@ function setup(role: string, incident: object, post?: (url: string, body: unknow
     if (url.endsWith("/auth/me")) return jsonResponse({ ...ME, role });
     if (init?.method === "POST") return post!(url, JSON.parse(String(init.body)));
     if (url.endsWith("/timeline?limit=100")) return jsonResponse(TIMELINE);
+    if (url.includes("/intelligence/status")) return errorResponse(404, "NOT_FOUND");
+    if (url.includes("/investigations")) return jsonResponse({ items: [], next_cursor: null });
     return jsonResponse(incident);
   });
   render(
