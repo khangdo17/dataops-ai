@@ -10,6 +10,7 @@ Rules (docs/SYSTEM_DESIGN.md §4/§12.1, docs/adr/0004, CLAUDE.md hard rules):
      path, or the investigation-trigger entrypoint
   R6 intelligence_plane must not import api.auth (no path to role/scope helpers) nor
      control_plane.recovery (no path to /recovery-actions/*)
+  R9 the whole control_plane (detector, lifecycle) must not import data_plane.collectors
   R8 the three planes must not import dataops_ai.jobs or dataops_ai.api (jobs/api sit above them)
   R7 pyproject must not declare explicitly rejected dependencies (Celery, Kafka, agent frameworks)
 Exit code 1 on any violation. Complements (does not replace) `lint-imports`.
@@ -90,6 +91,8 @@ def check_tree(pkg_root: Path) -> list[Violation]:
                 bad("R3", "only api/ may import intelligence_plane")
             if _under(me, f"{PKG}.control_plane.simulation") and _under(imp, f"{PKG}.data_plane.collectors"):
                 bad("R4", "simulation isolation: no path to real collectors")
+            if _under(me, f"{PKG}.control_plane") and _under(imp, f"{PKG}.data_plane.collectors"):
+                bad("R9", "detection/lifecycle read stored facts only; collectors belong to jobs/")
             if me == f"{PKG}.api.routers.public_demo":
                 if (
                     _under(imp, f"{PKG}.data_plane.collectors")

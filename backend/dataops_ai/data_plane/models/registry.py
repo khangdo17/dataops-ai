@@ -64,6 +64,10 @@ class Pipeline(Base):
             "AND freshness_threshold_seconds > 0 AND partial_streak_threshold > 0",
             name="positive_thresholds",
         ),
+        CheckConstraint(
+            "connector_unavailable_threshold >= 1", name="connector_unavailable_threshold"
+        ),
+        CheckConstraint("partial_streak_threshold >= 2", name="partial_streak_min"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -80,6 +84,9 @@ class Pipeline(Base):
         Integer, nullable=False, default=3, server_default=text("3")
     )
     freshness_threshold_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
+    connector_unavailable_threshold: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=3, server_default=text("3")
+    )
     is_simulated: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )

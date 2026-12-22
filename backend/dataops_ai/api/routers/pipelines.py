@@ -148,6 +148,7 @@ def get_freshness(
         latest_run_status=latest.normalized_status if latest else None,
         last_known_run_at=latest.started_at if latest else None,
         freshness_threshold_seconds=pipeline.freshness_threshold_seconds,
+        connector_unavailable_threshold=pipeline.connector_unavailable_threshold,
         now=now,
     )
     return FreshnessOut(

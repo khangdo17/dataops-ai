@@ -281,6 +281,7 @@ export interface OverviewItem {
   observed_health: ObservedHealth;
   is_breached: boolean | null;
   last_synced_at: string | null;
+  open_incident_count?: number;
 }
 
 export interface PipelineInfo {
@@ -292,6 +293,8 @@ export interface PipelineInfo {
   job_timeout_seconds: number;
   has_run_id_correlator: boolean;
   freshness_threshold_seconds: number;
+  partial_streak_threshold?: number;
+  connector_unavailable_threshold?: number;
   is_simulated: boolean;
 }
 
@@ -371,3 +374,72 @@ export const fetchRunSources = (idOrSlug: string, runId: string) =>
   apiRequest<Page<RunSourceResult>>(
     `/pipelines/${seg(idOrSlug)}/runs/${seg(runId)}/sources`,
   );
+
+// ---- incidents (docs/PHASE3_CONTRACT.md section 6) -------------------------
+
+export interface Incident {
+  id: string;
+  pipeline_id: string;
+  pipeline_slug: string | null;
+  type: string;
+  severity: "info" | "warning" | "critical";
+  status: "open" | "acknowledged" | "resolved";
+  lifecycle_state: string;
+  triggering_pipeline_run_id: string | null;
+  summary: string;
+  evidence: Record<string, unknown> | null;
+  detected_at: string;
+  resolved_at: string | null;
+  acknowledged_by_id: string | null;
+  acknowledged_at: string | null;
+  condition_cleared_at: string | null;
+  allowed_actions: string[];
+}
+
+export interface IncidentEvent {
+  id: string;
+  actor: string;
+  event_type: string;
+  from_state: string | null;
+  to_state: string | null;
+  detail: Record<string, unknown> | null;
+  occurred_at: string;
+}
+
+export type ResolutionMethod = "system_detected_recovery" | "manual_override";
+
+export const fetchIncidents = (
+  opts: { cursor?: string | null; limit?: number; openOnly?: boolean; pipelineId?: string } = {},
+) =>
+  apiRequest<Page<Incident>>(
+    `/incidents${query({
+      cursor: opts.cursor,
+      limit: opts.limit,
+      open_only: opts.openOnly ? "true" : undefined,
+      pipeline_id: opts.pipelineId,
+    })}`,
+  );
+
+export const fetchIncident = (id: string) => apiRequest<Incident>(`/incidents/${seg(id)}`);
+
+export const fetchTimeline = (id: string, opts: { cursor?: string | null } = {}) =>
+  apiRequest<Page<IncidentEvent>>(
+    `/incidents/${seg(id)}/timeline${query({ cursor: opts.cursor, limit: 100 })}`,
+  );
+
+const post = <T>(id: string, action: string, body?: unknown) =>
+  apiRequest<T>(`/incidents/${seg(id)}/${action}`, { method: "POST", body: body ?? {} });
+
+export const acknowledgeIncident = (id: string) => post<Incident>(id, "acknowledge");
+export const unacknowledgeIncident = (id: string) => post<Incident>(id, "unacknowledge");
+export const commentIncident = (id: string, text: string) =>
+  post<Incident>(id, "comments", { text });
+export const resolveIncident = (id: string, method: ResolutionMethod, reason?: string) =>
+  post<Incident>(id, "resolve", {
+    resolution_method: method,
+    ...(reason ? { resolution_reason: reason } : {}),
+  });
+export const closeIncident = (id: string, reason?: string) =>
+  post<Incident>(id, "close-no-action", reason ? { reason } : {});
+export const reopenIncident = (id: string, reason?: string) =>
+  post<Incident>(id, "reopen", reason ? { reason } : {});

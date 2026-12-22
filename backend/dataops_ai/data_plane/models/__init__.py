@@ -2,6 +2,17 @@
 
 from dataops_ai.data_plane.models.auth import ROLES, OperatorAccount, RefreshToken
 from dataops_ai.data_plane.models.base import Base
+from dataops_ai.data_plane.models.incidents import (
+    EPISODE_TYPES,
+    INCIDENT_TYPES,
+    LIFECYCLE_STATES,
+    SEVERITIES,
+    TERMINAL_STATES,
+    DetectionRuleConfig,
+    DetectionSetting,
+    Incident,
+    IncidentEvent,
+)
 from dataops_ai.data_plane.models.registry import (
     CREDENTIAL_KINDS,
     NORMALIZED_STATUSES,
@@ -14,6 +25,15 @@ from dataops_ai.data_plane.models.registry import (
 )
 
 __all__ = [
+    "EPISODE_TYPES",
+    "INCIDENT_TYPES",
+    "LIFECYCLE_STATES",
+    "SEVERITIES",
+    "TERMINAL_STATES",
+    "DetectionRuleConfig",
+    "DetectionSetting",
+    "Incident",
+    "IncidentEvent",
     "CREDENTIAL_KINDS",
     "NORMALIZED_STATUSES",
     "ROLES",

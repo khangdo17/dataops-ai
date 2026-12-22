@@ -49,6 +49,7 @@ jobs:
       - run: uv run python -m dataops_ai.cli registry seed
       - run: uv run python -m dataops_ai.cli jobs run collect-metadata
       - run: uv run python -m dataops_ai.cli jobs run reconcile-metadata
+      - run: uv run python -m dataops_ai.cli jobs run detect-incidents
 
   production-collection:
     name: Production collection (disabled)
@@ -79,3 +80,4 @@ jobs:
       - run: uv python install 3.12
       - run: uv sync --frozen
       - run: uv run python -m dataops_ai.cli jobs run collect-metadata
+      - run: uv run python -m dataops_ai.cli jobs run detect-incidents

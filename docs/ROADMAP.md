@@ -60,7 +60,10 @@ Delivered: migrations `0002_registry`/`0003_runs_and_sync`, normalizer, fixture 
 - **Risks**: Market Pulse's unverified schema may force a mid-phase model revision; this is the single biggest schedule risk in the whole roadmap.
 - **Estimated effort**: 5–8 days.
 
-## Phase 3 — Data Quality & Incident Management (v0.2)
+## Phase 3 — Data Quality & Incident Management (v0.2) — implemented locally with synthetic data (commit pending push approval)
+
+Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic detector (pure rules, injected clock, observation gate), incident lifecycle with DB-enforced dedup, append-only audit trail and same-transaction event trigger, `detect-incidents` job, operator CLI/config, 9 incident endpoints, minimal incident UI. Contract `docs/PHASE3_CONTRACT.md`, ADR 0011. **Not done:** AI investigation, recovery, simulation, column-signature schema drift, manual incident creation (`POST /incidents`), real-upstream tuning of thresholds. The original task list below is retained for reference.
+
 
 - **Objective**: implement the Control Plane's detection and lifecycle logic.
 - **Tasks**: deterministic Detector (schema-drift, freshness-SLA-breach once #6's threshold is set, stuck/partial/failed rules, the 3-way connector-health state so a DataOps-side collector fault is never misreported as a pipeline failure), Incident Lifecycle module (state machine, non-null `dedup_key` + uniform reopen-vs-new rule, idempotency constraint, `incident_event` audit trail with labeled `resolution_method`), incident management dashboard.

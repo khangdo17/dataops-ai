@@ -18,14 +18,25 @@ PHASE2 = {
 }
 
 
+PHASE3 = {"incident", "incident_event", "detection_rule_config", "detection_setting"}
+
+
 def test_migration_0002_0003_up_down_up(schema_factory):
     url = schema_factory()
     cfg = alembic_config(url)
     engine = create_engine(url)
     try:
         command.upgrade(cfg, "head")
+        assert set(inspect(engine).get_table_names()) == (
+            PHASE1 | PHASE2 | PHASE3 | {"alembic_version"}
+        )
+        assert head_revision() == "0005"
+        command.downgrade(cfg, "0003")  # Phase 3 gone, Phase 2 intact
         assert set(inspect(engine).get_table_names()) == PHASE1 | PHASE2 | {"alembic_version"}
-        assert head_revision() == "0003"
+        assert "connector_unavailable_threshold" not in {
+            c["name"] for c in inspect(engine).get_columns("pipeline")
+        }
+        command.upgrade(cfg, "head")
         command.downgrade(cfg, "0001")  # Phase 1 tables untouched
         assert set(inspect(engine).get_table_names()) == PHASE1 | {"alembic_version"}
         command.downgrade(cfg, "base")

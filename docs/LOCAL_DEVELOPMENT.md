@@ -72,3 +72,13 @@ docker compose exec backend python -m dataops_ai.cli registry set-freshness --sl
 - `COLLECTION_ENABLED=false` turns the jobs into no-ops. Locally the in-process scheduler runs `collect-metadata` every 30 minutes.
 - External scheduler workflow (disabled): `docs/SCHEDULED_COLLECTION.md`.
 - UI: http://localhost:3000 shows the pipeline overview (three-way health badge) and `/pipelines/<slug>` detail. If the backend is down the UI shows "Waking the service…" and keeps the session.
+
+## Incident detection (Phase 3, synthetic data only)
+```bash
+docker compose exec backend python -m dataops_ai.cli jobs run collect-metadata --manual
+docker compose exec backend python -m dataops_ai.cli jobs run detect-incidents --manual   # safe to repeat
+docker compose exec backend python -m dataops_ai.cli detection list                      # severities, enabled, auto-resolve, settings
+docker compose exec backend python -m dataops_ai.cli detection set-rule --type run_failed --severity warning
+docker compose exec backend python -m dataops_ai.cli registry set-thresholds --slug market_pulse --partial-streak 3 --connector-failures 3
+```
+UI: http://localhost:3000/incidents. With the static fixtures (dated 2026-12-14) detection correctly raises a `freshness_sla_breach` per pipeline once a recent poll exists; run-based rules only consider runs from the last 24 h (`run_age_limit_seconds`), so they are exercised by tests, not the demo. An incident you close while its condition persists is reopened on the next tick (intended, ADR 0011 #11). `COLLECTION_ENABLED=false` makes the detector a no-op.

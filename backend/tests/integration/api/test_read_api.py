@@ -354,6 +354,7 @@ def test_overview(client, seeded, viewer):
         "observed_health",
         "is_breached",
         "last_synced_at",
+        "open_incident_count",
     }
 
 
