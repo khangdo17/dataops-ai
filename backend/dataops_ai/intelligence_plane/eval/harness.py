@@ -310,6 +310,7 @@ def retrieval_benchmark(
         hits: list[float] = []
         rr: list[float] = []
         rejected = irrelevant = leaks = 0
+        per_case: list[dict[str, Any]] = []  # reporting only; never used for scoring
         for case in spec["cases"]:
             slug = case["filters"].get("pipeline")
             pipe = pipes.get(slug) if slug else None
@@ -345,13 +346,18 @@ def retrieval_benchmark(
                     leaks += 1
             if case["kind"] == "irrelevant":
                 irrelevant += 1
-                rejected += (
-                    1
-                    if not retrieve(
-                        session, case["query"], top_k=k, include_synthetic=True, **common
-                    ).items
-                    else 0
-                )  # type: ignore[arg-type]
+                returned = retrieve(
+                    session, case["query"], top_k=k, include_synthetic=True, **common
+                ).items  # type: ignore[arg-type]
+                rejected += 0 if returned else 1
+                per_case.append(
+                    {
+                        "id": case["id"],
+                        "scenario": case.get("scenario", case["kind"]),
+                        "rejected": not returned,
+                        "returned": [_doc_or_syn(it, syn_by_hash) for it in returned],
+                    }
+                )
                 continue
             res = retrieve(session, case["query"], top_k=k, include_synthetic=True, **common)  # type: ignore[arg-type]
             got = [_doc_or_syn(it, syn_by_hash) for it in res.items]
@@ -360,8 +366,21 @@ def retrieval_benchmark(
             recalls.append(len(found) / len(rel))
             hits.append(1.0 if found else 0.0)
             rr.append(next((1.0 / (i + 1) for i, g in enumerate(got) if g in rel), 0.0))
+            per_case.append(
+                {
+                    "id": case["id"],
+                    "scenario": case.get("scenario", case["kind"]),
+                    "found": sorted(found),
+                    "missed": sorted(rel - found),
+                    "first_relevant_rank": next(
+                        (i + 1 for i, g in enumerate(got) if g in rel), None
+                    ),
+                    "returned": got,
+                }
+            )
         nrel = len(recalls)
         out["methods"][mode] = {
+            "per_case": per_case,
             "recall_at_k": round(sum(recalls) / nrel, 4) if nrel else None,
             "hit_rate_at_k": round(sum(hits) / nrel, 4) if nrel else None,
             "mrr": round(sum(rr) / nrel, 4) if nrel else None,

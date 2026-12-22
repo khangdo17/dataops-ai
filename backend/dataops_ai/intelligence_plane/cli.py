@@ -90,6 +90,12 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
     ev.add_argument("--i-approve-live-spend", dest="approve_live", action="store_true")
     ev.add_argument("--json", action="store_true")
     ev.add_argument(
+        "--cases-path",
+        default=None,
+        help="retrieval only: benchmark this case file (the final acceptance run uses "
+        "eval/final/retrieval_cases.json; every threshold applies, nothing is informational)",
+    )
+    ev.add_argument(
         "--heldout",
         action="store_true",
         help="retrieval only: use eval/retrieval_cases_heldout.json (informational)",
@@ -302,7 +308,9 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
                 return 1
             res = harness.retrieval_benchmark(
                 s,
-                root
+                Path(args.cases_path)
+                if args.cases_path
+                else root
                 / "eval"
                 / ("retrieval_cases_heldout.json" if args.heldout else "retrieval_cases.json"),
                 root / "eval" / "synthetic_history" / "history.json",
