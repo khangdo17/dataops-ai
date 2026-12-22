@@ -75,6 +75,7 @@ def retrieve(
     pool: int = 30,
     min_coverage: float = 0.6,
     max_per_doc: int = 1,
+    incident_type: str | None = None,
 ) -> RetrievalResult:
     origins = tuple(o for o, on in (("real", include_real), ("synthetic", include_synthetic)) if on)
     want = {"hybrid": ("vector", "fts"), "vector": ("vector",), "fts": ("fts",)}[mode]

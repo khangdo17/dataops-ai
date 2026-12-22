@@ -4,7 +4,9 @@
 |---|---|---|
 | **Development** (seen; the retriever and the cap were tuned/fixed after looking at these) | `eval/retrieval_cases.json` (18), `eval/cases/*.json` (42 investigation scenarios) | Regression only. Not evidence of generalization. |
 | **Validation** (written after the retriever change, 4 relevant + 6 irrelevant) | `eval/retrieval_cases_heldout.json` | Its results have been seen by the team, so it is **not** held-out any more. Informational. |
-| **Final held-out** (48 cases, written before being run, frozen) | `eval/final/retrieval_cases.json`, criteria in `eval/final/criteria.json` | Single run; result in `eval/RESULTS.md`. Never tune on it. |
+| **Observed diagnostic** (the former final set v1: 48 cases; its failures informed Phase 4.1 design) | `eval/final/retrieval_cases.json`, criteria `eval/final/criteria.json` | Original result preserved in `eval/RESULTS.md` (thresholds NOT met). No longer held-out. |
+| **Development v2 / validation v2** (written in Phase 4.1 after diagnosing v1; tuning and selection are allowed) | `eval/dev2/`, `eval/val2/` | Tuning data. Not independent evidence. |
+| **Final held-out v2** (54 cases; frozen in git before any Phase 4.1 retrieval change) | `eval/final2/retrieval_cases.json`, criteria `eval/final2/criteria.json` | Single run after tuning. Never tune on it. |
 | **Live evaluation** (deferred) | Plan in `docs/LIVE_EVAL_PLAN.md` | Not run. Needs owner approval and a key. |
 
 All data is synthetic and labelled; none comes from real upstream systems. The 42 investigation cases have never been run against a real LLM, and the investigation prompt has never been tuned on them, so they remain unseen from a prompt-tuning point of view.

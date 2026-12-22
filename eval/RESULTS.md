@@ -39,3 +39,9 @@ Per scenario (hybrid, descriptive, not used for tuning):
 All provisional thresholds met; this measures plumbing (validity, citation checks, injection handling, abstention rules), not LLM quality. The provider emits one hypothesis, so the 6 ambiguous cases do not meet `min_alternatives` (not a thresholded metric). These 42 cases are development data, never run against a real LLM.
 
 ## 5. Suite D (live LLM) — not run.
+
+## 6. Denominators (clarification added in Phase 4.1; the numbers above are unchanged)
+Final held-out set v1 (48 cases): **33 relevant cases** (hit-rate, recall, MRR denominators) and **15 must-reject cases** (the "irrelevant-query rejection" denominator = 6 vague/missing-evidence + 3 payload-only prompt-injection + 6 off-topic). Reported rejection = 10/15 = 0.667. The separately quoted **vague-query rejection is 2/6**, a subset of that denominator, not a different metric. Recall@5 is the mean over the 33 relevant cases of (relevant items found in the top 5) / (relevant items labelled), so a case with 3 labelled items and 1 found counts 0.33.
+
+## 7. Status change (Phase 4.1)
+Because Phase 4.1 uses the diagnostics of the v1 final set (which failures occurred and why) to design retrieval changes, **v1 is reclassified as an OBSERVED DIAGNOSTIC dataset**. It is no longer a held-out set and its numbers must never be presented as held-out evidence again; its original results above are preserved unmodified. See `eval/DATASETS.md` for the role of every dataset and `eval/final2/` for the new frozen set.

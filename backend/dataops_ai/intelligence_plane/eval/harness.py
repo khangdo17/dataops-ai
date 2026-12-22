@@ -322,6 +322,7 @@ def retrieval_benchmark(
                 min_score=min_score,
                 pipeline_id=pipe.id if pipe else None,
                 pipeline_slug=slug,
+                incident_type=case["filters"].get("incident_type"),
                 char_budget=10**9,  # ranking quality only; the prompt char budget is not under test
             )
             real = retrieve(session, case["query"], top_k=k, include_synthetic=False, **common)  # type: ignore[arg-type]
