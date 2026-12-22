@@ -143,7 +143,8 @@ def cp(clean_db):
     factory = sessionmaker(engine, expire_on_commit=False)
     with factory() as s, s.begin():
         registry_cli.run(s, "seed", {}, out=lambda *_: None)
-    ids = {r[0]: r[1] for r in engine.connect().execute(text("select slug, id from pipeline"))}
+    with engine.connect() as probe:  # closed explicitly: a leaked open txn blocks the next TRUNCATE
+        ids = {r[0]: r[1] for r in probe.execute(text("select slug, id from pipeline"))}
     with engine.begin() as c:
         c.execute(
             text(
