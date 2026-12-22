@@ -295,6 +295,8 @@ def retrieval_benchmark(
     *,
     top_k: int | None = None,
     min_score: float = 0.15,
+    retrieve_kwargs: dict[str, Any] | None = None,
+    modes: tuple[str, ...] = ("vector", "fts", "hybrid"),
 ) -> dict[str, Any]:
     """Recall@K (mean fraction of relevant items in the top K), hit-rate@K, MRR, irrelevant-query
     rejection and leakage, per method (vector / fts / hybrid). Reads the indexed knowledge base
@@ -305,7 +307,7 @@ def retrieval_benchmark(
     syn_by_hash = {summary_hash(h): h["id"] for h in history}
     pipes = {p.slug: p for p in registry_repo.list_pipelines(session, include_simulated=True)}
     out: dict[str, Any] = {"k": k, "embedder": embedder.model, "methods": {}}
-    for mode in ("vector", "fts", "hybrid"):
+    for mode in modes:
         recalls: list[float] = []
         hits: list[float] = []
         rr: list[float] = []
@@ -324,6 +326,7 @@ def retrieval_benchmark(
                 pipeline_slug=slug,
                 incident_type=case["filters"].get("incident_type"),
                 char_budget=10**9,  # ranking quality only; the prompt char budget is not under test
+                **(retrieve_kwargs or {}),
             )
             real = retrieve(session, case["query"], top_k=k, include_synthetic=False, **common)  # type: ignore[arg-type]
             for it in (

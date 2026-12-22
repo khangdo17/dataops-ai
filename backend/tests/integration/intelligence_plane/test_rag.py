@@ -172,7 +172,15 @@ def test_corpus_version_changes_with_content_only(ip, repo_root):
         assert repo.corpus_version(s) != v1
 
 
+LEGACY = {  # Phase 4 behavior: the Phase 4.1 mechanisms are tested on their own below
+    "min_informative_terms": 0,
+    "vector_rel_cut": 0.0,
+    "type_boost": 1.0,
+}
+
+
 def search(ip, query, **kw):
+    kw = {**LEGACY, **kw}
     emb = OfflineEmbedder()
     with ip.factory() as s:
         slug = kw.pop("slug", None)
@@ -299,3 +307,57 @@ def test_query_embedding_goes_through_the_ledger(ip):
         "offline",
         "settled",
     )
+
+
+# ---------------------------------------------------------------- Phase 4.1 mechanisms
+def test_generic_query_abstains_but_the_same_query_returns_with_the_gate_off(ip, repo_root):
+    index_all(ip, repo_root)
+    gated = search(ip, "please help me with the pipeline", min_informative_terms=2)
+    assert gated.items == [] and "QUERY_TOO_GENERIC" in gated.note
+    ungated = search(ip, "please help me with the pipeline", min_informative_terms=0, min_score=0.0)
+    assert ungated.items  # the gate, not the corpus, is what removed them
+
+
+def test_informative_query_passes_the_gate(ip, repo_root):
+    index_all(ip, repo_root)
+    res = search(
+        ip,
+        "the run is still marked running long after the job timeout and nothing updated it",
+        min_informative_terms=2,
+        slug="air_quality",
+    )
+    assert res.items and "QUERY_TOO_GENERIC" not in res.note
+
+
+def test_relative_vector_cut_drops_candidates_far_below_the_best(ip, repo_root):
+    index_all(ip, repo_root)
+    q = "all three sources failed with a connection timeout"
+    loose = search(ip, q, min_score=0.0, vector_rel_cut=0.0, top_k=30, max_per_doc=5)
+    tight = search(ip, q, min_score=0.0, vector_rel_cut=0.9, top_k=30, max_per_doc=5)
+    assert len(tight.items) < len(loose.items)
+    best = max(i.scores.get("vector", 0.0) for i in loose.items)
+    assert all(
+        i.scores.get("vector") is None or i.scores["vector"] >= 0.9 * best for i in tight.items
+    )
+
+
+def test_incident_type_boost_moves_the_matching_runbook_up_and_is_off_by_default_for_none(
+    ip, repo_root
+):
+    index_all(ip, repo_root)
+    q = "the pipeline stopped and data is old and an execution did not finish"
+    plain = search(ip, q, min_score=0.0, top_k=8, type_boost=1.0, incident_type="run_stuck")
+    boosted = search(ip, q, min_score=0.0, top_k=8, type_boost=5.0, incident_type="run_stuck")
+
+    def rank(res):
+        paths = [i.source_path for i in res.items]
+        return (
+            paths.index("knowledge/runbooks/run_stuck.md")
+            if "knowledge/runbooks/run_stuck.md" in paths
+            else 99
+        )
+
+    assert rank(boosted) <= rank(plain)
+    no_type = search(ip, q, min_score=0.0, top_k=8, type_boost=5.0, incident_type=None)
+    assert [i.id for i in no_type.items] == [i.id for i in plain.items]  # no type, no boost
+    assert all(i.item_type is None or isinstance(i.item_type, str) for i in boosted.items)

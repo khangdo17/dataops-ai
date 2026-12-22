@@ -35,6 +35,7 @@ class Retrieved:
     origin: str  # live | synthetic
     scores: dict[str, float]
     content_hash: str | None = None
+    item_type: str | None = None  # incident type of a summary / runbook (metadata for boosting)
 
     def public(self) -> dict[str, Any]:
         """What is persisted/served: ids and scores, no body (the prompt copy is separate)."""
@@ -57,6 +58,15 @@ class RetrievalResult:
     note: str = ""
 
 
+def _item_type(row: dict[str, Any]) -> str | None:
+    if row.get("item_type"):
+        return str(row["item_type"])
+    path = str(row.get("source_path", ""))
+    if path.startswith("knowledge/runbooks/") and path.endswith(".md"):
+        return path.rsplit("/", 1)[-1][:-3]  # runbooks are named after the incident type they cover
+    return None
+
+
 def retrieve(
     session: Session,
     query: str,
@@ -76,7 +86,23 @@ def retrieve(
     min_coverage: float = 0.6,
     max_per_doc: int = 1,
     incident_type: str | None = None,
+    min_informative_terms: int = 2,
+    generic_df_ratio: float = 0.5,
+    vector_rel_cut: float = 0.5,
+    type_boost: float = 1.5,
+    vector_weight: float = 1.0,
+    fts_weight: float = 1.0,
 ) -> RetrievalResult:
+    if min_informative_terms > 0:
+        # Abstention gate: a query with fewer than N *informative* terms (in the corpus, but not in
+        # more than ``generic_df_ratio`` of its texts) cannot be matched reliably: return nothing.
+        lex = repo.query_lexemes(session, query)
+        n_texts, df = repo.term_document_frequencies(session, lex)
+        informative = [w for w, c in df.items() if 0 < c <= max(1, generic_df_ratio * n_texts)]
+        if len(informative) < min_informative_terms:
+            return RetrievalResult(
+                [], [], f"QUERY_TOO_GENERIC: {len(informative)} informative term(s)"
+            )
     origins = tuple(o for o, on in (("real", include_real), ("synthetic", include_synthetic)) if on)
     want = {"hybrid": ("vector", "fts"), "vector": ("vector",), "fts": ("fts",)}[mode]
     ranked: dict[str, list[dict[str, Any]]] = {}
@@ -101,7 +127,11 @@ def retrieve(
             limit=pool,
             min_coverage=min_coverage,
         )
-        ranked[method] = [c for c in cands if c["score"] >= min_score]
+        kept = [c for c in cands if c["score"] >= min_score]
+        if method == "vector" and vector_rel_cut > 0 and kept:
+            best = kept[0]["score"]  # relative cut: drop candidates far weaker than the best match
+            kept = [c for c in kept if c["score"] >= vector_rel_cut * best]
+        ranked[method] = kept
         used.append(method)
     fused: dict[str, dict[str, Any]] = {}
     for method, cands in ranked.items():
@@ -109,7 +139,13 @@ def retrieve(
             key = f"{c['kind']}:{c['id']}"
             entry = fused.setdefault(key, {"row": c, "scores": {}, "fused": 0.0})
             entry["scores"][method] = c["score"]
-            entry["fused"] += 1.0 / (RRF_K + rank)
+            entry["fused"] += (vector_weight if method == "vector" else fts_weight) / (RRF_K + rank)
+    if incident_type and type_boost != 1.0:
+        for e in fused.values():
+            if _item_type(e["row"]) == incident_type:
+                e["fused"] *= (
+                    type_boost  # metadata-aware: same-incident-type runbooks/history first
+                )
     order = sorted(fused.values(), key=lambda e: (-e["fused"], str(e["row"]["id"])))
     items: list[Retrieved] = []
     size = 0
@@ -135,6 +171,7 @@ def retrieve(
                 r["origin"],
                 {**e["scores"], "fused": e["fused"]},
                 r.get("content_hash"),
+                _item_type(r),
             )
         )
     return RetrievalResult(items, used, note)

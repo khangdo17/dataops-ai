@@ -62,6 +62,13 @@ class IntelligenceFields(BaseModel):
     retrieval_top_k: int = Field(default=6, ge=1, le=20)
     retrieval_min_score: float = Field(default=0.15, ge=0.0, le=1.0)
     evidence_max_blocks: int = Field(default=24, ge=4, le=64)
+    # Phase 4.1 retrieval controls, selected on development/validation data only (eval/RESULTS.md)
+    retrieval_min_informative_terms: int = Field(
+        default=2, ge=0, le=6
+    )  # 0 disables the abstention gate
+    retrieval_generic_df_ratio: float = Field(default=0.5, ge=0.05, le=1.0)
+    retrieval_vector_rel_cut: float = Field(default=0.5, ge=0.0, le=0.95)
+    retrieval_type_boost: float = Field(default=1.5, ge=1.0, le=5.0)
 
     @model_validator(mode="after")
     def _check_embedding_dims(self) -> IntelligenceFields:

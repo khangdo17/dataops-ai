@@ -395,6 +395,11 @@ def _retrieve(
             pipeline_slug=slug,
             include_synthetic=deps.include_synthetic,
             include_real=not row.is_simulated,
+            incident_type=itype,
+            min_informative_terms=st.retrieval_min_informative_terms,
+            generic_df_ratio=st.retrieval_generic_df_ratio,
+            vector_rel_cut=st.retrieval_vector_rel_cut,
+            type_boost=st.retrieval_type_boost,
         )
         s.commit()
         return res.items

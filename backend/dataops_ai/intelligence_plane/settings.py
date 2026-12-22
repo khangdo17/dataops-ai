@@ -27,4 +27,8 @@ class IntelSettings(Protocol):
     intel_lease_seconds: int
     retrieval_top_k: int
     retrieval_min_score: float
+    retrieval_min_informative_terms: int
+    retrieval_generic_df_ratio: float
+    retrieval_vector_rel_cut: float
+    retrieval_type_boost: float
     evidence_max_blocks: int

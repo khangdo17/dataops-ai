@@ -1,0 +1,824 @@
+{
+ "baseline": {
+  "cfg": {
+   "min_informative_terms": 0,
+   "generic_df_ratio": 0.3,
+   "min_score": 0.15,
+   "vector_rel_cut": 0.0,
+   "type_boost": 1.0,
+   "vector_weight": 1.0
+  },
+  "res": {
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.5632,
+    "mrr": 0.6322,
+    "rej": 0.5,
+    "hit": 0.7931,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.5833,
+    "mrr": 0.6458,
+    "rej": 0.75,
+    "hit": 0.8125,
+    "leak": 0
+   }
+  },
+  "val2_score": 0.6666,
+  "dev2_score": 0.5316,
+  "constraints_ok": true,
+  "active": 0
+ },
+ "selected": {
+  "cfg": {
+   "min_informative_terms": 2,
+   "generic_df_ratio": 0.5,
+   "min_score": 0.15,
+   "vector_rel_cut": 0.5,
+   "type_boost": 1.5,
+   "vector_weight": 1.0
+  },
+  "res": {
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.592,
+    "mrr": 0.708,
+    "rej": 0.9167,
+    "hit": 0.7931,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.6458,
+    "mrr": 0.7083,
+    "rej": 1.0,
+    "hit": 0.875,
+    "leak": 0
+   }
+  },
+  "val2_score": 0.8229,
+  "dev2_score": 0.7543,
+  "constraints_ok": true,
+  "active": 3
+ },
+ "top10": [
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 1.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.592,
+     "mrr": 0.708,
+     "rej": 0.9167,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.6458,
+     "mrr": 0.7083,
+     "rej": 1.0,
+     "hit": 0.875,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8229,
+   "dev2_score": 0.7543,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 2.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.592,
+     "mrr": 0.731,
+     "rej": 0.9167,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.6458,
+     "mrr": 0.7083,
+     "rej": 1.0,
+     "hit": 0.875,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8229,
+   "dev2_score": 0.7543,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 1.5,
+    "vector_weight": 1.5
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.5575,
+     "mrr": 0.6839,
+     "rej": 0.9167,
+     "hit": 0.7586,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.6458,
+     "mrr": 0.7083,
+     "rej": 1.0,
+     "hit": 0.875,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8229,
+   "dev2_score": 0.7371,
+   "constraints_ok": true,
+   "active": 4
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 2.5,
+    "vector_weight": 1.5
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.5575,
+     "mrr": 0.7069,
+     "rej": 0.9167,
+     "hit": 0.7586,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.6458,
+     "mrr": 0.7083,
+     "rej": 1.0,
+     "hit": 0.875,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8229,
+   "dev2_score": 0.7371,
+   "constraints_ok": true,
+   "active": 4
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.3,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 1.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.5575,
+     "mrr": 0.6736,
+     "rej": 0.9167,
+     "hit": 0.7586,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.625,
+     "mrr": 0.6458,
+     "rej": 1.0,
+     "hit": 0.8125,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7371,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.3,
+    "min_score": 0.15,
+    "vector_rel_cut": 0.5,
+    "type_boost": 2.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.75,
+     "mrr": 0.75,
+     "rej": 1.0,
+     "hit": 0.75,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.5575,
+     "mrr": 0.6966,
+     "rej": 0.9167,
+     "hit": 0.7586,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.625,
+     "mrr": 0.6458,
+     "rej": 1.0,
+     "hit": 0.8125,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7371,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.1,
+    "vector_rel_cut": 0.0,
+    "type_boost": 1.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.875,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.6264,
+     "mrr": 0.7155,
+     "rej": 0.8333,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.75,
+     "mrr": 0.8229,
+     "rej": 0.875,
+     "hit": 0.9375,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7298,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.1,
+    "vector_rel_cut": 0.0,
+    "type_boost": 2.5,
+    "vector_weight": 1.0
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.875,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.6264,
+     "mrr": 0.7586,
+     "rej": 0.8333,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.75,
+     "mrr": 0.8229,
+     "rej": 0.875,
+     "hit": 0.9375,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7298,
+   "constraints_ok": true,
+   "active": 3
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.1,
+    "vector_rel_cut": 0.0,
+    "type_boost": 1.5,
+    "vector_weight": 1.5
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.875,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.6264,
+     "mrr": 0.7011,
+     "rej": 0.8333,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.75,
+     "mrr": 0.776,
+     "rej": 0.875,
+     "hit": 0.9375,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7298,
+   "constraints_ok": true,
+   "active": 4
+  },
+  {
+   "cfg": {
+    "min_informative_terms": 2,
+    "generic_df_ratio": 0.5,
+    "min_score": 0.1,
+    "vector_rel_cut": 0.0,
+    "type_boost": 2.5,
+    "vector_weight": 1.5
+   },
+   "res": {
+    "dev": {
+     "recall": 0.8194,
+     "mrr": 0.7917,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "val": {
+     "recall": 0.875,
+     "mrr": 0.8333,
+     "rej": 1.0,
+     "hit": 1.0,
+     "leak": 0
+    },
+    "dev2": {
+     "recall": 0.6264,
+     "mrr": 0.7414,
+     "rej": 0.8333,
+     "hit": 0.7931,
+     "leak": 0
+    },
+    "val2": {
+     "recall": 0.75,
+     "mrr": 0.776,
+     "rej": 0.875,
+     "hit": 0.9375,
+     "leak": 0
+    }
+   },
+   "val2_score": 0.8125,
+   "dev2_score": 0.7298,
+   "constraints_ok": true,
+   "active": 4
+  }
+ ],
+ "n_configs": 180,
+ "n_satisfying_constraints": 60,
+ "single_mechanism_ablations": [
+  {
+   "change": {
+    "min_informative_terms": 2
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.4943,
+    "mrr": 0.5891,
+    "rej": 0.9167,
+    "hit": 0.7241,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.5625,
+    "mrr": 0.5833,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "val2_score": 0.7812,
+   "dev2_score": 0.7055,
+   "constraints_ok": true
+  },
+  {
+   "change": {
+    "min_informative_terms": 3
+   },
+   "dev": {
+    "recall": 0.7361,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.9167,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.4943,
+    "mrr": 0.5891,
+    "rej": 1.0,
+    "hit": 0.7241,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.4375,
+    "mrr": 0.5469,
+    "rej": 1.0,
+    "hit": 0.625,
+    "leak": 0
+   },
+   "val2_score": 0.7188,
+   "dev2_score": 0.7471,
+   "constraints_ok": false
+  },
+  {
+   "change": {
+    "min_score": 0.1
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.875,
+    "mrr": 0.8333,
+    "rej": 0.6667,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.6207,
+    "mrr": 0.6466,
+    "rej": 0.3333,
+    "hit": 0.8276,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.7188,
+    "mrr": 0.7344,
+    "rej": 0.625,
+    "hit": 0.9375,
+    "leak": 0
+   },
+   "val2_score": 0.6719,
+   "dev2_score": 0.477,
+   "constraints_ok": false
+  },
+  {
+   "change": {
+    "vector_rel_cut": 0.5
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.5977,
+    "mrr": 0.6391,
+    "rej": 0.5,
+    "hit": 0.8276,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.6146,
+    "mrr": 0.6615,
+    "rej": 0.75,
+    "hit": 0.875,
+    "leak": 0
+   },
+   "val2_score": 0.6823,
+   "dev2_score": 0.5489,
+   "constraints_ok": true
+  },
+  {
+   "change": {
+    "vector_rel_cut": 0.7
+   },
+   "dev": {
+    "recall": 0.7361,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.5115,
+    "mrr": 0.6379,
+    "rej": 0.5,
+    "hit": 0.7586,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.6458,
+    "mrr": 0.6927,
+    "rej": 0.75,
+    "hit": 0.875,
+    "leak": 0
+   },
+   "val2_score": 0.6979,
+   "dev2_score": 0.5057,
+   "constraints_ok": false
+  },
+  {
+   "change": {
+    "type_boost": 1.5
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.592,
+    "mrr": 0.7098,
+    "rej": 0.5,
+    "hit": 0.7931,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.6146,
+    "mrr": 0.6927,
+    "rej": 0.75,
+    "hit": 0.8125,
+    "leak": 0
+   },
+   "val2_score": 0.6823,
+   "dev2_score": 0.546,
+   "constraints_ok": true
+  },
+  {
+   "change": {
+    "type_boost": 2.5
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.7917,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.592,
+    "mrr": 0.7328,
+    "rej": 0.5,
+    "hit": 0.7931,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.6146,
+    "mrr": 0.6927,
+    "rej": 0.75,
+    "hit": 0.8125,
+    "leak": 0
+   },
+   "val2_score": 0.6823,
+   "dev2_score": 0.546,
+   "constraints_ok": true
+  },
+  {
+   "change": {
+    "vector_weight": 1.5
+   },
+   "dev": {
+    "recall": 0.8194,
+    "mrr": 0.8333,
+    "rej": 1.0,
+    "hit": 1.0,
+    "leak": 0
+   },
+   "val": {
+    "recall": 0.75,
+    "mrr": 0.75,
+    "rej": 1.0,
+    "hit": 0.75,
+    "leak": 0
+   },
+   "dev2": {
+    "recall": 0.5747,
+    "mrr": 0.6132,
+    "rej": 0.5,
+    "hit": 0.7931,
+    "leak": 0
+   },
+   "val2": {
+    "recall": 0.5833,
+    "mrr": 0.6458,
+    "rej": 0.75,
+    "hit": 0.8125,
+    "leak": 0
+   },
+   "val2_score": 0.6666,
+   "dev2_score": 0.5373,
+   "constraints_ok": true
+  }
+ ]
+}

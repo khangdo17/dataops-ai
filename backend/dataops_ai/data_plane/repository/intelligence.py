@@ -420,7 +420,8 @@ _SUM_COLS = (
     "'incident resolution summary' AS breadcrumb, "
     "(s.symptom_summary || E'\\nRoot cause: ' || s.root_cause_summary || E'\\nResolution: ' "
     "|| s.resolution_summary) AS body, 'incident_history' AS corpus, "
-    "CASE WHEN s.origin = 'real' THEN 'live' ELSE 'synthetic' END AS origin, s.content_hash AS content_hash"
+    "CASE WHEN s.origin = 'real' THEN 'live' ELSE 'synthetic' END AS origin, s.content_hash AS content_hash, "
+    "s.incident_type AS item_type"
 )
 
 
@@ -542,6 +543,37 @@ def search_candidates(
         r["score"] = float(r["score"])
     out.sort(key=lambda r: (-r["score"], str(r["id"])))
     return out[:limit]
+
+
+def term_document_frequencies(
+    session: Session, lexemes: Sequence[str]
+) -> tuple[int, dict[str, int]]:
+    """(number of indexed texts, {lexeme: number of texts containing it}) over knowledge-base chunks and
+    incident summaries, using the same full-text configuration as the stored ``tsv`` columns. Used by
+    the retriever's query-informativeness gate (a term found in most texts carries no signal)."""
+    n = int(
+        session.execute(
+            text(
+                "SELECT (SELECT count(*) FROM knowledge_base_chunk) + (SELECT count(*) FROM incident_resolution_summary)"
+            )
+        ).scalar_one()
+    )
+    df: dict[str, int] = {}
+    for w in lexemes:
+        df[w] = int(
+            session.execute(
+                text(
+                    "SELECT (SELECT count(*) FROM knowledge_base_chunk c WHERE c.tsv @@ to_tsquery('simple', quote_literal(:w))) "
+                    "+ (SELECT count(*) FROM incident_resolution_summary s WHERE s.tsv @@ to_tsquery('simple', quote_literal(:w)))"
+                ),
+                {"w": w},
+            ).scalar_one()
+        )
+    return n, df
+
+
+def query_lexemes(session: Session, query_text: str) -> list[str]:
+    return _query_lexemes(session, query_text)
 
 
 def _query_lexemes(session: Session, query_text: str) -> list[str]:
