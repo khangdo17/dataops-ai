@@ -1,0 +1,16 @@
+{
+ "_comment": "Frozen BEFORE any Phase 4.2 evaluation. final2 and live-eval-1 are preserved as an observed diagnostic / measurement.",
+ "sha256": {
+  "eval/thresholds.json": "7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8",
+  "eval/gen3/final/cases.json": "ffc934dcc6f813b184b61b956b85b22e077c70773c80de9e931f5e1776109874",
+  "eval/gen3/criteria.json": "892adeed06293716e213d2c0060c1552edf557a2d6df67fa22ac3552c7f3b9ba",
+  "eval/gen3/FREEZE.json": "4de000944751a951f128f8f0268db288039b223e5ba16f0fcc560ac7daa5f8a4",
+  "eval/ret3/final3/retrieval_cases.json": "02f5b5def460e2d726fdde089e8bc6332fab23cc55fce16c3d751816d4c88887",
+  "eval/ret3/criteria.json": "1cc55f6f918099f95e8bc73e13e926bd526d75b844a09c051b66cfe7e9e6ba2a",
+  "eval/ret3/FREEZE.json": "c79c7fbd2f398642da4acd300764071859d0353afe43d3c416c0e4b95693360a",
+  "eval/final2/retrieval_cases.json": "16cd15c05b937e689a5c224e1e1127d8021eeff88b33ecb5a1be7e6b08651941",
+  "eval/final2/criteria.json": "97ab89ef74af14a1bd473ffa9b300e13e5216aae2bc5b67f5a60f7be2636dde1",
+  "eval/final2/result_phase41.json": "9a443a7928bffed24dd59dedf654906a2e6f80ab93179cdba144ea43d28bb818",
+  "eval/live_results/live-eval-1.json": "4a2507374ea9d09a8e72bbec1af455b168ac6cd79b197cbaa0f41ef955523309"
+ }
+}

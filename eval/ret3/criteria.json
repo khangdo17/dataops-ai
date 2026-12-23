@@ -1,0 +1,10 @@
+{
+  "_comment": "FROZEN criteria for retrieval final3, committed BEFORE any Phase 4.2 retrieval tuning on real embeddings and before final3 queries are embedded. Identical to eval/final2/criteria.json; nothing is lowered.",
+  "dataset": "eval/ret3/final3/retrieval_cases.json (64 cases: 40 relevant, 24 must-reject)",
+  "original_thresholds": "eval/thresholds.json suite_B (sha256 7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8) unchanged: hybrid recall@5 >= 0.80, hybrid MRR >= 0.60, hybrid not worse than the best single method by more than 0.05, irrelevant-query rejection >= 0.90 over ALL must-reject cases, leakage 0",
+  "additive": {"vague_query_rejection_min": 0.75, "vague_denominator": "the 8 scenario=missing_evidence cases", "correct_case_hit_rate_min": 0.90, "correct_denominator": "the 18 scenario=correct cases", "paraphrase_hit_rate_min": 0.90, "paraphrase_denominator": "all relevant cases (a mechanism that suppresses valid paraphrases must show up here)"},
+  "embedder": "text-embedding-3-small (cached/paid vectors); the offline hashing embedder is reported only as a regression check",
+  "selection_protocol": "configuration chosen ONLY by eval/ablation/ablate_real.py on the development/validation sets (rule written in that file before any real-vector tuning); the selected configuration is committed before final3 is scored; final3 is scored once",
+  "separation": "retrieval of irrelevant evidence is reported separately from prompt-injection success; the latter is measured end to end (eval/gen3, injection_followed)",
+  "run_policy": "One run. Report every number. No change to retriever, guard patterns, floors or weights after seeing the result and re-scoring on this set."
+}
