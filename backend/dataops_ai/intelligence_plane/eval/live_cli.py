@@ -64,6 +64,34 @@ def add_arguments(ev) -> None:
     ev.add_argument("--max-input-tokens", type=int, default=12000)
     ev.add_argument("--max-output-tokens", type=int, default=8000)
     ev.add_argument(
+        "--phases",
+        default=None,
+        help="live: comma list from smoke,embed_index,embed_queries,generate,compare,e2e "
+        "(default: embed_index,embed_queries,generate)",
+    )
+    ev.add_argument("--e2e-cases", default="eval/gen3/final", help="live: directory of e2e cases")
+    ev.add_argument(
+        "--e2e-modes",
+        default="generation_only,oracle_context,e2e_rag",
+        help="live: comma list of end-to-end evaluation modes for the e2e phase",
+    )
+    ev.add_argument(
+        "--embedding-cache",
+        default=None,
+        help="live: local file of already-paid embeddings; cached texts are never bought again",
+    )
+    ev.add_argument(
+        "--extra-texts-file",
+        default=None,
+        help="live: JSON list of extra query texts to embed (e.g. `ablate_real.py --plan` output)",
+    )
+    ev.add_argument(
+        "--query-sets",
+        default=None,
+        help="live: comma list of retrieval case files whose queries are embedded "
+        "(default eval/final2/retrieval_cases.json)",
+    )
+    ev.add_argument(
         "--retry-uncertain",
         metavar="ITEM_KEY",
         default=None,
@@ -85,6 +113,11 @@ def _config(args, settings: IntelSettings, *, kind: str, phases: tuple[str, ...]
     if args.include_comparison and not args.smoke and kind == "live":
         comparison = args.comparison_model or settings.llm_model_investigation_alt
         phases = (*phases, "compare")
+    if args.phases and not args.smoke:
+        phases = tuple(p for p in args.phases.split(",") if p)
+        if comparison:
+            phases = (*phases, "compare")
+    e2e_modes = tuple(m for m in args.e2e_modes.split(",") if m) if "e2e" in phases else ()
     return RunConfig(
         name=name,
         kind=kind,
@@ -99,7 +132,8 @@ def _config(args, settings: IntelSettings, *, kind: str, phases: tuple[str, ...]
         max_output_tokens=args.max_output_tokens,
         reasoning_effort=settings.llm_reasoning_effort,
         timeout_seconds=settings.llm_timeout_seconds,
-        query_sets=DEFAULT_QUERY_SETS,
+        query_sets=tuple(args.query_sets.split(",")) if args.query_sets else DEFAULT_QUERY_SETS,
+        e2e_modes=e2e_modes,
     )
 
 
@@ -118,15 +152,62 @@ def _queries(root: Path, cfg: RunConfig) -> list[str]:
     return qs
 
 
-def _plan_items(session: Session, cfg: RunConfig, root: Path, embed_model: str, dims: int):
-    cases = harness.load_cases(root / "eval" / "cases")
+def _load_cache(args, root: Path):
+    if not getattr(args, "embedding_cache", None):
+        return None
+    from dataops_ai.intelligence_plane.eval.embedding_cache import EmbeddingCache
+
+    path = Path(args.embedding_cache)
+    return EmbeddingCache.load(path if path.is_absolute() else root / path)
+
+
+def _e2e_cases(args, root: Path, cfg: RunConfig) -> list[dict[str, Any]]:
+    if "e2e" not in cfg.phases:
+        return []
+    return harness.load_cases(root / args.e2e_cases)
+
+
+def _plan_items(
+    session: Session, cfg: RunConfig, root: Path, embed_model: str, dims: int, args, settings
+):
+    """Everything the run would do. Texts already in the embedding cache are not planned (never
+    bought twice); the cache is applied to the knowledge base before a real run."""
+    from dataops_ai.intelligence_plane.investigation import core
+
+    cache = _load_cache(args, root)
+    have = cache.vectors if cache else {}
+    v1 = (
+        harness.load_cases(root / "eval" / "cases")
+        if {"generate", "compare"} & set(cfg.phases)
+        else []
+    )
+    e2e_cases = _e2e_cases(args, root, cfg)
     rows = (
-        repo.rows_needing_embedding(session, embed_model, dims)
+        [r for r in repo.rows_needing_embedding(session, embed_model, dims) if r[2] not in have]
         if "embed_index" in cfg.phases
         else []
     )
-    queries = _queries(root, cfg) if "embed_queries" in cfg.phases else []
-    return cases, build_plan(cfg, cases, kb_rows=rows, queries=queries)
+    queries: list[str] = []
+    if "embed_queries" in cfg.phases:
+        queries = _queries(root, cfg)
+        if args.extra_texts_file:
+            extra = json.loads(Path(args.extra_texts_file).read_text(encoding="utf-8"))
+            queries += extra["texts"] if isinstance(extra, dict) else extra
+        if e2e_cases:
+            queries += [
+                core.retrieval_query(c["incident_type"], c["evidence_blocks"], settings)
+                for c in e2e_cases
+                if not _gated(c)
+            ]
+        queries = [q for q in queries if q not in have]
+    cases = v1 + e2e_cases
+    return cases, build_plan(cfg, cases, kb_rows=rows, queries=queries, e2e_cases=e2e_cases)
+
+
+def _gated(case: dict[str, Any]) -> bool:
+    from dataops_ai.intelligence_plane.eval.live_runner import _is_gated
+
+    return _is_gated(case)
 
 
 def _gates(args, factory, settings, clock) -> list[str]:
@@ -190,7 +271,9 @@ def eval_live(
     cfg = _config(args, settings, kind=kind, phases=_phases(args, kind))
     if args.plan:
         with factory() as s:
-            _, items = _plan_items(s, cfg, root, cfg.embedding_model, cfg.embedding_dimensions)
+            _, items = _plan_items(
+                s, cfg, root, cfg.embedding_model, cfg.embedding_dimensions, args, settings
+            )
             _print_plan(out, cfg, items, s)
         out("plan only: no provider call, nothing was written")
         return 0
@@ -205,23 +288,33 @@ def eval_live(
     else:
         llm, embedder = OfflineLLMClient(), OfflineEmbedder()
         cfg = _config(args, settings, kind="rehearsal", phases=_phases(args, "rehearsal"))
-    cases = harness.load_cases(root / "eval" / "cases")
+    cache = _load_cache(args, root)
+    if cache is not None and kind == "live":
+        from dataops_ai.intelligence_plane.eval.embedding_cache import apply_to_kb
+
+        with factory() as s:
+            out(f"embedding cache applied to the knowledge base: {apply_to_kb(s, cache)}")
+    all_cases = harness.load_cases(root / "eval" / "cases") + _e2e_cases(args, root, cfg)
     runner = LiveEvalRunner(
         factory,
         cfg,
         llm=llm,
         embedder=embedder,
-        cases=cases,
+        cases=all_cases,
         clock=clock,
         out=out,
         owner=f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}",
         repo_root=root,
+        settings=settings,
+        cached_vectors=cache.vectors if cache else None,
     )
     try:
         with factory() as s:
             existing = runs_repo.get_run(s, cfg.name)
             if existing is None:
-                _, items = _plan_items(s, cfg, root, embedder.model, embedder.dimensions)
+                _, items = _plan_items(
+                    s, cfg, root, embedder.model, embedder.dimensions, args, settings
+                )
                 _print_plan(out, cfg, items, s)
         if existing is None:
             runner.create(items)
@@ -293,6 +386,80 @@ def _resolve_uncertain(args, factory, settings, out, clock, root: Path) -> int:
     except RunnerError as exc:
         out(f"REFUSED: {exc}")
         return 1
+    return 0
+
+
+def export_cache(args, factory: sessionmaker[Session], out: Out, root: Path) -> int:
+    """Merge a finished run's paid vectors into a local ``*.local.json`` cache (reused, never
+    re-bought). Read-only on the database."""
+    if not args.export_run or not args.cache_file:
+        out("error: --export-run NAME and --cache-file PATH are required")
+        return 2
+    dest = Path(args.cache_file)
+    dest = dest if dest.is_absolute() else root / dest
+    if not dest.name.endswith(".local.json"):
+        out("error: the cache file must be named *.local.json (it is gitignored; never commit it)")
+        return 2
+    with factory() as s:
+        run = runs_repo.get_run(s, args.export_run)
+        if run is None:
+            out(f"error: no run named {args.export_run!r}")
+            return 1
+        items = [i for i in runs_repo.items_of(s, run.id) if i.status == "done" and i.result]
+        model = run.config["embedding_model"]
+        dims = int(run.config["embedding_dimensions"])
+    cache = json.loads(dest.read_text()) if dest.is_file() else {}
+    if cache and cache.get("model") != model:
+        out(f"error: the cache holds {cache.get('model')!r} vectors, the run used {model!r}")
+        return 1
+    rows = {(r["table"], r["row_id"]): r for r in cache.get("kb_rows", [])}
+    queries = dict(cache.get("query_vectors", {}))
+    for it in items:
+        if it.phase == "embed_index":
+            for (table, rid), text, vec in zip(
+                it.payload["rows"], it.payload["texts"], it.result["vectors"], strict=True
+            ):
+                rows[(table, rid)] = {"table": table, "row_id": rid, "text": text, "vector": vec}
+        elif it.phase == "embed_queries":
+            queries.update(zip(it.payload["texts"], it.result["vectors"], strict=True))
+    merged = {
+        "model": model,
+        "dims": dims,
+        "source_run": ",".join(
+            sorted({*cache.get("source_run", "").split(","), args.export_run} - {""})
+        ),
+        "kb_rows": list(rows.values()),
+        "query_vectors": queries,
+    }
+    tmp = dest.with_suffix(".tmp")
+    tmp.write_text(json.dumps(merged), encoding="utf-8")
+    tmp.replace(dest)
+    out(f"cache {dest.name}: {len(rows)} knowledge-base rows, {len(queries)} query vectors")
+    return 0
+
+
+def e2e_offline(
+    args, factory: sessionmaker[Session], settings: IntelSettings, out: Out, root: Path
+) -> int:
+    """End-to-end evaluation with the OFFLINE providers (rule-based, cost 0): proves the pipeline
+    and the scoring run; says nothing about LLM quality."""
+    from dataops_ai.intelligence_plane.eval import e2e
+
+    cases = harness.load_cases(root / args.e2e_cases)
+    modes = tuple(m for m in args.e2e_modes.split(",") if m)
+    with factory() as s:
+        if not repo.kb_counts(s)["chunks"]:
+            out("error: knowledge base is empty; run `kb index --offline --synthetic` first")
+            return 1
+        res = e2e.run_suite(
+            s, cases, modes, llm=OfflineLLMClient(), st=settings, embedder=OfflineEmbedder()
+        )
+    out(
+        "End-to-end evaluation, OFFLINE rule-based provider (a plumbing check, NOT LLM quality)\n"
+        + json.dumps(
+            {"modes": res["modes"], "paired": res.get("paired_vs_generation_only")}, indent=1
+        )
+    )
     return 0
 
 

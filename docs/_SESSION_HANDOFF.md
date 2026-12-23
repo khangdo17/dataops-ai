@@ -82,3 +82,13 @@ Phase 0: all 16 rows. Phase 0.1: all rows 17-45, including the team-lead-owned w
 ## Hard rules still in force (unchanged — see `CLAUDE.md`)
 
 Sibling repos read-only; DataOps AI never a runtime dependency of either pipeline; deterministic detection before any LLM call; recovery advisory-only; no fabricated benchmarks; no exactly-once claims without naming the constraint; simulation isolation structural, not conventional; public demo reuses it verbatim, never its own second mechanism; exactly two read-only external credentials; single-process MVP deployment constraint; no commit/push without explicit per-instance approval (this step's commit is explicitly approved; a push is not).
+
+
+## Phase 4.2 remediation (local commits on PR #4's branch; no live call made)
+
+- **Evidence preserved**: report, sanitized evidence and ledger export committed (8fa3b77); the dump and the paid vectors are local and gitignored. `dataops` is the evidence DB: never test on it. Tests use `dataops_test`, diagnostics `dataops_scratch`; `tests/_dbguard.py` refuses an evidence DB.
+- **End-to-end evaluation**: `investigation/core.py` is shared by the runtime state machine and `eval/e2e.py` (modes `generation_only`, `oracle_context`, `e2e_rag`; deterministic gate reported separately; retrieval effect = paired delta). Live runner has an `e2e` phase; CLI: `eval live --phases ... --e2e-cases --embedding-cache --extra-texts-file`, `eval e2e-offline`, `eval cache-export`, `eval retrieval --embedding-cache --use-settings`.
+- **Retrieval**: history-summary diversity bug fixed (default behaviour); optional, default-off mechanisms: vector floor, corroboration, history slots min/max, same-type filter, score fusion, instruction guard, compact query. Calibration protocol: `eval/ablation/ablate_real.py` (dev/val only).
+- **Datasets frozen**: `eval/gen3` (dev 36 / val 30 / final 66) and `eval/ret3` (dev3 41 / val3 29 / final3 64), criteria not lowered; hashes in `eval/PHASE42_FREEZE.json`.
+- **Offline verification** (isolated DB): unit + intelligence integration 442 passed; full backend suite 703 passed (an earlier full run caught a duplicate `--embedding-cache` argparse registration through a CLI subprocess test; fixed, then re-run green). Not run: any live call, real-embedding calibration (needs Step A), `final3`/`gen3 final` scoring.
+- **Next (needs owner approval)**: `docs/LIVE_EVAL_PLAN_42.md` (extra cost ceiling 1 USD; worst case computed 0.4166). Do not merge PR #4 or start Phase 5.

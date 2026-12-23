@@ -1,4 +1,5 @@
-"""Retrieval datasets v3: freeze integrity, hygiene, and no overlap with the tuning or spent sets."""
+"""Retrieval datasets v3: freeze integrity, hygiene, no overlap with tuning or spent sets."""
+# ruff: noqa: E501
 
 from __future__ import annotations
 

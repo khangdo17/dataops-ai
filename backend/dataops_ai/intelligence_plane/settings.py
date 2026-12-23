@@ -31,4 +31,12 @@ class IntelSettings(Protocol):
     retrieval_generic_df_ratio: float
     retrieval_vector_rel_cut: float
     retrieval_type_boost: float
+    retrieval_vector_min_score: float | None
+    retrieval_corroborate_below: float
+    retrieval_instruction_guard: bool
+    retrieval_min_history_slots: int
+    retrieval_history_same_type_only: bool
+    retrieval_max_history_slots: int | None
+    retrieval_query_style: str
+    retrieval_fusion: str
     evidence_max_blocks: int

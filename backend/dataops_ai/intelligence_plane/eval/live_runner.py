@@ -26,7 +26,7 @@ import hashlib
 import json
 import uuid
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -45,7 +45,8 @@ from dataops_ai.intelligence_plane.budget.pricing import (
     require_price,
     worst_case_cost,
 )
-from dataops_ai.intelligence_plane.eval import harness
+from dataops_ai.intelligence_plane.eval import e2e, harness
+from dataops_ai.intelligence_plane.investigation import core
 from dataops_ai.intelligence_plane.investigation.gate import GateConfig, sufficiency_gate
 from dataops_ai.intelligence_plane.investigation.prompt import build_prompt
 from dataops_ai.intelligence_plane.investigation.schema import strict_output_schema
@@ -67,7 +68,8 @@ SMOKE_SCHEMA = {
     "required": ["ok"],
     "additionalProperties": False,
 }
-PHASES = ("smoke", "embed_index", "embed_queries", "generate", "compare")
+PHASES = ("smoke", "embed_index", "embed_queries", "generate", "compare", "e2e")
+E2E_REFERENCE_TOKEN_ALLOWANCE = 2500  # plan-time bound for the references retrieval may add
 EMBED_BATCH = 64
 MAX_ATTEMPTS = 2  # an item released after a provider rejection may be re-sent once
 LEASE_SECONDS = 600
@@ -110,12 +112,14 @@ class RunConfig:
     smoke_max_output_tokens: int = 300
     max_consecutive_transport_failures: int = 2
     max_citation_failures: int = 2
+    e2e_modes: tuple[str, ...] = ()  # subset of eval.e2e.MODES, used by the "e2e" phase
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["max_usd"] = str(self.max_usd)
         d["phases"] = list(self.phases)
         d["query_sets"] = list(self.query_sets)
+        d["e2e_modes"] = list(self.e2e_modes)
         return d
 
 
@@ -200,6 +204,7 @@ def build_plan(
     *,
     kb_rows: list[tuple[str, uuid.UUID, str]],
     queries: list[str],
+    e2e_cases: list[dict[str, Any]] | None = None,
 ) -> list[PlanItem]:
     """Deterministic: the same inputs always give the same items in the same order."""
     items: list[PlanItem] = []
@@ -265,6 +270,28 @@ def build_plan(
                 _chat_estimate(by_id[cid], cfg),
                 cfg.max_output_tokens,
             )
+    if "e2e" in cfg.phases:
+        for c in sorted(e2e_cases or [], key=lambda c: c["id"]):
+            if _is_gated(c):  # one deterministic record per case, no retrieval, no call
+                add(
+                    "e2e",
+                    f"e2e:gate:{c['id']}",
+                    "gated",
+                    cfg.chat_model,
+                    {"case_id": c["id"], "e2e": True},
+                )
+                continue
+            for mode in cfg.e2e_modes:
+                extra = 0 if mode == "generation_only" else E2E_REFERENCE_TOKEN_ALLOWANCE
+                add(
+                    "e2e",
+                    f"e2e:{mode}:{cfg.chat_model}:{c['id']}",
+                    "chat",
+                    cfg.chat_model,
+                    {"case_id": c["id"], "mode": mode, "e2e": True},
+                    _chat_estimate(c, cfg) + extra,
+                    cfg.max_output_tokens,
+                )
     return items
 
 
@@ -331,12 +358,17 @@ class LiveEvalRunner:
         out: Out = print,
         owner: str | None = None,
         repo_root: Path | None = None,
+        settings: Any = None,
+        cached_vectors: dict[str, list[float]] | None = None,
     ) -> None:
         self.factory, self.cfg, self.llm, self.embedder = factory, cfg, llm, embedder
         self.cases = {c["id"]: c for c in cases}
         self.clock, self.out = clock, out
         self.owner = owner or f"runner-{uuid.uuid4()}"
         self.repo_root = repo_root
+        self.settings = settings  # IntelSettings; needed by the "e2e" phase only
+        self.cached_vectors = cached_vectors or {}  # already-paid embeddings (never re-bought)
+        self._prepared: dict[str, Any] = {}
         self._consecutive_transport = 0
         self._citation_failures = 0
 
@@ -435,11 +467,11 @@ class LiveEvalRunner:
         with self.factory() as s:
             items = runs_repo.items_of(s, run_id)
         me = next(i for i in items if i.item_key == key)
-        if me.phase == "compare":
+        if me.phase in ("compare", "e2e"):
             blocking = [
                 i.item_key
                 for i in items
-                if i.phase != "compare" and i.status not in ("done", "skipped")
+                if i.phase not in ("compare", "e2e") and i.status not in ("done", "skipped")
             ]
             if blocking:
                 raise StopRun("DEFAULT_PHASE_INCOMPLETE", ", ".join(blocking[:5]))
@@ -491,8 +523,17 @@ class LiveEvalRunner:
             p = it.payload
             if p["kind"] == "gated":
                 case = self.cases[p["case_id"]]
-                rec = harness.record_from_raw(case, {})
-                it.status, it.result = "done", {"record": asdict(rec), "gated": True}
+                if p.get("e2e"):
+                    gate = core.gate_outcome(
+                        case["evidence_blocks"], case["incident_type"], e2e.EVAL_GATE
+                    )
+                    erec = e2e.to_record(
+                        case, "e2e_rag", gate, deterministic_gate=True, retrieved_public=[]
+                    )
+                    it.status, it.result = "done", {"e2e_record": asdict(erec), "gated": True}
+                else:
+                    rec = harness.record_from_raw(case, {})
+                    it.status, it.result = "done", {"record": asdict(rec), "gated": True}
                 it.cost_usd, it.updated_at = Decimal(0), self.clock()
                 s.commit()
                 return
@@ -562,6 +603,8 @@ class LiveEvalRunner:
             )
             return req, p["est_in"], p["max_out"], True
         case = self.cases[p["case_id"]]
+        if p.get("e2e"):
+            return self._build_e2e(it, case)
         bundle = build_prompt(
             _incident_info(case),
             case["evidence_blocks"],
@@ -584,6 +627,41 @@ class LiveEvalRunner:
         )
         return req, est_in, p["max_out"], True
 
+    def _e2e_embedder(self) -> PrecomputedEmbedder:
+        vecs = dict(self.cached_vectors)
+        with self.factory() as s:
+            run = runs_repo.get_run(s, self.cfg.name)
+            for i in runs_repo.items_of(s, run.id) if run else []:
+                if i.phase == "embed_queries" and i.status == "done" and i.result:
+                    vecs.update(zip(i.payload["texts"], i.result["vectors"], strict=True))
+        return PrecomputedEmbedder(self.embedder.model, self.embedder.dimensions, vecs)
+
+    def _build_e2e(self, it: EvalRunItem, case: dict[str, Any]) -> tuple[Any, int, int, bool]:
+        """Retrieval, sanitization and context assembly through the SAME core the runtime uses.
+        The request is built here; validation and scoring happen in ``_on_success``."""
+        p = it.payload
+        if self.settings is None:
+            raise RunnerError("the e2e phase needs the intelligence settings")
+        evidence, itype = case["evidence_blocks"], case["incident_type"]
+        with self.factory() as s:
+            retrieved, note = e2e._retrieved_rows(
+                s, case, p["mode"], self.settings, self._e2e_embedder()
+            )
+        inc = case.get("incident", {})
+        info = {"type": itype, "severity": inc.get("severity"), "pipeline": case.get("pipeline")}
+        prepared = core.prepare(
+            incident_info=info, evidence=evidence, retrieved=retrieved, itype=itype,
+            model=p["model"], st=self.settings,
+        )  # fmt: skip
+        if isinstance(prepared, core.CoreFailure):
+            raise StopRun(prepared.code, f"{it.item_key}: {prepared.detail}")
+        self._prepared[it.item_key] = (prepared, note)
+        req = replace(prepared.request, max_output_tokens=p["max_out"])  # = what is reserved
+        est_in = prepared.bundle.est_input_tokens + estimate_tokens(
+            json.dumps(strict_output_schema())
+        )
+        return req, est_in, p["max_out"], True
+
     def _on_success(self, run_id, key, usage_id, result, latency_ms, chat) -> None:
         with self.factory() as s:
             row = ledger.settle(s, usage_id, result.usage, now=self.clock(), latency_ms=latency_ms)
@@ -598,6 +676,25 @@ class LiveEvalRunner:
             elif it.payload.get("smoke"):
                 smoke_bad = result.parsed_json.get("ok") is not True
                 it.result = {"raw": result.parsed_json, "ok": not smoke_bad}
+            elif it.payload.get("e2e"):
+                case = self.cases[it.payload["case_id"]]
+                prepared, note = self._prepared.pop(key)
+                report = core.validate_raw(
+                    result.parsed_json, case["evidence_blocks"], case["incident_type"]
+                )
+                fin = core.finalize(
+                    report,
+                    evidence=case["evidence_blocks"],
+                    itype=case["incident_type"],
+                    prepared=prepared,
+                )
+                erec = e2e.to_record(
+                    case, it.payload["mode"], fin, deterministic_gate=False,
+                    retrieved_public=prepared.public_retrieved, retrieval_note=note,
+                    usage=(row.input_tokens, row.output_tokens, latency_ms),
+                )  # fmt: skip
+                it.result = {"e2e_record": asdict(erec), "raw_status": result.raw_status}
+                cit_bad = not erec.citations_valid
             else:
                 rec = harness.record_from_raw(self.cases[it.payload["case_id"]], result.parsed_json)
                 it.result = {"record": asdict(rec), "raw_status": result.raw_status}
@@ -735,6 +832,7 @@ class LiveEvalRunner:
             u["latency_ms_median"] = lat[len(lat) // 2] if lat else None
             u["latency_ms_max"] = lat[-1] if lat else None
         cases = list(self.cases.values())
+        e2e_out = self._summarize_e2e(items)
         gen: dict[str, Any] = {}
         for model, recs in by_model.items():
             sub = [c for c in cases if c["id"] in {r.case_id for r in recs}]
@@ -744,8 +842,33 @@ class LiveEvalRunner:
             "total_charged_usd": str(spend),
             "usage_by_phase": usage,
             "generation_metrics_by_model": gen,
+            "e2e": e2e_out,
             "note": "synthetic data only; small sample; metrics are for this run only",
         }
+
+    def _summarize_e2e(self, items: list[EvalRunItem]) -> dict[str, Any] | None:
+        recs: dict[str, list[e2e.E2ERecord]] = {}
+        gate_recs: list[e2e.E2ERecord] = []
+        for it in items:
+            if it.phase == "e2e" and it.result and "e2e_record" in it.result:
+                r = e2e.E2ERecord(**it.result["e2e_record"])
+                (gate_recs if r.deterministic_gate else recs.setdefault(r.mode, [])).append(r)
+        if not recs and not gate_recs:
+            return None
+        cases = [c for c in self.cases.values() if c.get("template")]
+        modes = {m: e2e.summarize_mode(rs + gate_recs, cases) for m, rs in recs.items()}
+        out: dict[str, Any] = {
+            "modes": modes,
+            "records": {m: [asdict(r) for r in rs] for m, rs in recs.items()},
+        }
+        out["deterministic_gate_records"] = [asdict(r) for r in gate_recs]
+        if "generation_only" in recs:
+            out["paired_vs_generation_only"] = {
+                m: e2e.paired_delta(recs["generation_only"], rs, cases)
+                for m, rs in recs.items()
+                if m != "generation_only"
+            }
+        return out
 
     def finalize_retrieval(
         self, run_id: uuid.UUID, root: Path, case_files: list[str], thr: dict[str, Any]
@@ -756,9 +879,9 @@ class LiveEvalRunner:
             items = runs_repo.items_of(s, run_id)
         idx = [i for i in items if i.phase == "embed_index" and i.status == "done"]
         qry = [i for i in items if i.phase == "embed_queries" and i.status == "done"]
-        if not idx or not qry:
+        if not qry:
             return None
-        vectors: dict[str, list[float]] = {}
+        vectors: dict[str, list[float]] = dict(self.cached_vectors)
         for it in qry:
             for text, vec in zip(it.payload["texts"], it.result["vectors"], strict=True):
                 vectors[text] = vec

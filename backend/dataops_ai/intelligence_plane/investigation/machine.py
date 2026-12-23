@@ -28,36 +28,22 @@ from dataops_ai.intelligence_plane.budget import ledger
 from dataops_ai.intelligence_plane.budget.admission import check_live_gates
 from dataops_ai.intelligence_plane.budget.errors import BudgetError
 from dataops_ai.intelligence_plane.evidence.sanitizer import sanitize
-from dataops_ai.intelligence_plane.investigation.confidence import (
-    confidence_cap,
-    evidence_richness,
-    observation_impaired,
-)
-from dataops_ai.intelligence_plane.investigation.gate import GateConfig, sufficiency_gate
-from dataops_ai.intelligence_plane.investigation.prompt import build_prompt
+from dataops_ai.intelligence_plane.investigation import core
 from dataops_ai.intelligence_plane.investigation.schema import (
-    SCHEMA_NAME,
     InvestigationOutput,
-    canned_insufficient,
-    strict_output_schema,
-)
-from dataops_ai.intelligence_plane.investigation.validator import (
-    ValidationReport,
-    validate_output,
 )
 from dataops_ai.intelligence_plane.providers.openai_client import api_key_present
 from dataops_ai.intelligence_plane.providers.protocols import (
     Embedder,
     LLMClient,
     LLMRequest,
-    ProviderBadResponse,
     ProviderError,
     ProviderRateLimited,
     ProviderTimeout,
     ProviderUnavailable,
 )
 from dataops_ai.intelligence_plane.rag.embedding import embed_texts
-from dataops_ai.intelligence_plane.rag.retriever import Retrieved, retrieve
+from dataops_ai.intelligence_plane.rag.retriever import Retrieved
 from dataops_ai.intelligence_plane.settings import IntelSettings
 
 ACTOR = "ai_agent"
@@ -190,7 +176,6 @@ def _run(deps: Deps, inv_id: uuid.UUID) -> None:
         incident_info = {"type": itype, "severity": incident.severity}
         pipeline = registry_repo.get_pipeline_by_id_or_slug(s, inv.pipeline_id)
         slug = pipeline.slug if pipeline else None
-        scope = "observability" if itype == "connector_unavailable" else "pipeline"
         _event(
             s,
             inv,
@@ -202,23 +187,16 @@ def _run(deps: Deps, inv_id: uuid.UUID) -> None:
     incident_info["pipeline"] = slug
 
     # --- SufficiencyGate (code only): insufficient evidence makes NO provider call
-    gate = sufficiency_gate(evidence, GateConfig())
-    if not gate.sufficient:
-        out = canned_insufficient(scope, gate.missing_information)
+    early = core.gate_outcome(evidence, itype)
+    if early is not None:
         _finish(
             deps,
             inv_id,
-            outcome="insufficient_evidence",
-            output=out,
-            confidence="low",
-            validation={
-                "ok": True,
-                "unsupported_claims": 0,
-                "removed": [],
-                "violations": [],
-                "gate": gate.reasons,
-            },
-            uncertainty="; ".join(gate.reasons),
+            outcome=early.outcome,
+            output=early.output,
+            confidence=early.confidence,
+            validation=early.validation,
+            uncertainty=early.uncertainty,
         )
         return
 
@@ -230,126 +208,39 @@ def _run(deps: Deps, inv_id: uuid.UUID) -> None:
             fail(deps, inv_id, exc.code, exc.detail)
             return
 
-    # --- ContextConstruction: retrieval (degrades to full-text only, never fails the run)
+    # --- ContextConstruction: retrieval (degrades to full-text only, never fails the run), then
+    # the shared core: context assembly -> generation -> validation -> degrade -> confidence cap
     _touch(deps, inv_id)
     retrieved = _retrieve(deps, inv_id, itype, slug, evidence)
-    try:
-        bundle = build_prompt(
-            incident_info, evidence, retrieved, max_input_tokens=st.llm_max_input_tokens
-        )
-    except ValueError as exc:
-        fail(deps, inv_id, "CONTEXT_TOO_LARGE", str(exc))
-        return
     model = _model_of(deps, inv_id)
-    request = LLMRequest(
+
+    def persist_retrieved(public: list[dict[str, Any]]) -> None:
+        with deps.session_factory() as s:
+            _own(s, inv_id).retrieved = public
+            s.commit()
+
+    res = core.generate_and_validate(
+        incident_info=incident_info,
+        evidence=evidence,
+        retrieved=retrieved,
+        itype=itype,
         model=model,
-        system=bundle.system,
-        user=bundle.user,
-        schema_name=SCHEMA_NAME,
-        schema=strict_output_schema(),
-        max_output_tokens=st.llm_max_output_tokens,
-        reasoning_effort=st.llm_reasoning_effort,
-        timeout_seconds=st.llm_timeout_seconds,
-        context={
-            "incident_type": itype,
-            "blocks": evidence,
-            "retrieved": [r.public() for r in retrieved],
-        },
+        st=st,
+        call=lambda request, est_in: _call(deps, inv_id, request, est_in),
+        on_request=persist_retrieved,
     )
-    public_retrieved = [r.public() for r in retrieved]
-    with deps.session_factory() as s:
-        _own(s, inv_id).retrieved = public_retrieved
-        s.commit()
-
-    # --- HypothesisGeneration + CitationValidation
-    ids = {b["id"] for b in evidence}
-    report: ValidationReport | None = None
-    content_left = st.llm_content_retries
-    transport_left = st.llm_transport_retries
-    while True:
-        outcome = _call(deps, inv_id, request, bundle.est_input_tokens)
-        if isinstance(outcome, ProviderError) or isinstance(outcome, BudgetError):
-            if isinstance(outcome, _TRANSPORT) and transport_left > 0:
-                transport_left -= 1
-                continue
-            if isinstance(outcome, ProviderBadResponse):
-                report = ValidationReport(
-                    False, violations=[f"provider_bad_response: {outcome.detail}"]
-                )
-            else:
-                fail(deps, inv_id, outcome.code, outcome.detail)
-                return
-        else:
-            report = validate_output(outcome, ids, itype)
-        if report.ok:
-            break
-        if content_left > 0:
-            content_left -= 1
-            continue
-        break
-
-    # --- DegradedOutput
-    if not report.ok or report.output is None:
-        out = canned_insufficient(
-            scope, ["The model output could not be validated: " + ", ".join(report.violations[:4])]
-        )
-        _finish(
-            deps,
-            inv_id,
-            outcome="degraded",
-            output=out,
-            confidence="low",
-            validation=report.summary(),
-            retrieved=public_retrieved,
-            uncertainty="validation failed after retry: " + ", ".join(report.violations[:4]),
-        )
+    if isinstance(res, core.CoreFailure):
+        fail(deps, inv_id, res.code, res.detail)
         return
-    final = report.output
-    if final.outcome == "insufficient_evidence":
-        _finish(
-            deps,
-            inv_id,
-            outcome="degraded",
-            output=final,
-            confidence="low",
-            validation=report.summary(),
-            retrieved=public_retrieved,
-            uncertainty="the model abstained; no hypothesis was proposed",
-        )
-        return
-
-    # --- ConfidenceCap (the code cap wins over the model)
-    richness = evidence_richness(evidence)
-    impaired = itype != "connector_unavailable" and observation_impaired(evidence)
-    validated = report.ok and report.unsupported_claims == 0
-    order = ("low", "medium", "high")
-    top = "low"
-    notes: list[str] = []
-    for h in final.root_cause_hypotheses:
-        cap = confidence_cap(
-            h.confidence_level,
-            richness=richness,
-            contradictions=len(final.contradicting_evidence),
-            missing_info=len(final.missing_information),
-            citations_validated=validated,
-            observation_impaired=impaired,
-        )
-        if cap.level != h.confidence_level:
-            notes.append(f"{h.confidence_level}->{cap.level}")
-            h.confidence_level = cap.level  # type: ignore[assignment]
-        top = max(top, cap.level, key=order.index)
-    summary = report.summary()
-    summary["confidence_capped"] = notes
-    summary["evidence_richness"] = richness
     _finish(
         deps,
         inv_id,
-        outcome="hypotheses",
-        output=final,
-        confidence=top,
-        validation=summary,
-        retrieved=public_retrieved,
-        uncertainty="; ".join(notes) or None,
+        outcome=res.outcome,
+        output=res.output,
+        validation=res.validation,
+        confidence=res.confidence,
+        uncertainty=res.uncertainty,
+        retrieved=res.retrieved,
     )
 
 
@@ -362,9 +253,7 @@ def _retrieve(
     deps: Deps, inv_id: uuid.UUID, itype: str, slug: str | None, evidence: list[dict[str, Any]]
 ) -> list[Retrieved]:
     st = deps.settings
-    query = " ".join(
-        [itype.replace("_", " ")] + [b["text"] for b in evidence if b["type"] != "incident"][:3]
-    )[:900]
+    query = core.retrieval_query(itype, evidence, st)
     vector: list[float] | None = None
     model = None
     emb = deps.embedder
@@ -383,23 +272,17 @@ def _retrieve(
             except (ProviderError, BudgetError):
                 vector = None  # full-text only; the investigation still runs
         row = _own(s, inv_id)
-        res = retrieve(
+        res = core.retrieve_context(
             s,
             query,
-            query_vector=vector,
+            st=st,
+            itype=itype,
+            vector=vector,
             embedding_model=model,
-            mode="hybrid",
-            top_k=st.retrieval_top_k,
-            min_score=st.retrieval_min_score,
             pipeline_id=row.pipeline_id,
             pipeline_slug=slug,
             include_synthetic=deps.include_synthetic,
             include_real=not row.is_simulated,
-            incident_type=itype,
-            min_informative_terms=st.retrieval_min_informative_terms,
-            generic_df_ratio=st.retrieval_generic_df_ratio,
-            vector_rel_cut=st.retrieval_vector_rel_cut,
-            type_boost=st.retrieval_type_boost,
         )
         s.commit()
         return res.items

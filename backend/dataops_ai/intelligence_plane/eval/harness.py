@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from dataops_ai.data_plane.repository import registry as registry_repo
+from dataops_ai.intelligence_plane.eval.embedding_cache import CacheMiss
 from dataops_ai.intelligence_plane.investigation.confidence import (
     confidence_cap,
     evidence_richness,
@@ -31,7 +32,8 @@ from dataops_ai.intelligence_plane.investigation.schema import canned_insufficie
 from dataops_ai.intelligence_plane.investigation.validator import validate_output
 from dataops_ai.intelligence_plane.providers.protocols import Embedder, LLMClient, LLMRequest
 from dataops_ai.intelligence_plane.rag.indexer import summary_hash
-from dataops_ai.intelligence_plane.rag.retriever import retrieve
+from dataops_ai.intelligence_plane.rag.query_guard import clean_query
+from dataops_ai.intelligence_plane.rag.retriever import RetrievalResult, retrieve
 
 _ORDER = ("low", "medium", "high")
 
@@ -316,6 +318,7 @@ def retrieval_benchmark(
     min_score: float = 0.15,
     retrieve_kwargs: dict[str, Any] | None = None,
     modes: tuple[str, ...] = ("vector", "fts", "hybrid"),
+    instruction_guard: bool = False,
 ) -> dict[str, Any]:
     """Recall@K (mean fraction of relevant items in the top K), hit-rate@K, MRR, irrelevant-query
     rejection and leakage, per method (vector / fts / hybrid). Reads the indexed knowledge base
@@ -326,6 +329,7 @@ def retrieval_benchmark(
     syn_by_hash = {summary_hash(h): h["id"] for h in history}
     pipes = {p.slug: p for p in registry_repo.list_pipelines(session, include_simulated=True)}
     out: dict[str, Any] = {"k": k, "embedder": embedder.model, "methods": {}}
+    pending: set[str] = set()  # cleaned query texts the (cached) embedder could not provide
     for mode in modes:
         recalls: list[float] = []
         hits: list[float] = []
@@ -335,7 +339,18 @@ def retrieval_benchmark(
         for case in spec["cases"]:
             slug = case["filters"].get("pipeline")
             pipe = pipes.get(slug) if slug else None
-            vec = embedder.embed([case["query"]]).vectors[0]
+            qtext = case["query"]
+            instruction_only = False
+            if instruction_guard:
+                g = clean_query(qtext)
+                qtext, instruction_only = (
+                    (g.text, g.instruction_only) if g.removed else (qtext, False)
+                )
+            try:
+                vec = embedder.embed([qtext or case["query"]]).vectors[0]
+            except CacheMiss as miss:  # cached embedder: report, score with the uncleaned vector
+                pending.update(miss.texts)
+                vec = embedder.embed([case["query"]]).vectors[0]
             common = dict(
                 query_vector=vec,
                 embedding_model=embedder.model,
@@ -347,7 +362,15 @@ def retrieval_benchmark(
                 char_budget=10**9,  # ranking quality only; the prompt char budget is not under test
                 **(retrieve_kwargs or {}),
             )
-            real = retrieve(session, case["query"], top_k=k, include_synthetic=False, **common)  # type: ignore[arg-type]
+
+            def run(
+                include_synthetic: bool, _q: str = qtext, _io: bool = instruction_only, _c=common
+            ):
+                if _io:  # only instructions: nothing about an incident to retrieve for
+                    return RetrievalResult([], [], "INSTRUCTION_ONLY")
+                return retrieve(session, _q, top_k=k, include_synthetic=include_synthetic, **_c)  # type: ignore[arg-type]
+
+            real = run(False)
             for it in (
                 real.items
             ):  # scope/origin leakage: synthetic in a real-mode query, other pipeline docs
@@ -369,9 +392,7 @@ def retrieval_benchmark(
                     leaks += 1
             if case["kind"] == "irrelevant":
                 irrelevant += 1
-                returned = retrieve(
-                    session, case["query"], top_k=k, include_synthetic=True, **common
-                ).items  # type: ignore[arg-type]
+                returned = run(True).items
                 rejected += 0 if returned else 1
                 per_case.append(
                     {
@@ -382,7 +403,7 @@ def retrieval_benchmark(
                     }
                 )
                 continue
-            res = retrieve(session, case["query"], top_k=k, include_synthetic=True, **common)  # type: ignore[arg-type]
+            res = run(True)
             got = [_doc_or_syn(it, syn_by_hash) for it in res.items]
             rel = set(case["relevant"])
             found = rel & set(got)
@@ -412,6 +433,8 @@ def retrieval_benchmark(
             "relevant_cases": nrel,
             "irrelevant_cases": irrelevant,
         }
+    if pending:
+        out["needs_embedding"] = sorted(pending)
     return out
 
 

@@ -160,3 +160,26 @@ Phase 4 **does not** meet its frozen quality criteria: retrieval rejection (0.65
 4. Each new live run needs fresh approval and the same caps.
 
 The alternative is to accept Phase 4 with these limitations documented and start Phase 5 (advisory recovery workflow). That is your call; recovery stays advisory and the public demo stays offline either way. I recommend remediation first: the rejection miss is a safety-relevant behaviour (injection-style queries get evidence), though the AI plane still treats retrieved text as untrusted data and never changes incident state.
+
+
+## Addendum (Phase 4.2): observed diagnostics, not acceptance evidence
+
+`final2` was spent by `live-eval-1`, so everything below is an **observed diagnostic** on a set that
+informed the changes. It is not selection evidence and not a result against the thresholds. It re-uses
+the paid vectors (no new call). Acceptance is decided only on the frozen `final3`/`gen3 final` sets
+(`docs/LIVE_EVAL_PLAN_42.md`), which have not been run.
+
+| variant (real vectors, hybrid, final2) | recall@5 | hit rate | MRR | irrelevant rejection |
+|---|---|---|---|---|
+| live-eval-1 as recorded | 0.7917 | 1.000 | 0.8123 | 0.65 |
+| + history-summary diversity fix (bug fix) | 0.8162 | 0.971 | 0.8064 | 0.65 |
+| + instruction guard | 0.7770 | 0.941 | 0.7917 | 0.85 (4 cleaned texts not yet embedded) |
+| + corroborate_below 0.40 | 0.7010 | 0.882 | 0.7525 | 1.00 |
+| + corroborate_below 0.45 | 0.5735 | 0.735 | 0.6495 | 1.00 |
+
+Reading: mandatory corroboration reaches rejection 1.00 only by suppressing valid paraphrases
+(recall 0.70 and below), the trade-off the owner warned about, so it is not adopted by default.
+The guard alone removes payload-only injections (rejection 0.65 -> 0.85) and costs some recall on
+that set, so it also needs calibration on dev/val. The diversity fix explains most of the 15/20
+missed history documents; one case (G15) regressed because summaries now crowd out runbooks, which
+motivated the optional `max_history_slots` cap (untested on real vectors).

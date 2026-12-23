@@ -511,3 +511,75 @@ def test_runner_module_never_imports_the_openai_sdk():
         [sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO / "backend"
     )
     assert r.returncode == 0, r.stderr
+
+
+# ---------------------------------------------------------------------------- e2e phase (Phase 4.2)
+def test_e2e_phase_runs_the_shared_core_through_the_ledger_and_summarizes_by_mode(ip):
+    from dataops_ai.intelligence_plane.eval import e2e
+    from dataops_ai.intelligence_plane.investigation import core
+
+    from .fakes import cfg as settings_cfg
+    from .test_rag import index_all
+
+    index_all(ip, REPO)  # offline vectors: retrieval degrades to full-text only here, still real
+    configure(ip)
+    pool = harness.load_cases(REPO / "eval" / "gen3" / "dev")
+    pick = [
+        next(c for c in pool if c["id"] == "run_failed.t1.correct_root_cause"),
+        next(c for c in pool if c["id"] == "run_stuck.t1.insufficient_evidence"),
+        next(c for c in pool if c["id"] == "run_failed.t1.missing_evidence"),  # deterministic gate
+    ]
+    st = settings_cfg()
+    cfg = RunConfig(
+        name="e2e1",
+        kind="rehearsal",  # offline providers: the KB vectors and the query vectors share a model
+        phases=("embed_queries", "e2e"),
+        e2e_modes=e2e.MODES,
+        max_output_tokens=2000,
+        query_sets=(),
+    )
+    queries = [
+        core.retrieval_query(c["incident_type"], c["evidence_blocks"], st)
+        for c in pick
+        if c["scenario"] != "missing_evidence"
+    ]
+    llm = FakeLLM(provider="offline", default=smart)
+    runner = LiveEvalRunner(
+        ip.factory, cfg, llm=llm, embedder=OfflineEmbedder(), cases=pick, clock=Clock(),
+        out=lambda *_: None, repo_root=REPO, settings=st,
+    )  # fmt: skip
+    items = build_plan(cfg, pick, kb_rows=[], queries=queries, e2e_cases=pick)
+    assert (
+        sum(1 for i in items if i.phase == "e2e" and i.kind == "chat") == 2 * 3
+    )  # 2 non-gated x 3 modes
+    assert sum(1 for i in items if i.kind == "gated") == 1
+    runner.create(items)
+    out = runner.run()
+    assert out.status == "completed", out
+    assert len(llm.calls) == 6  # the deterministic-gate case never reaches the provider
+    by_mode: dict[str, list[str]] = {}
+    for req in llm.calls:
+        m = "refs" if "REFERENCE MATERIAL" in req.user else "plain"
+        by_mode.setdefault(m, []).append(req.user)
+        assert req.max_output_tokens == 2000  # the request cap equals what was reserved
+    # generation_only: no references; oracle: the gold runbook for both; e2e_rag: what was found
+    assert (
+        len(by_mode["plain"]) >= 2
+        and len(by_mode["refs"]) >= 3
+        and sum(map(len, by_mode.values())) == 6
+    )
+    assert (
+        ip.scalar("select count(*) from llm_usage where purpose='eval' and status='settled'") == 7
+    )
+    summary = runner.summarize(ip.scalar("select id from eval_run where name='e2e1'"))
+    modes = summary["e2e"]["modes"]
+    assert set(modes) == set(e2e.MODES)
+    assert (
+        modes["e2e_rag"]["reached_provider"] == 2
+        and modes["e2e_rag"]["deterministic_gate"]["cases"] == 1
+    )
+    assert "paired_vs_generation_only" in summary["e2e"]
+    assert (
+        "says nothing about whether retrieved references were used"
+        in modes["e2e_rag"]["evidence_id_validity_scope"]
+    )

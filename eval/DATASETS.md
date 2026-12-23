@@ -13,3 +13,8 @@ All data is synthetic and labelled; none comes from real upstream systems. The 4
 
 ## Honest history of the retrieval benchmark (see `eval/RESULTS.md`)
 The first run of the 18 development cases **missed** two frozen thresholds (hybrid recall@5 0.78 vs 0.80, irrelevant-query rejection 0.33 vs 0.90). The retriever (stemmed term-coverage floor of 60 percent for full-text matching, one chunk per document) was then changed **after observing those results on the same cases**, and the 0.6 floor was picked because 0.5 let one specific irrelevant query through. Passing the development set afterwards is therefore not evidence of quality. The pre-fix code was never committed, so the first-run numbers are the engineer's report, not something the lead could re-run.
+
+## Phase 4.2 datasets (frozen before any Phase 4.2 evaluation; hashes in `eval/PHASE42_FREEZE.json`)
+- `eval/gen3/{dev,val,final}`: end-to-end generation cases (36 / 30 / 66), split by root-cause template; criteria in `eval/gen3/criteria.json`; rubric audit in `eval/RUBRIC_AUDIT.md`.
+- `eval/ret3/{dev3,val3,final3}`: retrieval cases (41 / 29 / 64; final3 = 40 relevant + 24 must-reject), no query shared with any other split or earlier set (unit-tested); criteria in `eval/ret3/final3/criteria.json`.
+- `eval/final2` is an **observed diagnostic** set (spent by live-eval-1) and is never used for selection. `final3` and `gen3/final` are scored once.

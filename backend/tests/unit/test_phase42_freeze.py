@@ -1,4 +1,4 @@
-"""The Phase 4.2 frozen evaluation inputs, the observed final2 set and the live measurement must not change."""
+"""Phase 4.2 frozen inputs, the observed final2 set and the live measurement stay unchanged."""
 
 from __future__ import annotations
 
@@ -16,6 +16,5 @@ def test_frozen_files_are_unchanged():
 
 
 def test_original_thresholds_hash_is_the_documented_one():
-    assert FREEZE["sha256"]["eval/thresholds.json"].startswith(
-        "7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8"[:8]
-    )
+    documented = "7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8"
+    assert FREEZE["sha256"]["eval/thresholds.json"] == documented

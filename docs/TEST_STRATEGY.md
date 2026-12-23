@@ -715,3 +715,9 @@ Executed: multi-process tests (`tests/integration/data_plane/test_multiprocess.p
 **Final held-out retrieval set (48 cases, frozen before running, single run): thresholds NOT met** (hybrid recall@5 0.778 vs 0.80; irrelevant rejection 0.667 vs 0.90); see `eval/RESULTS.md`. The earlier development-set pass was optimistic because the retriever was changed after seeing those results.
 **Unresolved flaky-test finding:** one full backend run by the API engineer (625 passed, 1 failed) failed `test_live_with_zero_limits_refuses_even_when_everything_else_is_set`; it passed alone, 20 of 20 repeats, and 629/629 in the AI engineer's three full runs and in the lead's two (working tree and fresh clone). Not reproduced and **not proven explained**: the most likely cause is that the test briefly lacked `import pytest` while being written (probable, not proven); a residual risk is that two suites ran at the same time against one database (advisory locks are database-wide) and the AI engineer terminated idle-in-transaction backends database-wide while debugging. Run suites one at a time. If it recurs, treat it as a real isolation defect.
 **Not run / not claimed:** any real OpenAI call, live latency/cost, semantic embedding quality, GitHub Actions for this branch (unpushed), Neon/pooler, pgvector HNSW at scale, accessibility audit, load tests.
+
+
+## Phase 4.2 additions
+- Test DB isolation: `tests/_dbguard.py` (pytest exits if the target DB holds paid evaluation rows); use `dataops_test`.
+- End-to-end evaluation modes (`generation_only`, `oracle_context`, `e2e_rag`, deterministic gate) are tested with fakes: runtime-vs-eval parity, rubric v2, the runner's `e2e` phase through the ledger, cache reuse and cache-refusal on an evidence DB.
+- Design vs measured: none of the Phase 4.2 quality thresholds has been measured; offline stub runs prove plumbing only.

@@ -85,7 +85,10 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
     kb.add_argument("--repo-root", default=None)
 
     ev = sub.add_parser("eval", help="evaluation suites (reported separately)")
-    ev.add_argument("suite", choices=["retrieval", "offline", "live", "live-status"])
+    ev.add_argument(
+        "suite",
+        choices=["retrieval", "offline", "live", "live-status", "cache-export", "e2e-offline"],
+    )
     ev.add_argument("--repo-root", default=None)
     ev.add_argument("--i-approve-live-spend", dest="approve_live", action="store_true")
     ev.add_argument("--json", action="store_true")
@@ -96,11 +99,29 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
         "eval/final/retrieval_cases.json; every threshold applies, nothing is informational)",
     )
     ev.add_argument(
+        "--use-settings",
+        action="store_true",
+        help="retrieval: pass the retrieval settings (env) to the retriever, as the runtime does",
+    )
+    ev.add_argument(
+        "--allow-evidence-db",
+        action="store_true",
+        help="retrieval: allow --embedding-cache on a database that holds paid evaluation evidence",
+    )
+    ev.add_argument(
         "--heldout",
         action="store_true",
         help="retrieval only: use eval/retrieval_cases_heldout.json (informational)",
     )
 
+    ev.add_argument(
+        "--export-run",
+        default=None,
+        help="cache-export: merge this finished run's paid vectors into --cache-file",
+    )
+    ev.add_argument(
+        "--cache-file", default=None, help="cache-export: a local `*.local.json` (gitignored)"
+    )
     live_cli.add_arguments(ev)
 
     iv = sub.add_parser("investigation", help="reconcile orphans / run pending investigations")
@@ -302,7 +323,30 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
         out("Suite C: offline rule-based baseline (a plumbing baseline, NOT LLM quality)")
         out(json.dumps({"metrics": metrics, "thresholds_met": verdict}, indent=1))
         return 0 if all(verdict.values()) else 1
+    if args.suite == "cache-export":
+        return live_cli.export_cache(args, factory, out, root)
+    if args.suite == "e2e-offline":
+        return live_cli.e2e_offline(args, factory, settings, out, root)
     if args.suite == "retrieval":
+        from dataops_ai.intelligence_plane.eval.embedding_cache import (
+            CachedEmbedder,
+            EmbeddingCache,
+            apply_to_kb,
+            holds_paid_evidence,
+        )
+
+        cached = None
+        if args.embedding_cache:
+            cp = Path(args.embedding_cache)
+            cached = EmbeddingCache.load(cp if cp.is_absolute() else root / cp)
+            with factory() as s:
+                if holds_paid_evidence(s) and not args.allow_evidence_db:
+                    out(
+                        "error: this database holds paid evaluation evidence; use a scratch "
+                        "database (or --allow-evidence-db to only read/apply cached vectors)"
+                    )
+                    return 1
+                out(f"cached vectors applied to the knowledge base: {apply_to_kb(s, cached)}")
         with factory() as s:
             counts = repo.kb_counts(s)
             if not counts["chunks"]:
@@ -316,8 +360,15 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
                 / "eval"
                 / ("retrieval_cases_heldout.json" if args.heldout else "retrieval_cases.json"),
                 root / "eval" / "synthetic_history" / "history.json",
-                OfflineEmbedder(),
+                CachedEmbedder(cached) if cached else OfflineEmbedder(),
                 min_score=settings.retrieval_min_score,
+                retrieve_kwargs=_retrieval_kwargs(settings) if args.use_settings else None,
+                instruction_guard=bool(args.use_settings and settings.retrieval_instruction_guard),
+            )
+        if res.get("needs_embedding"):
+            out(
+                f"warning: {len(res['needs_embedding'])} cleaned query text(s) were not in the "
+                "cache; those cases were scored with the uncleaned query vector"
             )
         verdict = harness.judge_suite_b(res, thr)
         out(
@@ -330,6 +381,22 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
             return 0 if verdict["leakage"] else 1
         return 0 if all(verdict.values()) else 1
     return _eval_live(args, factory, settings, out, clock)
+
+
+def _retrieval_kwargs(settings: IntelSettings) -> dict[str, Any]:
+    """The retriever settings exactly as the runtime passes them (core.retrieve_context)."""
+    return dict(
+        min_informative_terms=settings.retrieval_min_informative_terms,
+        generic_df_ratio=settings.retrieval_generic_df_ratio,
+        vector_rel_cut=settings.retrieval_vector_rel_cut,
+        type_boost=settings.retrieval_type_boost,
+        vector_min_score=settings.retrieval_vector_min_score,
+        corroborate_below=settings.retrieval_corroborate_below,
+        min_history_slots=settings.retrieval_min_history_slots,
+        history_same_type_only=settings.retrieval_history_same_type_only,
+        fusion=settings.retrieval_fusion,
+        max_history_slots=settings.retrieval_max_history_slots,
+    )
 
 
 def _eval_live(args, factory, settings, out: Out, clock) -> int:

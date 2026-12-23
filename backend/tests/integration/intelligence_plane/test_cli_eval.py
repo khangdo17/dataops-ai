@@ -278,3 +278,69 @@ def test_eval_live_rehearsal_runs_offline_without_gates_and_reports_status(ip, m
     assert code == 0 and "resuming" in out
     code, out = cli(ip, "eval", "live-status")
     assert code == 0 and '"status": "completed"' in out and '"kind": "rehearsal"' in out
+
+
+# ---------------------------------------------------------------------------- Phase 4.2 commands
+def test_e2e_offline_runs_all_modes_and_labels_itself_not_llm_quality(ip):
+    assert cli(ip, "kb", "index", "--offline", "--synthetic", "--repo-root", str(REPO))[0] == 0
+    code, out = cli(
+        ip, "eval", "e2e-offline", "--e2e-cases", "eval/gen3/dev", "--repo-root", str(REPO)
+    )
+    assert code == 0 and "NOT LLM quality" in out
+    body = json.loads(out[out.index("{") :])
+    assert set(body["modes"]) == {"generation_only", "oracle_context", "e2e_rag"}
+    assert body["modes"]["generation_only"]["mean_references_in_prompt"] == 0
+    assert body["modes"]["oracle_context"]["mean_references_in_prompt"] > 0
+    assert body["modes"]["e2e_rag"]["deterministic_gate"]["cases"] == 6  # reported separately
+
+
+def test_live_plan_with_e2e_and_cache_plans_only_what_is_not_cached(ip, tmp_path):
+    configure(ip)
+    cli(ip, "llm", "prices", "import", "--file", str(REPO / "config" / "llm_prices.json"))
+    code, out = cli(
+        ip, "eval", "live", "--plan", "--phases", "embed_queries,e2e", "--max-output-tokens", "4000",
+        "--repo-root", str(REPO),
+    )  # fmt: skip
+    assert code == 0 and "plan only" in out
+    assert '"e2e": 180' in out  # 60 non-gated final cases x 3 modes; the 6 gated cases make no call
+    first = json.loads(out[out.index("worst-case") :].split(": ", 1)[1].rsplit("\nplan only", 1)[0])
+    assert (
+        0 < float(first["worst_case_usd_single_pass"]) < 1.0
+    )  # the extra-cost ceiling of the plan
+
+
+def test_cache_export_requires_a_gitignored_name_and_merges_run_vectors(ip, tmp_path):
+    cli(ip, "llm", "prices", "import", "--file", str(REPO / "config" / "llm_prices.json"))
+    cli(ip, "kb", "index", "--offline", "--synthetic", "--repo-root", str(REPO))
+    assert (
+        cli(ip, "eval", "live", "--rehearsal", "--run-name", "r1", "--repo-root", str(REPO))[0] == 0
+    )
+    bad = cli(
+        ip, "eval", "cache-export", "--export-run", "r1", "--cache-file", str(tmp_path / "c.json")
+    )
+    assert bad[0] == 2 and "*.local.json" in bad[1]
+    dest = tmp_path / "c.local.json"
+    code, out = cli(ip, "eval", "cache-export", "--export-run", "r1", "--cache-file", str(dest))
+    assert code == 0 and "query vectors" in out
+    data = json.loads(dest.read_text())
+    assert (
+        data["model"] and data["query_vectors"]
+    )  # rehearsal buys no index rows (already embedded)
+    assert (
+        cli(ip, "eval", "cache-export", "--export-run", "r1", "--cache-file", str(dest))[0] == 0
+    )  # idempotent
+
+
+def test_retrieval_with_cache_refuses_a_database_that_holds_paid_evidence(
+    ip, tmp_path, monkeypatch
+):
+    from dataops_ai.intelligence_plane.eval import embedding_cache as ec
+
+    cache = tmp_path / "c.local.json"
+    cache.write_text(json.dumps({"model": "m", "dims": 3, "kb_rows": [], "query_vectors": {}}))
+    cli(ip, "kb", "index", "--offline", "--synthetic", "--repo-root", str(REPO))
+    monkeypatch.setattr(ec, "holds_paid_evidence", lambda s: True)
+    code, out = cli(
+        ip, "eval", "retrieval", "--embedding-cache", str(cache), "--repo-root", str(REPO)
+    )
+    assert code == 1 and "paid evaluation evidence" in out

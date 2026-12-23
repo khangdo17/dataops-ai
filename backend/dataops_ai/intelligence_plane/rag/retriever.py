@@ -58,6 +58,16 @@ class RetrievalResult:
     note: str = ""
 
 
+def _doc_key(c: dict[str, Any]) -> str:
+    """The unit of diversity. Chunks of one document share a key; every incident-history summary is
+    its own unit (all summaries share one ``summary:<origin>`` source path, so keying on the path
+    would let only ONE summary through the one-per-document rule: the Phase 4 live evaluation
+    found 15 of 20 missed documents were history summaries)."""
+    if c["kind"] == "summary":
+        return f"summary:{c['id']}"
+    return f"{c['kind']}:{c['source_path']}"
+
+
 def _item_type(row: dict[str, Any]) -> str | None:
     if row.get("item_type"):
         return str(row["item_type"])
@@ -92,7 +102,20 @@ def retrieve(
     type_boost: float = 1.5,
     vector_weight: float = 1.0,
     fts_weight: float = 1.0,
+    vector_min_score: float | None = None,
+    corroborate_below: float = 0.0,
+    min_history_slots: int = 0,
+    history_same_type_only: bool = False,
+    fusion: str = "rrf",
+    max_history_slots: int | None = None,
 ) -> RetrievalResult:
+    """Hybrid retrieval. Optional mechanisms (all off by default, so default behaviour is the
+    Phase 4.1 behaviour): ``vector_min_score`` (an absolute vector floor calibrated per embedder,
+    overriding ``min_score`` for the vector method only), ``corroborate_below`` (a vector hit
+    scoring below this needs full-text support for the same document; strong semantic hits stand
+    alone, so valid paraphrases are not suppressed), ``min_history_slots`` (reserve slots for
+    incident-history summaries), ``max_history_slots`` (cap them so summaries cannot crowd out
+    runbooks), ``history_same_type_only`` (metadata filter) and ``fusion`` (``rrf`` | ``score``)."""
     if min_informative_terms > 0:
         # Abstention gate: a query with fewer than N *informative* terms (in the corpus, but not in
         # more than ``generic_df_ratio`` of its texts) cannot be matched reliably: return nothing.
@@ -127,19 +150,36 @@ def retrieve(
             limit=pool,
             min_coverage=min_coverage,
         )
-        kept = [c for c in cands if c["score"] >= min_score]
-        if method == "vector" and vector_rel_cut > 0 and kept:
-            best = kept[0]["score"]  # relative cut: drop candidates far weaker than the best match
-            kept = [c for c in kept if c["score"] >= vector_rel_cut * best]
+        floor = (
+            vector_min_score if (method == "vector" and vector_min_score is not None) else min_score
+        )
+        kept = [c for c in cands if c["score"] >= floor]
+        if history_same_type_only and incident_type:
+            kept = [
+                c for c in kept if c["kind"] != "summary" or c.get("item_type") == incident_type
+            ]
         ranked[method] = kept
         used.append(method)
+    if corroborate_below > 0 and "vector" in ranked and "fts" in ranked:
+        fts_docs = {_doc_key(c) for c in ranked["fts"]}
+        ranked["vector"] = [
+            c
+            for c in ranked["vector"]
+            if c["score"] >= corroborate_below or _doc_key(c) in fts_docs
+        ]
+    if vector_rel_cut > 0 and ranked.get("vector"):
+        best = ranked["vector"][0][
+            "score"
+        ]  # relative cut: drop candidates far weaker than the best
+        ranked["vector"] = [c for c in ranked["vector"] if c["score"] >= vector_rel_cut * best]
     fused: dict[str, dict[str, Any]] = {}
     for method, cands in ranked.items():
         for rank, c in enumerate(cands, 1):
             key = f"{c['kind']}:{c['id']}"
             entry = fused.setdefault(key, {"row": c, "scores": {}, "fused": 0.0})
             entry["scores"][method] = c["score"]
-            entry["fused"] += (vector_weight if method == "vector" else fts_weight) / (RRF_K + rank)
+            w = vector_weight if method == "vector" else fts_weight
+            entry["fused"] += w * (c["score"] if fusion == "score" else 1.0 / (RRF_K + rank))
     if incident_type and type_boost != 1.0:
         for e in fused.values():
             if _item_type(e["row"]) == incident_type:
@@ -152,9 +192,15 @@ def retrieve(
     per_doc: dict[str, int] = {}
     for e in order:
         r = e["row"]
-        doc_key = f"{r['kind']}:{r['source_path']}"
+        doc_key = _doc_key(r)
         if per_doc.get(doc_key, 0) >= max_per_doc:
             continue  # diversity: the best chunk of a document stands for it
+        if (
+            max_history_slots is not None
+            and r["kind"] == "summary"
+            and sum(1 for i in items if i.kind == "summary") >= max_history_slots
+        ):
+            continue
         per_doc[doc_key] = per_doc.get(doc_key, 0) + 1
         if len(items) >= top_k or size + len(r["body"]) > char_budget:
             break
@@ -174,4 +220,35 @@ def retrieve(
                 _item_type(r),
             )
         )
+    if min_history_slots > 0:
+        items = _reserve_history(items, order, min_history_slots, top_k, char_budget)
     return RetrievalResult(items, used, note)
+
+
+def _reserve_history(
+    items: list[Retrieved], order: list[dict[str, Any]], slots: int, top_k: int, char_budget: int
+) -> list[Retrieved]:
+    """Guarantee up to ``slots`` incident-history summaries (when any candidate exists) by
+    replacing the weakest non-summary items, keeping the rest of the ranking intact."""
+    have = sum(1 for i in items if i.kind == "summary")
+    if have >= slots:
+        return items
+    chosen = {i.id for i in items}
+    extra = [
+        e for e in order if e["row"]["kind"] == "summary" and str(e["row"]["id"]) not in chosen
+    ]
+    out = list(items)
+    for e in extra[: slots - have]:
+        r = e["row"]
+        victim = next((n for n in range(len(out) - 1, -1, -1) if out[n].kind != "summary"), None)
+        if victim is None and len(out) >= top_k:
+            break
+        new = Retrieved(
+            str(r["id"]), r["kind"], r["source_path"], r["title"], r["breadcrumb"], r["body"],
+            r["corpus"], r["origin"], {**e["scores"], "fused": e["fused"]},
+            r.get("content_hash"), _item_type(r),
+        )  # fmt: skip
+        if victim is not None and len(out) >= top_k:
+            del out[victim]
+        out.append(new)
+    return out[:top_k]

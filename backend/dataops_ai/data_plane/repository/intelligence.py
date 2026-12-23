@@ -425,6 +425,20 @@ _SUM_COLS = (
 )
 
 
+def chunks_by_source(session: Session, source_path: str, limit: int = 1) -> list[dict[str, Any]]:
+    """The first chunk(s) of one knowledge-base document, in the candidate row shape (used by the
+    oracle-context evaluation to supply the gold reference exactly as retrieval would)."""
+    rows = session.execute(
+        text(
+            f"SELECT {_CAND_COLS} FROM knowledge_base_chunk c "  # noqa: S608
+            "JOIN knowledge_base_document d ON d.id = c.document_id "
+            "WHERE d.source_path = :p ORDER BY c.chunk_index LIMIT :n"
+        ),
+        {"p": source_path, "n": limit},
+    )
+    return [dict(r._mapping) for r in rows]
+
+
 def search_candidates(
     session: Session,
     *,
