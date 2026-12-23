@@ -152,6 +152,11 @@ def _queries(root: Path, cfg: RunConfig) -> list[str]:
     return qs
 
 
+def _rooted(p: str, root: Path) -> Path:
+    q = Path(p)
+    return q if q.is_absolute() else root / q
+
+
 def _load_cache(args, root: Path):
     if not getattr(args, "embedding_cache", None):
         return None
@@ -191,7 +196,7 @@ def _plan_items(
     if "embed_queries" in cfg.phases:
         queries = _queries(root, cfg)
         if args.extra_texts_file:
-            extra = json.loads(Path(args.extra_texts_file).read_text(encoding="utf-8"))
+            extra = json.loads(_rooted(args.extra_texts_file, root).read_text(encoding="utf-8"))
             queries += extra["texts"] if isinstance(extra, dict) else extra
         if e2e_cases:
             queries += [

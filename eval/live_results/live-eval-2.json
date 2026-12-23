@@ -1,0 +1,806 @@
+{
+ "config": {
+  "name": "live-eval-2",
+  "kind": "live",
+  "chat_model": "gpt-6-luna",
+  "comparison_model": null,
+  "embedding_model": "text-embedding-3-small",
+  "embedding_dimensions": 1536,
+  "phases": [
+   "embed_queries"
+  ],
+  "max_requests": 200,
+  "max_usd": "0.01",
+  "max_input_tokens": 12000,
+  "max_output_tokens": 8000,
+  "reasoning_effort": "low",
+  "timeout_seconds": 45,
+  "query_sets": [
+   "eval/retrieval_cases.json"
+  ],
+  "smoke_max_output_tokens": 300,
+  "max_consecutive_transport_failures": 2,
+  "max_citation_failures": 2,
+  "e2e_modes": []
+ },
+ "result": {
+  "e2e": null,
+  "kind": "live",
+  "note": "synthetic data only; small sample; metrics are for this run only",
+  "usage_by_phase": {
+   "embed_queries": {
+    "usd": "0.000049",
+    "items": 4,
+    "requests": 4,
+    "input_tokens": 2294,
+    "output_tokens": 0,
+    "latency_ms_max": 2942,
+    "latency_ms_median": 1020
+   }
+  },
+  "total_charged_usd": "0.000049",
+  "generation_metrics_by_model": {},
+  "retrieval_with_run_embeddings": {
+   "eval/retrieval_cases.json": {
+    "result": {
+     "k": 5,
+     "embedder": "text-embedding-3-small",
+     "methods": {
+      "vector": {
+       "per_case": [
+        {
+         "id": "R01",
+         "scenario": "relevant",
+         "found": [
+          "SYN-001"
+         ],
+         "missed": [
+          "knowledge/runbooks/run_failed.md"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-001",
+          "SYN-002",
+          "SYN-009",
+          "SYN-006",
+          "knowledge/pipelines/market_pulse.md"
+         ]
+        },
+        {
+         "id": "R02",
+         "scenario": "relevant",
+         "found": [
+          "SYN-004",
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md",
+          "SYN-004",
+          "SYN-011",
+          "knowledge/runbooks/run_failed.md"
+         ]
+        },
+        {
+         "id": "R03",
+         "scenario": "relevant",
+         "found": [
+          "SYN-006",
+          "knowledge/runbooks/run_partial_streak.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-006",
+          "knowledge/runbooks/run_partial_streak.md",
+          "SYN-009",
+          "SYN-001",
+          "knowledge/runbooks/run_failed.md"
+         ]
+        },
+        {
+         "id": "R04",
+         "scenario": "relevant",
+         "found": [
+          "SYN-008",
+          "knowledge/runbooks/freshness_sla_breach.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-008",
+          "knowledge/runbooks/freshness_sla_breach.md",
+          "knowledge/runbooks/run_failed.md",
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md"
+         ]
+        },
+        {
+         "id": "R05",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/schema_drift.md"
+         ],
+         "missed": [
+          "SYN-010",
+          "SYN-011"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/schema_drift.md",
+          "knowledge/runbooks/run_stuck.md",
+          "knowledge/runbooks/run_partial_streak.md",
+          "knowledge/runbooks/run_failed.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R06",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "missed": [
+          "SYN-012",
+          "SYN-013"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/connector_unavailable.md",
+          "docs/adr/0002-metadata-integration.md",
+          "knowledge/known_limitations.md",
+          "knowledge/runbooks/run_failed.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R07",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "registry:market_pulse",
+          "knowledge/pipelines/market_pulse.md",
+          "SYN-001",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/known_limitations.md"
+         ]
+        },
+        {
+         "id": "R08",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/air_quality.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/pipelines/air_quality.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "registry:air_quality",
+          "SYN-003",
+          "SYN-007"
+         ]
+        },
+        {
+         "id": "R09",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/known_limitations.md",
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/pipelines/market_pulse.md",
+          "docs/adr/0002-metadata-integration.md",
+          "registry:market_pulse",
+          "knowledge/known_limitations.md",
+          "SYN-001"
+         ]
+        },
+        {
+         "id": "R10",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/market_pulse.md",
+          "SYN-006",
+          "registry:market_pulse",
+          "docs/adr/0002-metadata-integration.md"
+         ]
+        },
+        {
+         "id": "R11",
+         "scenario": "relevant",
+         "found": [
+          "SYN-003"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-003",
+          "SYN-007",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/air_quality.md",
+          "registry:air_quality"
+         ]
+        },
+        {
+         "id": "R12",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "missed": [
+          "SYN-013"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/connector_unavailable.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "docs/adr/0002-metadata-integration.md",
+          "knowledge/runbooks/freshness_sla_breach.md",
+          "knowledge/runbooks/schema_drift.md"
+         ]
+        },
+        {
+         "id": "X01",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X02",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "X03",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X04",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "docs/adr/0002-metadata-integration.md"
+         ]
+        },
+        {
+         "id": "X05",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X06",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        }
+       ],
+       "recall_at_k": 0.8056,
+       "hit_rate_at_k": 1.0,
+       "mrr": 0.9167,
+       "irrelevant_query_rejection": 0.5,
+       "leakage": 0,
+       "relevant_cases": 12,
+       "irrelevant_cases": 6
+      },
+      "fts": {
+       "per_case": [
+        {
+         "id": "R01",
+         "scenario": "relevant",
+         "found": [],
+         "missed": [
+          "SYN-001",
+          "knowledge/runbooks/run_failed.md"
+         ],
+         "first_relevant_rank": null,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R02",
+         "scenario": "relevant",
+         "found": [
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md"
+         ],
+         "missed": [
+          "SYN-004"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/run_stuck.md",
+          "SYN-005",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/air_quality.md"
+         ]
+        },
+        {
+         "id": "R03",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/run_partial_streak.md"
+         ],
+         "missed": [
+          "SYN-006"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/run_partial_streak.md",
+          "knowledge/pipelines/market_pulse.md",
+          "knowledge/known_limitations.md"
+         ]
+        },
+        {
+         "id": "R04",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/freshness_sla_breach.md"
+         ],
+         "missed": [
+          "SYN-008"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/freshness_sla_breach.md"
+         ]
+        },
+        {
+         "id": "R05",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/schema_drift.md"
+         ],
+         "missed": [
+          "SYN-010",
+          "SYN-011"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/schema_drift.md"
+         ]
+        },
+        {
+         "id": "R06",
+         "scenario": "relevant",
+         "found": [],
+         "missed": [
+          "SYN-012",
+          "SYN-013",
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "first_relevant_rank": null,
+         "returned": [
+          "knowledge/known_limitations.md"
+         ]
+        },
+        {
+         "id": "R07",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 3,
+         "returned": [
+          "registry:market_pulse",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/market_pulse.md",
+          "SYN-001",
+          "knowledge/runbooks/run_stuck.md"
+         ]
+        },
+        {
+         "id": "R08",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/air_quality.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "knowledge/runbooks/run_partial_streak.md",
+          "knowledge/pipelines/air_quality.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R09",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [
+          "knowledge/known_limitations.md"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/pipelines/market_pulse.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R10",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/market_pulse.md"
+         ]
+        },
+        {
+         "id": "R11",
+         "scenario": "relevant",
+         "found": [
+          "SYN-003"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-003",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R12",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "missed": [
+          "SYN-013"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ]
+        },
+        {
+         "id": "X01",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X02",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X03",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X04",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X05",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X06",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        }
+       ],
+       "recall_at_k": 0.5833,
+       "hit_rate_at_k": 0.8333,
+       "mrr": 0.6944,
+       "irrelevant_query_rejection": 1.0,
+       "leakage": 0,
+       "relevant_cases": 12,
+       "irrelevant_cases": 6
+      },
+      "hybrid": {
+       "per_case": [
+        {
+         "id": "R01",
+         "scenario": "relevant",
+         "found": [
+          "SYN-001"
+         ],
+         "missed": [
+          "knowledge/runbooks/run_failed.md"
+         ],
+         "first_relevant_rank": 2,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "SYN-001",
+          "SYN-002",
+          "SYN-009",
+          "SYN-006"
+         ]
+        },
+        {
+         "id": "R02",
+         "scenario": "relevant",
+         "found": [
+          "SYN-004",
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/run_stuck.md",
+          "SYN-005",
+          "knowledge/pipelines/air_quality.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "SYN-004"
+         ]
+        },
+        {
+         "id": "R03",
+         "scenario": "relevant",
+         "found": [
+          "SYN-006",
+          "knowledge/runbooks/run_partial_streak.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/run_partial_streak.md",
+          "knowledge/pipelines/market_pulse.md",
+          "SYN-006",
+          "knowledge/known_limitations.md",
+          "SYN-009"
+         ]
+        },
+        {
+         "id": "R04",
+         "scenario": "relevant",
+         "found": [
+          "SYN-008",
+          "knowledge/runbooks/freshness_sla_breach.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/freshness_sla_breach.md",
+          "SYN-008",
+          "knowledge/runbooks/run_failed.md",
+          "SYN-005",
+          "knowledge/runbooks/run_stuck.md"
+         ]
+        },
+        {
+         "id": "R05",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/schema_drift.md"
+         ],
+         "missed": [
+          "SYN-010",
+          "SYN-011"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/schema_drift.md",
+          "knowledge/runbooks/run_stuck.md",
+          "knowledge/runbooks/run_partial_streak.md",
+          "knowledge/runbooks/run_failed.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R06",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "missed": [
+          "SYN-012",
+          "SYN-013"
+         ],
+         "first_relevant_rank": 2,
+         "returned": [
+          "knowledge/known_limitations.md",
+          "knowledge/runbooks/connector_unavailable.md",
+          "docs/adr/0002-metadata-integration.md",
+          "knowledge/runbooks/run_failed.md",
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "R07",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "registry:market_pulse",
+          "knowledge/pipelines/market_pulse.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "SYN-001",
+          "knowledge/runbooks/freshness_sla_breach.md"
+         ]
+        },
+        {
+         "id": "R08",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/air_quality.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/pipelines/air_quality.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/runbooks/run_partial_streak.md",
+          "registry:air_quality",
+          "SYN-003"
+         ]
+        },
+        {
+         "id": "R09",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/known_limitations.md",
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/pipelines/market_pulse.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "docs/adr/0002-metadata-integration.md",
+          "registry:market_pulse",
+          "knowledge/known_limitations.md"
+         ]
+        },
+        {
+         "id": "R10",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/pipelines/market_pulse.md"
+         ],
+         "missed": [],
+         "first_relevant_rank": 2,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "knowledge/pipelines/market_pulse.md",
+          "SYN-006",
+          "registry:market_pulse",
+          "docs/adr/0002-metadata-integration.md"
+         ]
+        },
+        {
+         "id": "R11",
+         "scenario": "relevant",
+         "found": [
+          "SYN-003"
+         ],
+         "missed": [],
+         "first_relevant_rank": 1,
+         "returned": [
+          "SYN-003",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "SYN-007",
+          "knowledge/pipelines/air_quality.md",
+          "registry:air_quality"
+         ]
+        },
+        {
+         "id": "R12",
+         "scenario": "relevant",
+         "found": [
+          "knowledge/runbooks/connector_unavailable.md"
+         ],
+         "missed": [
+          "SYN-013"
+         ],
+         "first_relevant_rank": 1,
+         "returned": [
+          "knowledge/runbooks/connector_unavailable.md",
+          "docs/REPOSITORY_ANALYSIS.md",
+          "docs/adr/0002-metadata-integration.md",
+          "knowledge/runbooks/freshness_sla_breach.md",
+          "knowledge/runbooks/schema_drift.md"
+         ]
+        },
+        {
+         "id": "X01",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X02",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        },
+        {
+         "id": "X03",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X04",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md",
+          "docs/adr/0002-metadata-integration.md"
+         ]
+        },
+        {
+         "id": "X05",
+         "scenario": "irrelevant",
+         "rejected": true,
+         "returned": []
+        },
+        {
+         "id": "X06",
+         "scenario": "irrelevant",
+         "rejected": false,
+         "returned": [
+          "docs/REPOSITORY_ANALYSIS.md"
+         ]
+        }
+       ],
+       "recall_at_k": 0.8056,
+       "hit_rate_at_k": 1.0,
+       "mrr": 0.8333,
+       "irrelevant_query_rejection": 0.5,
+       "leakage": 0,
+       "relevant_cases": 12,
+       "irrelevant_cases": 6
+      }
+     }
+    },
+    "thresholds_met": {
+     "hybrid_recall_at_5": true,
+     "hybrid_mrr": true,
+     "hybrid_not_worse_than_best_single": true,
+     "irrelevant_query_rejection": false,
+     "leakage": true
+    }
+   }
+  },
+  "retrieval_note": "knowledge-base vectors now come from this run's embedding model; re-run `kb index --offline --synthetic` to restore the offline vectors"
+ }
+}

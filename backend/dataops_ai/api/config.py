@@ -71,11 +71,11 @@ class IntelligenceFields(BaseModel):
     retrieval_type_boost: float = Field(default=1.5, ge=1.0, le=5.0)
     # Phase 4.2 mechanisms: all OFF by default until calibrated on development/validation data
     retrieval_vector_min_score: float | None = Field(default=None, ge=0.0, le=1.0)
-    retrieval_corroborate_below: float = Field(default=0.0, ge=0.0, le=1.0)
-    retrieval_instruction_guard: bool = False
+    retrieval_corroborate_below: float = Field(default=0.35, ge=0.0, le=1.0)
+    retrieval_instruction_guard: bool = True
     retrieval_min_history_slots: int = Field(default=0, ge=0, le=5)
-    retrieval_history_same_type_only: bool = False
-    retrieval_max_history_slots: int | None = Field(default=None, ge=0, le=10)
+    retrieval_history_same_type_only: bool = True
+    retrieval_max_history_slots: int | None = Field(default=2, ge=0, le=10)
     retrieval_query_style: str = Field(default="full", pattern="^(full|compact)$")
     retrieval_fusion: str = Field(default="rrf", pattern="^(rrf|score)$")
 
