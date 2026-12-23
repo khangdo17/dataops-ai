@@ -372,7 +372,9 @@ def _eval(args, factory, settings, out: Out, clock) -> int:
             )
         verdict = harness.judge_suite_b(res, thr)
         out(
-            "Suite B: offline retrieval benchmark (hashing embedder: lexical proxy, "
+            f"Suite B: retrieval benchmark with cached {cached.model} vectors (no provider call)"
+            if cached
+            else "Suite B: offline retrieval benchmark (hashing embedder: lexical proxy, "
             "not semantic quality)"
         )
         out(json.dumps({"result": res, "thresholds_met": verdict}, indent=1))
