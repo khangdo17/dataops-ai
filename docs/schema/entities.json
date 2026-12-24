@@ -1,5 +1,5 @@
 {
- "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync + Phase 3 incidents/detection config + Phase 4 knowledge base/investigation/LLM ledger). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
+ "_comment": "Machine-readable extract of docs/DATA_MODEL.md (entities migrated so far: Phase 1 auth + Phase 2 registry/runs/sync + Phase 3 incidents/detection config + Phase 4 knowledge base/investigation/LLM ledger + Phase 5 recovery/simulation). Compared against the migrated database by tools/drift/check_drift.py. Extend in the same PR as any migration.",
  "source_doc": "docs/DATA_MODEL.md",
  "tables": {
   "operator_account": {
@@ -362,6 +362,10 @@
     "created_at": {
      "type": "timestamptz",
      "nullable": false
+    },
+    "manually_closed_at": {
+     "type": "timestamptz",
+     "nullable": true
     }
    },
    "primary_key": [
@@ -1478,6 +1482,317 @@
      "run_id",
      "position"
     ]
+   ]
+  },
+  "recovery_action": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "incident_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "action_type": {
+     "type": "text",
+     "nullable": false
+    },
+    "executor": {
+     "type": "text",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "proposed_by": {
+     "type": "text",
+     "nullable": false
+    },
+    "source_investigation_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "target_run_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "affected_source_keys": {
+     "type": "text[]",
+     "nullable": false
+    },
+    "params": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "deep_link": {
+     "type": "text",
+     "nullable": true
+    },
+    "copyable_command": {
+     "type": "text",
+     "nullable": true
+    },
+    "rationale": {
+     "type": "text",
+     "nullable": false
+    },
+    "proposed_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "approved_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "approved_by": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "rejected_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "rejected_by": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "rejection_reason": {
+     "type": "text",
+     "nullable": true
+    },
+    "executed_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "executed_by": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "execution_attestation": {
+     "type": "text",
+     "nullable": true
+    },
+    "validated_at": {
+     "type": "timestamptz",
+     "nullable": true
+    },
+    "validation_result": {
+     "type": "text",
+     "nullable": true
+    },
+    "validation_detail": {
+     "type": "jsonb",
+     "nullable": true
+    },
+    "created_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "id",
+     "is_simulated"
+    ],
+    [
+     "incident_id"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "approved_by"
+     ],
+     "references": "operator_account"
+    },
+    {
+     "columns": [
+      "executed_by"
+     ],
+     "references": "operator_account"
+    },
+    {
+     "columns": [
+      "incident_id",
+      "is_simulated"
+     ],
+     "references": "incident"
+    },
+    {
+     "columns": [
+      "pipeline_id",
+      "is_simulated"
+     ],
+     "references": "pipeline"
+    },
+    {
+     "columns": [
+      "rejected_by"
+     ],
+     "references": "operator_account"
+    },
+    {
+     "columns": [
+      "source_investigation_id"
+     ],
+     "references": "investigation"
+    },
+    {
+     "columns": [
+      "target_run_id"
+     ],
+     "references": "pipeline_run"
+    }
+   ]
+  },
+  "recovery_audit_event": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "seq": {
+     "type": "bigint",
+     "nullable": false
+    },
+    "recovery_action_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "from_status": {
+     "type": "text",
+     "nullable": true
+    },
+    "to_status": {
+     "type": "text",
+     "nullable": false
+    },
+    "actor": {
+     "type": "text",
+     "nullable": false
+    },
+    "detail": {
+     "type": "jsonb",
+     "nullable": false
+    },
+    "tx_id": {
+     "type": "bigint",
+     "nullable": false
+    },
+    "occurred_at": {
+     "type": "timestamptz",
+     "nullable": false
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [
+    [
+     "seq"
+    ]
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id",
+      "is_simulated"
+     ],
+     "references": "pipeline"
+    },
+    {
+     "columns": [
+      "recovery_action_id",
+      "is_simulated"
+     ],
+     "references": "recovery_action"
+    }
+   ]
+  },
+  "simulation_run": {
+   "columns": {
+    "id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "scenario_key": {
+     "type": "text",
+     "nullable": false
+    },
+    "pipeline_id": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "pipeline_is_simulated": {
+     "type": "boolean",
+     "nullable": false
+    },
+    "status": {
+     "type": "text",
+     "nullable": false
+    },
+    "started_by": {
+     "type": "uuid",
+     "nullable": false
+    },
+    "started_at": {
+     "type": "timestamptz",
+     "nullable": false
+    },
+    "resulting_incident_id": {
+     "type": "uuid",
+     "nullable": true
+    },
+    "cleaned_up_at": {
+     "type": "timestamptz",
+     "nullable": true
+    }
+   },
+   "primary_key": [
+    "id"
+   ],
+   "unique": [],
+   "foreign_keys": [
+    {
+     "columns": [
+      "pipeline_id",
+      "pipeline_is_simulated"
+     ],
+     "references": "pipeline"
+    },
+    {
+     "columns": [
+      "resulting_incident_id"
+     ],
+     "references": "incident"
+    },
+    {
+     "columns": [
+      "started_by"
+     ],
+     "references": "operator_account"
+    }
    ]
   }
  },

@@ -232,7 +232,12 @@ def _extend(
 
 
 def _apply_finding(
-    session: Session, pipeline_id: uuid.UUID, finding: Finding, now: datetime, counts: ApplyCounts
+    session: Session,
+    pipeline_id: uuid.UUID,
+    finding: Finding,
+    now: datetime,
+    counts: ApplyCounts,
+    is_simulated: bool,
 ) -> None:
     if finding.type in EPISODE_TYPES:
         open_ep = _open_uncleared_episode(session, pipeline_id, finding.type)
@@ -244,7 +249,7 @@ def _apply_finding(
         pg_insert(Incident)
         .values(
             pipeline_id=pipeline_id,
-            is_simulated=False,
+            is_simulated=is_simulated,
             triggering_pipeline_run_id=finding.triggering_run_id,
             type=finding.type,
             dedup_key=finding.dedup_key,
@@ -303,12 +308,17 @@ def _apply_finding(
 
 
 def apply_evaluation(
-    session: Session, pipeline_id: uuid.UUID, evaluation: Evaluation, now: datetime
+    session: Session,
+    pipeline_id: uuid.UUID,
+    evaluation: Evaluation,
+    now: datetime,
+    *,
+    is_simulated: bool = False,
 ) -> ApplyCounts:
     """Apply one pipeline's evaluation inside the caller's transaction (pipeline row locked)."""
     counts = ApplyCounts()
     for finding in evaluation.findings:
-        _apply_finding(session, pipeline_id, finding, now, counts)
+        _apply_finding(session, pipeline_id, finding, now, counts, is_simulated)
     for clear in evaluation.clears:
         inc = lock_incident(session, clear.incident_id)
         if inc is None or is_terminal(inc) or inc.condition_cleared_at is not None:

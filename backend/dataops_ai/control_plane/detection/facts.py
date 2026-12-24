@@ -16,6 +16,7 @@ class RunFact:
     ended_at: datetime | None
     normalized_status: str
     raw_status: str
+    manually_closed: bool = False
 
 
 @dataclass(frozen=True)

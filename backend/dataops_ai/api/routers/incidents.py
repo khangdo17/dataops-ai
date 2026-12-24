@@ -15,7 +15,12 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from dataops_ai.api.auth.security import Operator, get_db, require_role
+from dataops_ai.api.auth.security import (
+    RECOVERY_EXECUTE_SCOPE,
+    Operator,
+    get_db,
+    require_role,
+)
 from dataops_ai.api.errors import AppError
 from dataops_ai.api.routers.common import decode_cursor, encode_cursor, get_now
 from dataops_ai.api.schemas.incidents import (
@@ -43,6 +48,7 @@ CONFLICT_MESSAGES = {
     ),
     "RESOLUTION_METHOD_UNAVAILABLE": "This resolution method is not available yet.",
     "RESOLUTION_REASON_REQUIRED": "A non-empty resolution_reason is required.",
+    "RECOVERY_SCOPE_REQUIRED": "Overriding a failed validation needs the recovery:execute scope.",
 }
 
 
@@ -54,8 +60,12 @@ def allowed_actions(incident, role: str) -> list[str]:
         return ["comment", "reopen"]
     actions = ["comment"]
     actions.append("unacknowledge" if incident.acknowledged_at is not None else "acknowledge")
-    actions += ["resolve", "close_no_action"]
-    return actions
+    state = incident.lifecycle_state
+    if state in ("recovery_proposed", "recovery_approved"):
+        return actions  # decide on the recovery action first
+    if state == "recovery_executing":
+        return [*actions, "resolve"]
+    return [*actions, "resolve", "close_no_action"]
 
 
 def _out(view: incidents_repo.IncidentView, role: str) -> IncidentOut:
@@ -64,6 +74,7 @@ def _out(view: incidents_repo.IncidentView, role: str) -> IncidentOut:
         id=incident.id,
         pipeline_id=incident.pipeline_id,
         pipeline_slug=view.pipeline_slug,
+        is_simulated=incident.is_simulated,
         type=incident.type,
         severity=incident.severity,
         status=incident.status,
@@ -190,7 +201,8 @@ def _transition(session: Session, operator: Operator, incident_id: uuid.UUID, ca
     except service.TransitionConflict as e:
         session.rollback()
         code = getattr(e, "code", "INCIDENT_STATE_CONFLICT")
-        raise AppError(409, code, CONFLICT_MESSAGES.get(code, str(e))) from None
+        status = 403 if code == "RECOVERY_SCOPE_REQUIRED" else 409
+        raise AppError(status, code, CONFLICT_MESSAGES.get(code, str(e))) from None
     except service.ValidationFailed as e:
         session.rollback()
         code = getattr(e, "code", "RESOLUTION_REASON_REQUIRED")
@@ -266,6 +278,7 @@ def resolve(
             now,
             resolution_method=body.resolution_method,
             resolution_reason=body.resolution_reason,
+            recovery_scope=RECOVERY_EXECUTE_SCOPE in operator.scopes,
         ),
     )
 

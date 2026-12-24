@@ -20,7 +20,9 @@ from dataops_ai.data_plane.models import Incident
 COMMENT_MAX = 2000
 REASON_MAX = 1000
 RESOLUTION_METHODS = ("system_detected_recovery", "manual_override", "automated_revalidation")
-RESOLVABLE_FROM = ("detected", "reopened")
+RESOLVABLE_FROM = ("detected", "reopened", "recovery_validated", "recovery_failed")
+# a human may override the pending check, never skip the approval (API_SPEC 6 point 5)
+OVERRIDE_ONLY_FROM = ("recovery_executing",)
 
 
 class IncidentNotFound(Exception):  # noqa: N818 - domain name fixed by the contract
@@ -127,6 +129,7 @@ def resolve(
     *,
     resolution_method: str,
     resolution_reason: str | None = None,
+    recovery_scope: bool = False,
 ) -> Incident:
     if resolution_method not in RESOLUTION_METHODS:
         raise ValidationFailed("INVALID_RESOLUTION_METHOD", "unknown resolution method")
@@ -141,10 +144,24 @@ def resolve(
         )
     inc = _load(session, incident_id)
     if resolution_method == "automated_revalidation":
+        if inc.lifecycle_state != "recovery_validated":
+            raise TransitionConflict(
+                "RESOLUTION_METHOD_UNAVAILABLE",
+                "automated_revalidation needs a validated recovery",
+            )
+    allowed = RESOLVABLE_FROM
+    if resolution_method == "manual_override":
+        allowed += OVERRIDE_ONLY_FROM
+        if inc.lifecycle_state == "recovery_failed" and not recovery_scope:
+            raise TransitionConflict(
+                "RECOVERY_SCOPE_REQUIRED",
+                "overriding a failed validation needs the recovery:execute scope",
+            )
+    elif inc.lifecycle_state == "recovery_failed":
         raise TransitionConflict(
-            "RESOLUTION_METHOD_UNAVAILABLE", "automated_revalidation is not available yet"
+            "INCIDENT_STATE_CONFLICT", "a failed recovery needs manual_override"
         )
-    if inc.lifecycle_state not in RESOLVABLE_FROM:
+    if inc.lifecycle_state not in allowed:
         raise TransitionConflict(
             "INCIDENT_STATE_CONFLICT", f"cannot resolve an incident in {inc.lifecycle_state}"
         )

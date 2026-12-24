@@ -18,6 +18,8 @@ from dataops_ai.api.routers import incidents as incidents_router
 from dataops_ai.api.routers import investigations as investigations_router
 from dataops_ai.api.routers import metrics as metrics_router
 from dataops_ai.api.routers import pipelines as pipelines_router
+from dataops_ai.api.routers import recovery as recovery_router
+from dataops_ai.api.routers import simulation as simulation_router
 from dataops_ai.api.scheduler import maybe_start_scheduler
 from dataops_ai.data_plane.db import make_engine, make_session_factory
 
@@ -79,7 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-DataOps-CSRF"],
         expose_headers=["X-Request-ID", "Retry-After"],
     )
@@ -92,4 +94,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(metrics_router.router, prefix="/api/v1")
     app.include_router(incidents_router.router, prefix="/api/v1")
     app.include_router(investigations_router.router, prefix="/api/v1")
+    app.include_router(recovery_router.router, prefix="/api/v1")
+    app.include_router(simulation_router.router, prefix="/api/v1")
     return app

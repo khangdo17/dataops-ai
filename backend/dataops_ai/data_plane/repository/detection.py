@@ -141,11 +141,13 @@ def list_detectable_pipeline_ids(session: Session) -> list[uuid.UUID]:
     )
 
 
-def lock_pipeline(session: Session, pipeline_id: uuid.UUID) -> Pipeline | None:
+def lock_pipeline(
+    session: Session, pipeline_id: uuid.UUID, *, simulated: bool = False
+) -> Pipeline | None:
     """First statement of a detection transaction: serializes detectors per pipeline."""
     return session.scalar(
         select(Pipeline)
-        .where(Pipeline.id == pipeline_id, Pipeline.is_simulated.is_(False))
+        .where(Pipeline.id == pipeline_id, Pipeline.is_simulated.is_(simulated))
         .with_for_update()
         .execution_options(populate_existing=True)
     )

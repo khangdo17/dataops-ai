@@ -44,6 +44,7 @@ class IncidentOut(BaseModel):
     id: uuid.UUID
     pipeline_id: uuid.UUID
     pipeline_slug: str | None = None
+    is_simulated: bool = False
     type: str
     severity: str
     status: str

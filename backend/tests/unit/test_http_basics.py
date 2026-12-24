@@ -121,7 +121,7 @@ def test_500_still_carries_cors_headers(client):
     assert r.headers["access-control-allow-origin"] == ORIGIN
 
 
-def test_openapi_export_is_valid_and_has_no_recovery_endpoints():
+def test_openapi_export_is_valid_and_recovery_steps_are_separate():
     out = subprocess.run(
         [sys.executable, "-m", "dataops_ai.openapi_export"],
         capture_output=True,
@@ -138,4 +138,7 @@ def test_openapi_export_is_valid_and_has_no_recovery_endpoints():
         "/api/v1/auth/logout",
         "/api/v1/auth/me",
     } <= paths
-    assert not any("recovery" in p for p in paths)
+    # approve, execute and validate stay separate human-gated steps (CLAUDE.md, ADR 0013)
+    steps = {p.rsplit("/", 1)[-1] for p in paths if p.startswith("/api/v1/recovery-actions/{")}
+    assert {"approve", "reject", "execute", "validate", "audit"} <= steps
+    assert not any("public" in p or "demo" in p for p in paths)
