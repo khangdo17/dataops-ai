@@ -95,7 +95,7 @@ Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic de
 - **Risks**: this phase carries the highest blast-radius-if-wrong of any phase (it is the one place where "safe by design" must be proven, not asserted) — budget real adversarial testing time, not just happy-path tests.
 - **Estimated effort**: 6–9 days.
 
-## Phase 6 — Testing, Benchmarking, Deployment & Portfolio Integration (v1.0) — static demo and deployment readiness implemented (ADR 0014); not deployed, no benchmarks
+## Phase 6 — Testing, Benchmarking, Deployment & Portfolio Integration (v1.0) — static demo implemented (ADR 0014) and deployed 2026-12-24 (`docs/DEPLOYMENT.md`); no benchmarks, portfolio link pending
 
 - **Objective**: close out all MVP-time acceptance criteria deferred from Phase 0/0.1, build the public demo router, deploy, and integrate into the portfolio.
 - **Tasks**: the public-demo router (`api/routers/public_demo.py`, no shared import with real collectors/recovery-execute/live-investigation-trigger per `docs/adr/0004-public-demo-isolation.md`) and its pre-generated sample-investigation set; full E2E (Playwright) suite across all dashboard flows, including the public demo; the reliability/performance benchmarks designed (not run) in `docs/TEST_STRATEGY.md`; security review pass (credential rotation test, prompt-injection adversarial suite, secret-scrubbing check, public-demo rate-limiting from `docs/SECURITY.md`/ADR 0004); deployment to the chosen hosting target (open question #5) at `dataops.khangdo.dev`; link-up with `khangdo-portfolio-main`.

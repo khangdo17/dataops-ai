@@ -1,6 +1,13 @@
 # Session Handoff Record (internal — not a Phase 0/0.1/1 deliverable)
 
-> ## CHECKPOINT (2026-12-24): MVP built, deployment not started. Read this block first.
+> ## CHECKPOINT (2026-12-24, later): deployed. Read this block first.
+> - PR #9 (UI redesign) merged as `c8f2824` and live at `https://dataops.khangdo.dev`. The Render backend still runs `3679ab9`; no backend change since, auto-deploy off.
+> - State, what was verified and what was not: `docs/DEPLOYMENT.md`, "Current status".
+> - Open for the owner: production `/readyz` with token, operator sign-in and one simulation, client-address check (§5), a recovery-scoped operator account, portfolio link (portfolio repo not touched).
+> - Still off and needing approval: live OpenAI, scheduled collection, real upstream access.
+> - Frontend notes: readable labels live in `frontend/src/lib/labels.ts`; timeline freshness shading in `components/ui/RunTape.tsx` mirrors the `freshness_sla_breach` rule.
+
+> ## Superseded checkpoint (2026-12-24): MVP built, before deployment.
 > - PR #4 merged (`3e0a130`) with documented exceptions (`docs/PHASE4_ACCEPTANCE.md`). Phase 5 is PR #5; the operator UI, static demo and deployment readiness are the PR after it (see GitHub for merge state).
 > - Owner actions left: create Neon, Render, Vercel and DNS per `docs/DEPLOYMENT.md`. **Nothing is provisioned; do not provision without approval.**
 > - Live OpenAI disabled, budgets 0, Step D not run. Do not retune on spent sets.
