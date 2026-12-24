@@ -135,6 +135,76 @@
    "method": "GET",
    "path": "/api/v1/investigations/{investigation_id}",
    "doc": "docs/API_SPEC.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents/{incident_id}/recovery-recommendations",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/incidents/{incident_id}/recovery-actions",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/incidents/{incident_id}/recovery-actions",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/recovery-actions",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/recovery-actions/{action_id}",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/recovery-actions/{action_id}/audit",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/recovery-actions/{action_id}/approve",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/recovery-actions/{action_id}/reject",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/recovery-actions/{action_id}/execute",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/recovery-actions/{action_id}/validate",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/simulation/scenarios",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/simulation/runs",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/simulation/runs",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/simulation/runs/{run_id}",
+   "doc": "docs/adr/0013-phase5-recovery-simulation.md"
   }
  ],
  "ignored_openapi_paths": [

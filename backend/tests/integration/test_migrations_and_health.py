@@ -32,8 +32,9 @@ PHASE4_TABLES = {
     "llm_model_price",
     "llm_setting",
 }
+PHASE5_TABLES = {"recovery_action", "recovery_audit_event", "simulation_run"}
 MIGRATED_TABLES = (
-    PHASE1_TABLES | PHASE2_TABLES | PHASE3_TABLES | PHASE4_TABLES
+    PHASE1_TABLES | PHASE2_TABLES | PHASE3_TABLES | PHASE4_TABLES | PHASE5_TABLES
 )  # extend per phase; no speculative tables
 
 
@@ -123,7 +124,7 @@ def test_db_constraints(migrated_url):
 
 
 def test_head_revision_matches_migration_file():
-    assert head_revision() == "0008"
+    assert head_revision() == "0009"
 
 
 def test_readyz_ok(client):

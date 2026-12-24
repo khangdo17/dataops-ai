@@ -80,6 +80,7 @@ def _fact(run: PipelineRun) -> RunFact:
         run.ended_at,
         run.normalized_status,
         run.raw_status,
+        run.manually_closed_at is not None,
     )
 
 

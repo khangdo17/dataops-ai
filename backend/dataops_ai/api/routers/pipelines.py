@@ -42,8 +42,10 @@ NORMALIZED = ("running", "succeeded", "partial", "failed", "stuck", "unknown")
 
 
 @router.get("", response_model=Page[PipelineOut])
-def list_pipelines(session: Session = Depends(get_db)) -> Page[PipelineOut]:
-    rows = registry_repo.list_pipelines(session, include_simulated=True)
+def list_pipelines(
+    session: Session = Depends(get_db), include_simulated: bool = False
+) -> Page[PipelineOut]:
+    rows = registry_repo.list_pipelines(session, include_simulated=include_simulated)
     return Page[PipelineOut](items=[PipelineOut.model_validate(p) for p in rows], next_cursor=None)
 
 

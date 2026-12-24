@@ -191,6 +191,10 @@ class PipelineRun(Base):
     raw_error_detail: Mapped[Any | None] = mapped_column(JSONB, nullable=True)
     source_payload: Mapped[Any] = mapped_column(JSONB, nullable=False)
     content_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    # operator bookkeeping (force_finalize_stuck_run); never written by the sync engine
+    manually_closed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     last_applied_cycle_seq: Mapped[int] = mapped_column(
         BigInteger, nullable=False, default=0, server_default=text("0")
     )

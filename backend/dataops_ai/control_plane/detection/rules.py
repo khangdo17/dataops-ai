@@ -123,7 +123,7 @@ def evaluate(facts: PipelineFacts, cfg: DetectorConfig, now: datetime) -> Evalua
             continue
         status = "failed" if rule_type == "run_failed" else "stuck"
         for run in candidates:
-            if run.normalized_status == status:
+            if run.normalized_status == status and not run.manually_closed:
                 findings.append(
                     Finding(
                         type=rule_type,

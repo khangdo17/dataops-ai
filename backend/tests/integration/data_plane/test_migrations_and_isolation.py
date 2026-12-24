@@ -32,6 +32,9 @@ PHASE4 = {
 }
 
 
+PHASE5 = {"recovery_action", "recovery_audit_event", "simulation_run"}
+
+
 def test_migration_0002_0003_up_down_up(schema_factory):
     url = schema_factory()
     cfg = alembic_config(url)
@@ -39,9 +42,9 @@ def test_migration_0002_0003_up_down_up(schema_factory):
     try:
         command.upgrade(cfg, "head")
         assert set(inspect(engine).get_table_names()) == (
-            PHASE1 | PHASE2 | PHASE3 | PHASE4 | {"alembic_version"}
+            PHASE1 | PHASE2 | PHASE3 | PHASE4 | PHASE5 | {"alembic_version"}
         )
-        assert head_revision() == "0008"
+        assert head_revision() == "0009"
         command.downgrade(cfg, "0005")  # Phase 4 gone, Phase 3 intact
         assert set(inspect(engine).get_table_names()) == (
             PHASE1 | PHASE2 | PHASE3 | {"alembic_version"}

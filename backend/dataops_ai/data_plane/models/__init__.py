@@ -24,6 +24,15 @@ from dataops_ai.data_plane.models.intelligence import (
     LlmSetting,
     LlmUsage,
 )
+from dataops_ai.data_plane.models.recovery import (
+    ACTION_TYPES as RECOVERY_ACTION_TYPES,
+)
+from dataops_ai.data_plane.models.recovery import (
+    ACTIVE_ACTION_STATUSES,
+    RecoveryAction,
+    RecoveryAuditEvent,
+    SimulationRun,
+)
 from dataops_ai.data_plane.models.registry import (
     CREDENTIAL_KINDS,
     NORMALIZED_STATUSES,
@@ -36,6 +45,11 @@ from dataops_ai.data_plane.models.registry import (
 )
 
 __all__ = [
+    "ACTIVE_ACTION_STATUSES",
+    "RECOVERY_ACTION_TYPES",
+    "RecoveryAction",
+    "RecoveryAuditEvent",
+    "SimulationRun",
     "IncidentResolutionSummary",
     "Investigation",
     "KnowledgeBaseChunk",
