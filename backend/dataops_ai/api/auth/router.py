@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import logging
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -22,6 +25,7 @@ from dataops_ai.api.auth.tokens import (
     issue_access_token,
     new_refresh_token,
 )
+from dataops_ai.api.client_ip import client_key
 from dataops_ai.api.config import Settings
 from dataops_ai.api.errors import AppError
 from dataops_ai.data_plane.repository import auth as auth_repo
@@ -40,8 +44,30 @@ def _settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
-def _client_ip(request: Request) -> str | None:
-    return request.client.host if request.client else None
+# One argon2 verification uses 64 MiB and most of a small CPU. A login takes a slot before it
+# touches the database, so excess requests are refused without holding a connection.
+_LOGIN_SLOTS = threading.BoundedSemaphore(2)
+_SLOT_WAIT_SECONDS = 2
+
+
+def _client_ip(request: Request) -> str:
+    return client_key(request.scope, _settings(request).client_ip_header)
+
+
+@contextmanager
+def _login_slot() -> Iterator[None]:
+    if not _LOGIN_SLOTS.acquire(timeout=_SLOT_WAIT_SECONDS):
+        raise AppError(
+            429,
+            "AUTH_RATE_LIMITED",
+            "The server is busy. Try again shortly.",
+            {"retry_after_seconds": _SLOT_WAIT_SECONDS},
+            headers={"Retry-After": str(_SLOT_WAIT_SECONDS)},
+        )
+    try:
+        yield
+    finally:
+        _LOGIN_SLOTS.release()
 
 
 def _set_refresh_cookie(response: Response, raw: str, settings: Settings) -> None:
@@ -112,8 +138,11 @@ def login(
 ) -> TokenResponse:
     throttle = request.app.state.throttle
     email = body.email.strip().lower()
-    key = throttle.key(email, _client_ip(request))
-    wait = throttle.retry_after(key)
+    ip = _client_ip(request)
+    key = throttle.key(email, ip)
+    ip_throttle = request.app.state.ip_throttle
+    ip_key = ip_throttle.key("", ip)
+    wait = max(throttle.retry_after(key), ip_throttle.retry_after(ip_key))
     if wait:
         raise AppError(
             429,
@@ -122,13 +151,17 @@ def login(
             {"retry_after_seconds": wait},
             headers={"Retry-After": str(wait)},
         )
-    account = auth_repo.get_operator_by_email(session, email)
-    # Always run one argon2 verification so unknown emails cost about the same.
-    hash_to_check = account.password_hash if account is not None else dummy_hash()
-    password_ok = verify_password(hash_to_check, body.password)
+    with _login_slot():
+        account = auth_repo.get_operator_by_email(session, email)
+        # Always run one argon2 verification so unknown emails cost about the same. The dummy
+        # hash is built on first use (another 64 MiB), so that happens inside the slot too.
+        stored = account.password_hash if account is not None else dummy_hash()
+        password_ok = verify_password(stored, body.password)
     if account is None or not account.is_active or not password_ok:
         throttle.record_failure(key)
-        logger.info("login failed")
+        ip_throttle.record_failure(ip_key)
+        # The address lets an operator confirm CLIENT_IP_HEADER is right after deploying.
+        logger.warning("login failed client=%s", ip)
         raise _invalid_credentials()
     throttle.reset(key)
     return _issue_session(session, request, response, account)

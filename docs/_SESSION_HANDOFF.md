@@ -6,7 +6,7 @@
 > - Live OpenAI disabled, budgets 0, Step D not run. Do not retune on spent sets.
 > - `dataops` is evaluation EVIDENCE; test on `dataops_test`. Gitignored paid evidence under `eval/live_results/` is unchanged.
 > - Regenerate the demo after behaviour changes: `tools/demo/export_demo.py` (ADR 0014).
-> - Open follow-ups: real upstream connection (needs credentials and approval), API rate limiting, `/readyz` exposure, proxy-aware login throttle, `docs/PRD.md` §6 questions.
+> - Open follow-ups: real upstream connection (needs credentials and approval), verify `CLIENT_IP_HEADER` on Render after deploy (`docs/DEPLOYMENT.md` §5), `docs/PRD.md` §6 questions.
 
 
 > ## Superseded checkpoint (2026-12-23), kept for the evaluation record

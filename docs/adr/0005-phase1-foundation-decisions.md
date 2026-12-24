@@ -21,3 +21,11 @@ Auth cookie `SameSite=Lax` without custom header (weaker, rejected). Trusting JW
 
 ## Consequences
 New endpoints/tables in later phases must update the extracts or CI fails. In-memory throttling resets on restart (acceptable, documented limitation). No claim is made of exactly-once behaviour anywhere in Phase 1.
+
+## Amendment 2026-12-24 — public exposure
+`/readyz` requires `X-Readiness-Token` when `READINESS_TOKEN` is set, and is closed (`403`, no
+database access) in `prod` without one. `/healthz` is unchanged. Login throttling and a per-client
+rate limit key on the socket peer unless `CLIENT_IP_HEADER` names one header the hosting edge
+writes; `X-Forwarded-For` is never read. All limits are in memory (single process).
+At most two logins are processed at once, and the slot is taken before any database or password
+work (argon2 uses 64 MiB per check).

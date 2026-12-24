@@ -109,9 +109,22 @@ class Settings(IntelligenceFields, BaseSettings):
     allow_upstream_access: bool = False  # must be true for connector_mode="http"
     # Unpooled connection (needed for session-level advisory locks behind a transaction pooler).
     database_url_direct: str | None = None
+    # --- public-exposure controls (docs/DEPLOYMENT.md) ---
+    # The one edge-written header that carries the client address; empty = use the socket peer.
+    client_ip_header: str = ""
+    # Required by /readyz in prod (it wakes the database). Unset in prod = /readyz disabled.
+    readiness_token: str | None = None
+    # Per client per minute. None = 240 / 20 in prod, off elsewhere. 0 = off.
+    rate_limit_per_minute: int | None = Field(default=None, ge=0)
+    auth_rate_limit_per_minute: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _validate(self) -> Settings:
+        prod = self.app_env == "prod"
+        if self.rate_limit_per_minute is None:
+            self.rate_limit_per_minute = 240 if prod else 0
+        if self.auth_rate_limit_per_minute is None:
+            self.auth_rate_limit_per_minute = 20 if prod else 0
         if self.app_env == "dev":
             if not self.database_url:
                 self.database_url = DEFAULT_DEV_DATABASE_URL

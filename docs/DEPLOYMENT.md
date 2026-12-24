@@ -16,32 +16,77 @@ Do not add a keep-alive pinger, and leave the collection workflow's `schedule:` 
 The demo is static, so step 3 and the first DNS record are enough to put
 `https://dataops.khangdo.dev/demo` online. Operator sign-in will not work until steps 1, 2 and 4.
 
+## Order
+
+Neon → Render → verify the backend → DNS for the API → operator account → check sign-in.
+The frontend and its DNS record are already live if the demo is published.
+
 ## 1. Neon (database)
 
-1. Create a free project (PostgreSQL 16, region near Singapore).
-2. Copy the **direct** (not "pooled") connection string, including `sslmode=require`. A single
-   backend process does not need the pooler, and migrations and advisory locks need a direct
-   session. `postgresql://` is accepted as is.
-
-pgvector is created by the migrations.
+- PostgreSQL 18 (tested locally on 18.7) or 16, a region near the backend.
+- Use the **direct** connection string (host **without** `-pooler`), keeping `?sslmode=require`
+  (and `channel_binding=require` if shown). Migrations and advisory locks need a direct session.
+  `postgresql://` is accepted as is.
+- The role must be allowed to `CREATE EXTENSION vector` in the database. Neon's default database
+  owner is; migrations create it. The schema must be empty or already migrated by this project.
 
 ## 2. Render (backend)
 
-1. New → Blueprint → this repository. It reads `render.yaml` (Docker, free plan, `/healthz`).
-2. Enter the three prompted values: `DATABASE_URL` (from Neon), `BOOTSTRAP_ADMIN_EMAIL`,
-   `BOOTSTRAP_ADMIN_PASSWORD` (long and unique). `JWT_SECRET` is generated.
-3. Deploy. Migrations, registry seed and knowledge-base indexing run at container start.
-4. Settings → Custom Domains: `api.dataops.khangdo.dev` (declared in the blueprint).
+New → Blueprint → this repository (`render.yaml`: Docker, **free** plan, context `.`,
+`backend/Dockerfile`, health check `/healthz`). Render asks for three values:
 
-Auto-deploy is off: trigger deploys by hand after CI passes. Do not add `OPENAI_API_KEY`.
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | the Neon direct connection string |
+| `BOOTSTRAP_ADMIN_EMAIL` | the first admin's email |
+| `BOOTSTRAP_ADMIN_PASSWORD` | long and unique, at least 12 characters |
+
+The blueprint sets or generates the rest; check them in the Environment tab:
+
+```
+APP_ENV=prod
+COOKIE_SECURE=true
+CORS_ALLOWED_ORIGINS=https://dataops.khangdo.dev
+CLIENT_IP_HEADER=cf-connecting-ip
+JWT_SECRET=<generated>
+READINESS_TOKEN=<generated>
+SCHEDULER_MODE=off
+COLLECTION_ENABLED=false
+CONNECTOR_MODE=fixture
+ALLOW_UPSTREAM_ACCESS=false
+INTELLIGENCE_ENABLED=true
+LLM_PROVIDER=offline
+LLM_LIVE_ENABLED=false
+KB_INDEX_ON_START=true
+```
+
+Do not add `OPENAI_API_KEY` or `DATABASE_URL_DIRECT`. `PORT` is provided by Render. Optional
+limits: `RATE_LIMIT_PER_MINUTE` (240) and `AUTH_RATE_LIMIT_PER_MINUTE` (20), per client.
+
+Start-up runs migrations, admin bootstrap, registry seed and knowledge indexing before serving. At
+a local 0.1 CPU / 512 MB limit that took 112 s on an empty database and 56 s after a restart, with
+a sampled peak of 133 MiB (database on the same machine, so Neon latency adds to it). Expect the
+first request after sleep to take Render's wake-up time plus this.
+
+Logins run two at a time (each password check uses 64 MiB); the rest get `429`. In a local flood
+of 120 concurrent logins from distinct addresses the container stayed under 110 MiB with no
+errors, but `/healthz` took up to 9 s. A sustained distributed flood could therefore fail Render's
+health check and block sign-in; in-app limits cannot prevent that.
+
+After the first successful start you may delete `BOOTSTRAP_ADMIN_PASSWORD`.
+
+Then add the custom domain `api.dataops.khangdo.dev` and the DNS record (section 4). Auto-deploy is
+off: deploy by hand after CI passes.
 
 The bootstrap admin cannot execute recovery. Free instances have no shell, so create that account
-from your machine against Neon:
+from your machine against Neon (it prompts for a password):
 
 ```bash
 cd backend && DATABASE_URL='<neon direct url>' uv run python -m dataops_ai.cli \
-  create-operator --email you@example.com --role admin --recovery-execute
+  create-operator --email you+recovery@example.com --role admin --recovery-execute
 ```
+
+Use a different address from the bootstrap admin: existing accounts are not changed.
 
 ## 3. Vercel (frontend)
 
@@ -64,13 +109,23 @@ until the certificates are issued.
 ## 5. Verify
 
 ```bash
-curl -s https://api.dataops.khangdo.dev/healthz          # 200
-curl -s -o /dev/null -w '%{http_code}\n' https://api.dataops.khangdo.dev/docs   # 404
+API=https://api.dataops.khangdo.dev
+curl -s $API/healthz                                        # {"status":"ok"}
+curl -s -o /dev/null -w '%{http_code}\n' $API/readyz        # 403, database not touched
+curl -s -H "X-Readiness-Token: <token from Render>" $API/readyz   # ready
+curl -s -o /dev/null -w '%{http_code}\n' $API/docs          # 404
+# Client address check: send a forged header with a wrong password
+curl -s -X POST $API/api/v1/auth/login -H 'Content-Type: application/json' \
+  -H 'CF-Connecting-IP: 192.0.2.1' -d '{"email":"probe@example.com","password":"not-the-password"}'
 ```
 
-Then open `/demo`, sign in, run one simulation and delete it from the Simulation page. Sign-in works
-only on the custom domains, not on `*.vercel.app` previews (the cookie is same-site, on purpose).
-Check Neon compute usage after a few days.
+In Render's logs, `login failed client=...` must show **your** public address, not `192.0.2.1`
+(Cloudflare may instead reject the forged request, which is also fine; then repeat without the
+header). If it shows a private or edge address, lockout and rate limits are shared by everyone:
+stop and report it. This could not be tested before deploying.
+
+Then sign in at `/login`, run one simulation and delete it. Sign-in works only on the custom
+domains, not on `*.vercel.app`. Check Neon compute usage after a few days.
 
 ## Rollback
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import secrets
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -14,13 +15,21 @@ logger = logging.getLogger("dataops_ai.api")
 router = APIRouter(tags=["health"])
 
 
+# async: answered on the event loop, so busy worker threads never delay the health check.
 @router.get("/healthz")
-def healthz() -> dict[str, str]:
+async def healthz() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @router.get("/readyz")
 def readyz(request: Request) -> JSONResponse:
+    # In prod an anonymous call must not reach the database: it would wake it and burn quota.
+    settings = request.app.state.settings
+    token = settings.readiness_token
+    if token or settings.app_env == "prod":
+        sent = request.headers.get("X-Readiness-Token", "")
+        if not token or not secrets.compare_digest(sent.encode(), token.encode()):
+            return JSONResponse({"status": "forbidden"}, status_code=403)
     checks = {"database": "fail", "migrations": "fail"}
     try:
         with request.app.state.engine.connect() as conn:
