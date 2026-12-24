@@ -1,7 +1,27 @@
 # Deployment guide ($0/month)
 
-Nothing here has been provisioned. Limits were read from the providers' pages on 2026-12-24;
-check them again when you create the resources.
+The resources exist; see the status below. Limits were read from the providers' pages on
+2026-12-24; check them again before relying on them.
+
+## Current status (2026-12-24)
+
+| Part | State | How it is known |
+|---|---|---|
+| Frontend | `https://dataops.khangdo.dev`, Vercel, `main` at `c8f2824` (PR #9) | Vercel status on the commit; smoke test below |
+| Backend | `https://api.dataops.khangdo.dev`, Render Free, deployed from `3679ab9` | GitHub deployment record; `/healthz` 200 |
+| Database | Neon Free, Singapore, PostgreSQL 18 | Reported by the owner; not checked directly |
+
+Backend code and `render.yaml` are identical between `3679ab9` and `c8f2824`, so the backend needs
+no redeploy. Render auto-deploy is off.
+
+Verified on 2026-12-24: `/healthz` returns ok; `/readyz` without a token returns 403; the CORS
+preflight allows `https://dataops.khangdo.dev`; the public demo's six walkthroughs resolve in light
+and dark at 1440 and 390px; the demo made no request outside its own origin.
+
+**Not verified:** `/readyz` with the token, operator sign-in and a simulation in production, the
+client-address check in section 5, the environment values actually set on Render, and Neon usage.
+The values in section 2 are what `render.yaml` declares. The sections below are the original setup
+steps, kept for rebuilding.
 
 | Service | Free-tier facts that matter | Source |
 |---|---|---|
@@ -122,7 +142,7 @@ curl -s -X POST $API/api/v1/auth/login -H 'Content-Type: application/json' \
 In Render's logs, `login failed client=...` must show **your** public address, not `192.0.2.1`
 (Cloudflare may instead reject the forged request, which is also fine; then repeat without the
 header). If it shows a private or edge address, lockout and rate limits are shared by everyone:
-stop and report it. This could not be tested before deploying.
+stop and report it. This could not be tested before deploying and is not yet recorded as done.
 
 Then sign in at `/login`, run one simulation and delete it. Sign-in works only on the custom
 domains, not on `*.vercel.app`. Check Neon compute usage after a few days.

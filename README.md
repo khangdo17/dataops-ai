@@ -3,11 +3,13 @@
 Observability, deterministic incident detection, evidence-cited investigation and human-approved
 recovery for independent data pipelines, without becoming a runtime dependency of any of them.
 
-**Status (2026-12-24): MVP complete, ready to deploy, not deployed.** Everything runs on synthetic
-data with an offline rule-based investigator. No real upstream pipeline has been connected and the
-AI quality targets were not met (see [Evaluation](#evaluation-results)).
+**Status (2026-12-24): deployed.** Public demo: <https://dataops.khangdo.dev/demo>. The API runs at
+`api.dataops.khangdo.dev` (health check verified; operator sign-in in production not yet verified).
+Everything runs on synthetic data with an offline rule-based investigator. No real upstream pipeline
+has been connected and the AI quality targets were not met (see [Evaluation](#evaluation-results)).
+Details: [deployment status](docs/DEPLOYMENT.md#current-status-2026-12-24).
 
-![Public demo dashboard](docs/screenshots/demo-dashboard.png)
+![Public demo dashboard](docs/screenshots/redesign/demo-light-1440.png)
 
 ## What it does
 
@@ -32,12 +34,12 @@ no backend, database or model is involved when you view it.
    recommendation, approval, simulated recovery, validation and resolution.
 3. Read the incident and recovery audit timeline that builds up as you go.
 
-![Guided walkthrough](docs/screenshots/demo-walkthrough.png)
+![Guided walkthrough, recovery step](docs/screenshots/redesign/demo-recovery-light-1440.png)
 
 The signed-in operator area runs the same flow live against your local backend
 (**Simulation** → pick a scenario → open the incident).
 
-![Operator incident view](docs/screenshots/operator-incident-validated.png)
+![Operator incident view, approved recovery](docs/screenshots/redesign/op-recovery-approved-1440.png)
 
 ## Architecture
 
@@ -60,7 +62,7 @@ Dependencies point one way (Intelligence → Control → Data) and CI enforces i
 change incident state or reach recovery execution.
 
 **Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 + pgvector, Next.js 16,
-React 19, TypeScript, Docker Compose, GitHub Actions.
+React 19, TypeScript, Radix UI, Lucide, Docker Compose, GitHub Actions.
 
 ## Verified test results
 
@@ -69,8 +71,9 @@ Run locally on 2026-12-24; CI runs the same suites on every pull request.
 | Check | Result |
 |---|---|
 | Backend tests (real Postgres) | 741 passed |
-| Frontend tests | 86 passed; lint, typecheck and production build clean |
+| Frontend tests | 92 passed; lint, typecheck and production build clean |
 | Fresh clone → `docker compose up` on an empty volume | healthy; demo and operator flow completed in headless Chrome |
+| Production public demo (headless Chrome, 2026-12-24) | six walkthroughs resolved, light and dark, desktop and phone widths; no request outside the site |
 | Production-mode container | secure strict cookie, exact-origin CORS, API docs disabled, about 77 MiB idle memory |
 
 ## Evaluation results
@@ -120,8 +123,8 @@ recording with `tools/demo/export_demo.py` (instructions in the file).
 
 ## Deployment
 
-Designed for $0/month: Vercel Hobby, Render Free, Neon Free. Step by step:
-[deployment guide](docs/DEPLOYMENT.md).
+Runs at $0/month: Vercel Hobby (frontend), Render Free (API), Neon Free (database). Status and
+steps: [deployment guide](docs/DEPLOYMENT.md).
 
 ## Known limitations
 
@@ -131,7 +134,10 @@ Designed for $0/month: Vercel Hobby, Render Free, Neon Free. Step by step:
 - One backend process by design; login throttling and rate limits are in memory and reset on
   restart. They bound a single client, not a distributed flood.
 - Any request that reaches a sleeping backend wakes it, and start-up wakes the database.
-- No dark mode, no pagination beyond the first page in the newer operator views.
+- No pagination beyond the first page in the newer operator views.
+- The interface has not been tested on physical devices, Safari, Firefox or a screen reader.
+- A pipeline whose latest run failed reads "Failed" (and `is_breached`) even while its timeline is
+  still within the freshness limit.
 
 ## Documentation
 
