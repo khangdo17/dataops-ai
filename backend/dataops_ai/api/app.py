@@ -67,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="DataOps AI",
         version=__version__,
         docs_url=None if settings.app_env == "prod" else "/docs",
+        openapi_url=None if settings.app_env == "prod" else "/openapi.json",
         redoc_url=None,
     )
     engine = make_engine(settings.database_url)  # lazy: does not connect yet

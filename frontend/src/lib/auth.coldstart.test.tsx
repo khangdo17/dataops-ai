@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAccessToken, setUnauthenticatedHandler } from "./api";
 import { AuthProvider } from "./auth";
 import { ServiceBanner, WAKING_TEXT } from "@/components/ServiceBanner";
-import HomePage from "@/app/page";
+import HomePage from "@/app/pipelines/page";
 import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 
 const replace = vi.fn();

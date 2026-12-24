@@ -394,6 +394,7 @@ export interface Incident {
   acknowledged_at: string | null;
   condition_cleared_at: string | null;
   allowed_actions: string[];
+  is_simulated?: boolean;
 }
 
 export interface IncidentEvent {
@@ -406,7 +407,10 @@ export interface IncidentEvent {
   occurred_at: string;
 }
 
-export type ResolutionMethod = "system_detected_recovery" | "manual_override";
+export type ResolutionMethod =
+  | "system_detected_recovery"
+  | "manual_override"
+  | "automated_revalidation";
 
 export const fetchIncidents = (
   opts: { cursor?: string | null; limit?: number; openOnly?: boolean; pipelineId?: string } = {},
@@ -552,3 +556,93 @@ export const startInvestigation = (incidentId: string, model?: "default" | "alt"
     method: "POST",
     body: model ? { model } : {},
   });
+
+// ---- recovery and simulation (ADR 0013) --------------------------------------
+
+export interface Recommendation {
+  action_type: string;
+  rationale: string;
+  deep_link: string | null;
+  copyable_command: string | null;
+}
+
+export interface Recommendations {
+  incident_id: string;
+  can_propose: boolean;
+  affected_source_keys: string[];
+  items: Recommendation[];
+}
+
+export interface RecoveryAction {
+  id: string;
+  incident_id: string;
+  pipeline_slug: string | null;
+  is_simulated: boolean;
+  action_type: string;
+  executor: string;
+  status: string;
+  affected_source_keys: string[];
+  rationale: string;
+  deep_link: string | null;
+  copyable_command: string | null;
+  proposed_at: string;
+  validation_result: string | null;
+}
+
+export interface AuditEvent {
+  id: string;
+  from_status: string | null;
+  to_status: string;
+  actor: string;
+  occurred_at: string;
+  detail: Record<string, unknown>;
+}
+
+export const fetchRecommendations = (incidentId: string) =>
+  apiRequest<Recommendations>(`/incidents/${seg(incidentId)}/recovery-recommendations`);
+export const fetchRecoveryActions = (incidentId: string) =>
+  apiRequest<RecoveryAction[]>(`/incidents/${seg(incidentId)}/recovery-actions`);
+export const fetchAllRecoveryActions = () => apiRequest<RecoveryAction[]>("/recovery-actions");
+export const fetchAudit = (actionId: string) =>
+  apiRequest<AuditEvent[]>(`/recovery-actions/${seg(actionId)}/audit`);
+export const proposeRecovery = (
+  incidentId: string,
+  body: { action_type: string; simulated_outcome?: "recover" | "fail" },
+) =>
+  apiRequest<RecoveryAction>(`/incidents/${seg(incidentId)}/recovery-actions`, {
+    method: "POST",
+    body,
+  });
+export const recoveryStep = (
+  actionId: string,
+  step: "approve" | "reject" | "execute" | "validate",
+  body: Record<string, string> = {},
+) =>
+  apiRequest<RecoveryAction>(`/recovery-actions/${seg(actionId)}/${step}`, {
+    method: "POST",
+    body,
+  });
+
+export interface ScenarioCatalogue {
+  scenarios: { key: string; title: string; description: string; incident_type: string }[];
+  pipeline_templates: { key: string; display_name: string }[];
+}
+
+export interface SimulationRun {
+  id: string;
+  scenario_key: string;
+  pipeline_slug: string;
+  status: string;
+  started_at: string;
+  resulting_incident_id: string | null;
+}
+
+export const fetchScenarios = () => apiRequest<ScenarioCatalogue>("/simulation/scenarios");
+export const fetchSimulationRuns = () => apiRequest<SimulationRun[]>("/simulation/runs");
+export const startSimulation = (scenario_key: string, pipeline_template: string) =>
+  apiRequest<SimulationRun>("/simulation/runs", {
+    method: "POST",
+    body: { scenario_key, pipeline_template },
+  });
+export const cleanupSimulation = (id: string) =>
+  apiRequest<SimulationRun>(`/simulation/runs/${seg(id)}`, { method: "DELETE" });

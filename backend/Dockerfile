@@ -8,11 +8,15 @@ WORKDIR /app
 
 RUN useradd --system --uid 10001 --no-create-home app
 
-COPY pyproject.toml uv.lock ./
+# Build context is the repository root: the knowledge base lives outside backend/.
+COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY alembic.ini entrypoint.sh ./
-COPY dataops_ai ./dataops_ai
+COPY backend/alembic.ini backend/entrypoint.sh ./
+COPY backend/dataops_ai ./dataops_ai
+COPY knowledge ./knowledge
+COPY docs/REPOSITORY_ANALYSIS.md ./docs/
+COPY docs/adr/0002-metadata-integration.md ./docs/adr/
 RUN uv sync --frozen --no-dev && chmod +x entrypoint.sh && chown -R app /app
 
 USER app

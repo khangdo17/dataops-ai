@@ -230,7 +230,7 @@ function Detail({ slug }: { slug: string }) {
   return (
     <main className="wide">
       <p>
-        <Link href="/">← All pipelines</Link>
+        <Link href="/pipelines">← All pipelines</Link>
       </p>
       {pipeline.error && (
         <p role="alert" className="error">

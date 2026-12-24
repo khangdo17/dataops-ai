@@ -106,7 +106,10 @@ function IncidentList() {
                 <th scope="row">
                   <Link href={`/incidents/${encodeURIComponent(i.id)}`}>{i.type}</Link>
                 </th>
-                <td>{i.pipeline_slug ?? "—"}</td>
+                <td>
+                  {i.pipeline_slug ?? "—"}
+                  {i.is_simulated && <span className="badge badge-sim">Simulated</span>}
+                </td>
                 <td>
                   {i.lifecycle_state}
                   {i.status === "acknowledged" ? " (acknowledged)" : ""}

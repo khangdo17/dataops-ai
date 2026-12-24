@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { NavBar } from "@/components/NavBar";
+import { RecoveryPanel } from "@/components/RecoveryPanel";
 import { Protected } from "@/components/Protected";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import {
@@ -54,9 +55,15 @@ function Actions({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [comment, setComment] = useState("");
-  const [method, setMethod] = useState<ResolutionMethod>(
-    incident.condition_cleared_at ? "system_detected_recovery" : "manual_override",
-  );
+  const validated = incident.lifecycle_state === "recovery_validated";
+  const [chosen, setMethod] = useState<ResolutionMethod | null>(null);
+  const method: ResolutionMethod =
+    chosen ??
+    (validated
+      ? "automated_revalidation"
+      : incident.condition_cleared_at
+        ? "system_detected_recovery"
+        : "manual_override");
   const [reason, setReason] = useState("");
 
   async function run(fn: () => Promise<Incident>, after?: () => void) {
@@ -135,6 +142,7 @@ function Actions({
           <label>
             Resolution method
             <select value={method} onChange={(e) => setMethod(e.target.value as ResolutionMethod)}>
+              {validated && <option value="automated_revalidation">Validated recovery</option>}
               <option value="system_detected_recovery">System-detected recovery</option>
               <option value="manual_override">Manual override</option>
             </select>
@@ -232,6 +240,7 @@ function Detail({ id }: { id: string }) {
             <h1 id="inc-title">{incident.type}</h1>
             <p>
               <SeverityBadge severity={incident.severity} /> · {incident.lifecycle_state}
+              {incident.is_simulated && <span className="badge badge-sim">Simulated</span>}
               {incident.status === "acknowledged" ? " (acknowledged)" : ""}
             </p>
             <p>{incident.summary}</p>
@@ -252,8 +261,14 @@ function Detail({ id }: { id: string }) {
             <h2>Evidence</h2>
             <Evidence evidence={incident.evidence} />
           </section>
-          {hasRole(user, "operator") && <Actions incident={incident} onChanged={onChanged} />}
+          {hasRole(user, "operator") && <Actions key={incident.lifecycle_state} incident={incident} onChanged={onChanged} />}
           <InvestigationPanel incidentId={id} />
+          <RecoveryPanel
+            key={incident.lifecycle_state}
+            incidentId={id}
+            simulated={incident.is_simulated === true}
+            onChanged={async () => onChanged(await fetchIncident(id))}
+          />
           <Timeline id={id} version={version} />
         </>
       )}
