@@ -261,10 +261,10 @@ function Detail({ id }: { id: string }) {
             <h2>Evidence</h2>
             <Evidence evidence={incident.evidence} />
           </section>
-          {hasRole(user, "operator") && <Actions key={incident.lifecycle_state} incident={incident} onChanged={onChanged} />}
+          {hasRole(user, "operator") && <Actions key={`act:${incident.lifecycle_state}`} incident={incident} onChanged={onChanged} />}
           <InvestigationPanel incidentId={id} />
           <RecoveryPanel
-            key={incident.lifecycle_state}
+            key={`rec:${incident.lifecycle_state}`}
             incidentId={id}
             simulated={incident.is_simulated === true}
             onChanged={async () => onChanged(await fetchIncident(id))}

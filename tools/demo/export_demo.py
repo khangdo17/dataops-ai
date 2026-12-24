@@ -1,4 +1,3 @@
-# ruff: noqa: E501
 """Export the public demo's recorded data by driving the real application.
 
     DATABASE_URL=postgresql+psycopg://.../dataops_test \
@@ -20,19 +19,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "backend"))
 
-from alembic import command  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
-from sqlalchemy.engine import make_url  # noqa: E402
-
-from dataops_ai.api.app import create_app  # noqa: E402
-from dataops_ai.api.config import Settings  # noqa: E402
-from dataops_ai.api.routers.common import get_now  # noqa: E402
-from dataops_ai.bootstrap import create_operator  # noqa: E402
-from dataops_ai.cli import main as cli  # noqa: E402
-from dataops_ai.data_plane.migration_runner import alembic_config  # noqa: E402
-from dataops_ai.intelligence_plane.investigation.runtime import IntelligenceRuntime  # noqa: E402
-from tests._dbguard import evidence_present  # noqa: E402
+from alembic import command
+from dataops_ai.api.app import create_app
+from dataops_ai.api.config import Settings
+from dataops_ai.api.routers.common import get_now
+from dataops_ai.bootstrap import create_operator
+from dataops_ai.cli import main as cli
+from dataops_ai.data_plane.migration_runner import alembic_config
+from dataops_ai.intelligence_plane.investigation.runtime import IntelligenceRuntime
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from tests._dbguard import evidence_present
 
 OUT = REPO / "frontend" / "src" / "demo" / "data.json"
 START = datetime(2026, 12, 20, 9, 0, tzinfo=UTC)
@@ -73,7 +71,9 @@ def main() -> int:
             return 2
         schema = f"dataops_demo_{uuid.uuid4().hex[:10]}"
         conn.execute(text(f'CREATE SCHEMA "{schema}"'))
-    url = make_url(base).update_query_dict({"options": f"-csearch_path={schema},public"})
+    url = make_url(base).update_query_dict(
+        {"options": f"-csearch_path={schema},public"}
+    )
     url = url.render_as_string(hide_password=False)
     try:
         OUT.write_text(json.dumps(export(url), indent=1, sort_keys=True) + "\n")
@@ -90,7 +90,10 @@ def export(url: str) -> dict:
 
     command.upgrade(alembic_config(url), "head")
     os.environ.update(DATABASE_URL=url, APP_ENV="test", JWT_SECRET=uuid.uuid4().hex * 2)
-    for args in (["registry", "seed"], ["kb", "index", "--offline", "--synthetic", "--repo-root", str(REPO)]):
+    for args in (
+        ["registry", "seed"],
+        ["kb", "index", "--offline", "--synthetic", "--repo-root", str(REPO)],
+    ):
         if cli(args) != 0:
             raise RuntimeError(f"cli {args[0]} failed")
     settings = Settings(
@@ -108,37 +111,63 @@ def export(url: str) -> dict:
     clock = Clock()
     app.dependency_overrides[get_now] = clock
     with app.state.session_factory() as s:
-        create_operator(s, email="demo@example.test", password=PASSWORD, role="admin", recovery_execute=True)
-    runtime = IntelligenceRuntime(app.state.session_factory, settings, clock=clock, include_synthetic=True)
+        create_operator(
+            s,
+            email="demo@example.test",
+            password=PASSWORD,
+            role="admin",
+            recovery_execute=True,
+        )
+    runtime = IntelligenceRuntime(
+        app.state.session_factory, settings, clock=clock, include_synthetic=True
+    )
     # no lifespan: investigations are run synchronously below, so no worker threads are needed
     client = TestClient(app)
-    token = client.post("/api/v1/auth/login", json={"email": "demo@example.test", "password": PASSWORD}).json()["access_token"]
+    token = client.post(
+        "/api/v1/auth/login", json={"email": "demo@example.test", "password": PASSWORD}
+    ).json()["access_token"]
     client.headers["Authorization"] = f"Bearer {token}"
 
     def call(method: str, path: str, **kw):
         response = client.request(method, f"/api/v1{path}", **kw)
         if response.status_code >= 300:
-            raise RuntimeError(f"{method} {path}: {response.status_code} {response.text}")
+            raise RuntimeError(
+                f"{method} {path}: {response.status_code} {response.text}"
+            )
         return response.json()
 
     catalogue = {s["key"]: s for s in call("GET", "/simulation/scenarios")["scenarios"]}
     scenarios = []
     for key, (template, action_type) in PLAN.items():
-        sim = call("POST", "/simulation/runs", json={"scenario_key": key, "pipeline_template": template})
+        sim = call(
+            "POST",
+            "/simulation/runs",
+            json={"scenario_key": key, "pipeline_template": template},
+        )
         incident_id, slug = sim["resulting_incident_id"], sim["pipeline_slug"]
         pipeline = call("GET", f"/pipelines/{slug}")
         runs = call("GET", f"/pipelines/{slug}/runs?limit=20")["items"]
         for run in runs:
-            sources = call("GET", f"/pipelines/{slug}/runs/{run['id']}/sources")["items"]
+            sources = call("GET", f"/pipelines/{slug}/runs/{run['id']}/sources")[
+                "items"
+            ]
             run["sources"] = {s["source"]: s["status"] for s in sources}
         freshness = call("GET", f"/pipelines/{slug}/freshness")
         incident = call("GET", f"/incidents/{incident_id}")
         call("POST", f"/incidents/{incident_id}/investigations")
         runtime.run_pending()
-        investigation = call("GET", f"/incidents/{incident_id}/investigations")["items"][0]
-        recommendations = call("GET", f"/incidents/{incident_id}/recovery-recommendations")
+        investigation = call("GET", f"/incidents/{incident_id}/investigations")[
+            "items"
+        ][0]
+        recommendations = call(
+            "GET", f"/incidents/{incident_id}/recovery-recommendations"
+        )
 
-        action = call("POST", f"/incidents/{incident_id}/recovery-actions", json={"action_type": action_type})
+        action = call(
+            "POST",
+            f"/incidents/{incident_id}/recovery-actions",
+            json={"action_type": action_type},
+        )
         path = f"/recovery-actions/{action['id']}"
         call("POST", f"{path}/approve")
         call("POST", f"{path}/execute")
@@ -146,7 +175,10 @@ def export(url: str) -> dict:
         if action["status"] == "validated":
             resolve = {"resolution_method": "automated_revalidation"}
         else:
-            resolve = {"resolution_method": "manual_override", "resolution_reason": "Reviewed by the operator; nothing to retry."}
+            resolve = {
+                "resolution_method": "manual_override",
+                "resolution_reason": "Reviewed by the operator; nothing to retry.",
+            }
         final = call("POST", f"/incidents/{incident_id}/resolve", json=resolve)
         scenarios.append(
             {
@@ -161,7 +193,9 @@ def export(url: str) -> dict:
                 "recommendations": recommendations,
                 "action": action,
                 "final_state": final["lifecycle_state"],
-                "timeline": call("GET", f"/incidents/{incident_id}/timeline?limit=100")["items"],
+                "timeline": call("GET", f"/incidents/{incident_id}/timeline?limit=100")[
+                    "items"
+                ],
                 "audit": call("GET", f"{path}/audit"),
             }
         )

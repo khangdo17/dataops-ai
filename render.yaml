@@ -9,7 +9,7 @@ services:
     dockerContext: .
     # /healthz never touches the database, so health checks do not wake Neon.
     healthCheckPath: /healthz
-    autoDeploy: false
+    autoDeployTrigger: "off"
     domains:
       - api.dataops.khangdo.dev
     envVars:

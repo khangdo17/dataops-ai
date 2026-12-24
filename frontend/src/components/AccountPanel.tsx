@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { canExecuteRecovery, hasRole } from "@/lib/roles";
+import { canExecuteRecovery } from "@/lib/roles";
 
 export function AccountPanel() {
   const { user, logout, refresh } = useAuth();
@@ -46,12 +46,11 @@ export function AccountPanel() {
         <dd>{user.recovery_execute_scope ? "yes" : "no"}</dd>
       </dl>
       {/* Display-only gating; the server re-checks every request. */}
-      {hasRole(user, "operator") && (
-        <p className="muted">Operator tools will appear here in a later phase.</p>
-      )}
-      {canExecuteRecovery(user) && (
-        <p className="muted">You may execute approved recovery actions (later phase).</p>
-      )}
+      <p className="muted">
+        {canExecuteRecovery(user)
+          ? "You may execute approved recovery actions."
+          : "Executing recovery needs an admin with the recovery:execute scope."}
+      </p>
       <div className="actions">
         <button type="button" className="secondary" onClick={onRefresh} disabled={busy}>
           Refresh session

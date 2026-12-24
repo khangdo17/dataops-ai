@@ -120,3 +120,7 @@ code { background: var(--bg); padding: 0.1rem 0.35rem; border-radius: 4px; }
 .cell-stuck, .cell-running { background: #7a5af8; }
 .cite { display: inline-block; margin-left: 0.3rem; font-weight: 600; }
 .contents, .evidence { display: contents; }
+.scroll td, .scroll th { overflow-wrap: normal; word-break: normal; }
+.card { min-width: 0; }
+.scroll td:not(:last-child), .scroll th:not(:last-child) { min-width: 6rem; }
+@media (max-width: 40rem) { dl { grid-template-columns: 1fr; } }
