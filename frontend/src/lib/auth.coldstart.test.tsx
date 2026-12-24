@@ -8,7 +8,7 @@ import HomePage from "@/app/pipelines/page";
 import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ replace }) }));
 
 beforeEach(() => {
   replace.mockClear();
@@ -107,6 +107,8 @@ describe("cold start: an established session", () => {
     f.mockImplementation(async () => jsonResponse(OVERVIEW));
     app(fast(() => Promise.resolve(true)));
     expect(await screen.findByText("Air Quality")).toBeInTheDocument();
+    // still signed in: the account menu shows the same user
+    await userEvent.click(screen.getByRole("button", { name: "Account menu" }));
     expect(screen.getByText("op@example.test")).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
   });

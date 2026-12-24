@@ -125,7 +125,7 @@ describe("InvestigationPanel", () => {
     expect(screen.getByText("run never ended", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("other source ok", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("upstream logs")).toBeInTheDocument();
-    expect(screen.getByText("inspect_run_history")).toBeInTheDocument();
+    expect(screen.getByText("Inspect run history")).toBeInTheDocument();
     expect(screen.getByText("pipeline_run:r1", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("synthetic", { selector: ".badge" })).toBeInTheDocument();
     expect(screen.queryByText("uncited")).toBeNull();

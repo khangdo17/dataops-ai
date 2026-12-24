@@ -46,9 +46,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
+    <main className="login">
       <form className="card" onSubmit={onSubmit} aria-labelledby="login-title">
         <h1 id="login-title">Sign in to DataOps AI</h1>
+        <p className="muted">For operators watching the air quality and market data pipelines.</p>
         <label htmlFor="email">Email</label>
         <input
           id="email"
@@ -82,7 +83,7 @@ export default function LoginPage() {
           </button>
         </div>
       </form>
-      <p className="muted">
+      <p className="login-demo">
         Just looking? <a href="/demo">Open the public demo</a>, no account needed.
       </p>
     </main>

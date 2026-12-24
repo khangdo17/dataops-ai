@@ -1,34 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
+import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { fetchAllRecoveryActions } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
+import { label } from "@/lib/labels";
 import { useApi } from "@/lib/useApi";
 
 function RecoveryList() {
   const { data, error, loading } = useApi("recovery", fetchAllRecoveryActions);
   return (
-    <section className="card" aria-labelledby="rl-title">
-      <h1 id="rl-title">Recovery</h1>
-      <p className="muted">
-        Recovery is advisory. Open an incident to propose, approve, execute or validate.
-      </p>
-      {loading && (
-        <p role="status" className="muted">
-          Loading recovery actions…
-        </p>
+    <>
+      <PageHeader
+        title="Recovery"
+        lede="Recovery is advisory. Open an incident to propose, approve, execute or validate."
+      />
+      {loading && <Loading>Loading recovery actions…</Loading>}
+      {error && <ErrorNote>Could not load recovery actions. Reload the page to try again.</ErrorNote>}
+      {data && data.length === 0 && (
+        <Panel>
+          <Empty>
+            No recovery actions yet. Propose one from an <Link href="/incidents">incident</Link>.
+          </Empty>
+        </Panel>
       )}
-      {error && (
-        <p role="alert" className="error">
-          Could not load recovery actions.
-        </p>
-      )}
-      {data && data.length === 0 && <p className="muted">No recovery actions yet.</p>}
       {data && data.length > 0 && (
+        <Panel label="Recovery actions">
         <div className="scroll">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th scope="col">Action</th>
@@ -43,33 +44,33 @@ function RecoveryList() {
                 <tr key={a.id}>
                   <th scope="row">
                     <Link href={`/incidents/${encodeURIComponent(a.incident_id)}`}>
-                      {a.action_type}
+                      {label(a.action_type)}
                     </Link>
                   </th>
-                  <td>
+                  <td data-label="Pipeline">
                     {a.pipeline_slug}
-                    {a.is_simulated && <span className="badge badge-sim">Simulated</span>}
+                    {a.is_simulated && <SimTag />}
                   </td>
-                  <td>{a.status}</td>
-                  <td>{a.validation_result ?? "—"}</td>
-                  <td>{fmtTime(a.proposed_at)}</td>
+                  <td data-label="Status">{label(a.status)}</td>
+                  <td data-label="Validation">{a.validation_result ? label(a.validation_result) : "—"}</td>
+                  <td data-label="Proposed">{fmtTime(a.proposed_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        </Panel>
       )}
-    </section>
+    </>
   );
 }
 
 export default function RecoveryPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Recovery" }]}>
         <RecoveryList />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

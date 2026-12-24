@@ -7,6 +7,7 @@ import { ME, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 import PipelineDetailPage from "./page";
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ slug: "air_quality" }),
 }));

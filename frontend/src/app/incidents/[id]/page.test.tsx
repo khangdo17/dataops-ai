@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAccessToken, setUnauthenticatedHandler } from "@/lib/api";
@@ -7,6 +7,7 @@ import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/he
 import IncidentDetailPage from "./page";
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ id: "i1" }),
 }));
@@ -75,7 +76,7 @@ describe("incident detail", () => {
     setup("operator", INC());
     expect(await screen.findByText("Run stuck for 2h")).toBeInTheDocument();
     expect(screen.getByText("<b>raw</b>")).toBeInTheDocument(); // not interpreted as HTML
-    expect(await screen.findByText("detected", { selector: "strong" })).toBeInTheDocument();
+    expect(await screen.findByText("Detected", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acknowledge" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resolve" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();
@@ -84,8 +85,10 @@ describe("incident detail", () => {
   it("viewer is read-only: no write controls at all", async () => {
     setup("viewer", INC({ allowed_actions: [] }));
     await screen.findByText("Run stuck for 2h");
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.queryByRole("textbox")).toBeNull();
+    // the frame has navigation and account buttons; the page itself must offer no write control
+    const page = within(screen.getByRole("main"));
+    expect(page.queryByRole("button")).toBeNull();
+    expect(page.queryByRole("textbox")).toBeNull();
   });
 
   it("buttons follow allowed_actions (terminal incident offers reopen, not resolve)", async () => {

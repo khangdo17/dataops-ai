@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
+import { ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import {
   ApiError,
   cleanupSimulation,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
+import { label } from "@/lib/labels";
 import { hasRole } from "@/lib/roles";
 import { useApi } from "@/lib/useApi";
 
@@ -43,22 +45,17 @@ function Lab() {
 
   return (
     <>
-      <section className="card" aria-labelledby="sim-title">
-        <h1 id="sim-title">Failure simulation</h1>
-        <p className="muted">
-          Each run creates a separate synthetic pipeline and runs the real detection rules on it.
-          Nothing touches a real pipeline or its data.
-        </p>
-        {message && (
-          <p role="alert" className="error">
-            {message}
-          </p>
-        )}
-        {(catalogue.error || runs.error) && (
-          <p role="alert" className="error">
-            Could not load the simulation lab.
-          </p>
-        )}
+      <PageHeader
+        title="Failure simulation"
+        lede="Each run creates a separate synthetic pipeline and runs the real detection rules on it. Nothing touches a real pipeline or its data."
+      />
+      {message && <ErrorNote>{message}</ErrorNote>}
+      {(catalogue.error || runs.error) && (
+        <ErrorNote>Could not load the simulation lab. Reload the page to try again.</ErrorNote>
+      )}
+      <Panel title="Scenarios" aside={<SimTag />}>
+        {catalogue.loading && <Loading>Loading scenarios…</Loading>}
+        {!operator && <p className="muted">Starting a simulation needs the operator role.</p>}
         {catalogue.data && (
           <>
             <label>
@@ -79,10 +76,11 @@ function Lab() {
                   {operator && (
                     <button
                       type="button"
+                      className="secondary"
                       disabled={busy}
                       onClick={() => run(() => startSimulation(s.key, template))}
                     >
-                      Simulate {s.title.toLowerCase()}
+                      Simulate {s.title.charAt(0).toLowerCase() + s.title.slice(1)}
                     </button>
                   )}
                 </article>
@@ -90,13 +88,13 @@ function Lab() {
             </div>
           </>
         )}
-      </section>
-      <section className="card" aria-labelledby="runs-title">
-        <h2 id="runs-title">Simulation runs</h2>
+      </Panel>
+      <Panel title="Simulation runs" label="Simulation runs">
+        {runs.loading && <Loading>Loading simulation runs…</Loading>}
         {runs.data && runs.data.length === 0 && <p className="muted">No simulations yet.</p>}
         {runs.data && runs.data.length > 0 && (
           <div className="scroll">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th scope="col">Scenario</th>
@@ -114,19 +112,19 @@ function Lab() {
                     <th scope="row">
                       {r.resulting_incident_id ? (
                         <Link href={`/incidents/${encodeURIComponent(r.resulting_incident_id)}`}>
-                          {r.scenario_key}
+                          {label(r.scenario_key)}
                         </Link>
                       ) : (
-                        r.scenario_key
+                        label(r.scenario_key)
                       )}
                     </th>
-                    <td>
+                    <td data-label="Pipeline">
                       <Link href={`/pipelines/${encodeURIComponent(r.pipeline_slug)}`}>
                         {r.pipeline_slug}
                       </Link>
                     </td>
-                    <td>{fmtTime(r.started_at)}</td>
-                    <td>{r.status}</td>
+                    <td data-label="Started">{fmtTime(r.started_at)}</td>
+                    <td data-label="Status">{label(r.status)}</td>
                     <td>
                       {operator && r.status === "completed" && (
                         <button
@@ -145,7 +143,7 @@ function Lab() {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
     </>
   );
 }
@@ -153,10 +151,9 @@ function Lab() {
 export default function SimulationPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Simulation" }]}>
         <Lab />
-      </main>
+      </AppShell>
     </Protected>
   );
 }
