@@ -25,8 +25,6 @@ from dataops_ai.intelligence_plane.providers.protocols import Embedder, LLMClien
 from dataops_ai.intelligence_plane.settings import IntelSettings
 
 log = logging.getLogger("dataops_ai.intelligence")
-POLL_SECONDS = 2.0
-RECONCILE_EVERY_SECONDS = 30.0
 
 
 def _utcnow() -> datetime:
@@ -83,19 +81,16 @@ class IntelligenceRuntime:
 
     # ----------------------------------------------------------------- work
     def _loop(self) -> None:
-        last_reconcile = 0.0
+        # Event-driven on purpose: an idle poll would keep a free-tier database awake around the
+        # clock. Pending rows are drained at start and on every notify(); orphaned leases are
+        # reconciled at startup and before each new request.
         while not self._stop.is_set():
             try:
                 if self.run_next():
                     continue
-                import time
-
-                if time.monotonic() - last_reconcile > RECONCILE_EVERY_SECONDS:
-                    self.reconcile()
-                    last_reconcile = time.monotonic()
             except Exception:  # a worker never dies on a bad row
                 log.exception("intelligence worker iteration failed")
-            self._wake.wait(POLL_SECONDS)
+            self._wake.wait()
             self._wake.clear()
 
     def run_next(self) -> bool:

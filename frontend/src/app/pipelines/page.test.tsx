@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAccessToken, setUnauthenticatedHandler } from "@/lib/api";
 import { AuthProvider } from "@/lib/auth";
 import { ME, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
-import HomePage from "./page";
+import PipelinesPage from "./page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 beforeEach(() => {
@@ -23,7 +23,7 @@ const item = (slug: string, health: string, breached: boolean | null) => ({
   open_incident_count: 2,
 });
 
-describe("overview page", () => {
+describe("pipelines page", () => {
   it("renders three distinct health states with links to detail pages", async () => {
     const f = mockFetch();
     f.mockResolvedValueOnce(jsonResponse(tokenBody()));
@@ -33,7 +33,7 @@ describe("overview page", () => {
     );
     const { container } = render(
       <AuthProvider>
-        <HomePage />
+        <PipelinesPage />
       </AuthProvider>,
     );
     expect(await screen.findByText("Collection degraded")).toBeInTheDocument();

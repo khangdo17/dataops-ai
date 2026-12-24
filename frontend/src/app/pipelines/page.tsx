@@ -63,7 +63,7 @@ function Overview() {
   );
 }
 
-export default function HomePage() {
+export default function PipelinesPage() {
   return (
     <Protected>
       <main className="wide">

@@ -1,56 +1,140 @@
 # DataOps AI
 
-Centralized observability, deterministic incident detection, AI-assisted root-cause investigation, and human-approved controlled recovery for independent data pipelines — built as a read-only, zero-runtime-coupling platform.
+Observability, deterministic incident detection, evidence-cited investigation and human-approved
+recovery for independent data pipelines, without becoming a runtime dependency of any of them.
 
-**Status: Phase 0 (Architecture & Planning) and Phase 0.1 (Architecture Review Remediation) complete. No application code has been written yet.**
+**Status (2026-12-24): MVP complete, ready to deploy, not deployed.** Everything runs on synthetic
+data with an offline rule-based investigator. No real upstream pipeline has been connected and the
+AI quality targets were not met (see [Evaluation](#evaluation-results)).
 
-## What this is
+![Public demo dashboard](docs/screenshots/demo-dashboard.png)
 
-DataOps AI observes two existing, independent pipelines:
+## What it does
 
-- **Air Quality** (`air-quality-monitoring-platform-main`) — Python ingestion, hourly GitHub Actions schedule, Supabase Postgres.
-- **Market Pulse** (`vietnam-market-pulse-main`) — Python ingestion, ~15-minute GitHub Actions schedule, Supabase Postgres.
+DataOps AI is built to watch two existing pipelines, an hourly air-quality ingestion and a
+15-minute market-data ingestion (both GitHub Actions + Supabase Postgres), by read-only polling.
 
-It collects both pipelines' execution metadata **read-only** (pull-based polling, per `docs/adr/0002-metadata-integration.md`), detects incidents deterministically before any AI is involved, investigates incidents with an evidence-cited AI agent, and supports **advisory-only** human-approved recovery. If DataOps AI is down, both source pipelines keep running unaffected — this is a hard architectural requirement, not an aspiration.
+| Capability | How it works |
+|---|---|
+| Pipeline monitoring | Canonical run and per-source model, idempotent sync with watermarks, computed health and freshness |
+| Incident detection | Deterministic rules: failed run, stuck run, partial-failure streak, freshness breach, connector unreachable, unrecognised status |
+| Investigation | Operator-triggered, hybrid retrieval over runbooks (pgvector + full text), every hypothesis must cite evidence that exists |
+| Recovery | Advisory: recommend, propose, approve, execute (separate scope), validate against stored runs, resolve. Enforced by database constraints and an append-only audit |
+| Failure lab | Six scenarios on simulated pipelines, structurally isolated from real ones by composite foreign keys |
 
-## Architecture at a glance
+## Demo walkthrough
 
-Modular monolith (FastAPI + Next.js + one Postgres+pgvector), internally split into three planes with a one-directional dependency (Intelligence → Control → Data), enforced at the module-import level:
+`/demo` needs no account. It is a recording exported from the real API, bundled into the frontend:
+no backend, database or model is involved when you view it.
 
-- **Data Plane** — per-pipeline collectors, normalizer, canonical metadata store.
-- **Control Plane** — pipeline registry, deterministic detector, incident lifecycle, recovery orchestrator (advisory-only in MVP).
-- **Intelligence Plane** — RAG retrieval + provider-independent LLM investigation agent; fully optional/disable-able.
+1. Open the dashboard: two pipelines, run history, freshness, six incidents.
+2. Start **Pipeline failure** and step through detection, investigation with citations,
+   recommendation, approval, simulated recovery, validation and resolution.
+3. Read the incident and recovery audit timeline that builds up as you go.
 
-Full diagrams and rationale: `docs/SYSTEM_DESIGN.md`.
+![Guided walkthrough](docs/screenshots/demo-walkthrough.png)
+
+The signed-in operator area runs the same flow live against your local backend
+(**Simulation** → pick a scenario → open the incident).
+
+![Operator incident view](docs/screenshots/operator-incident-validated.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Sources["Source pipelines (independent)"]
+    A[Air quality]; M[Market pulse]
+  end
+  subgraph API["FastAPI modular monolith (single process)"]
+    I[Intelligence plane<br/>retrieval + investigation] --> C[Control plane<br/>detection, incidents,<br/>recovery, simulation]
+    C --> D[Data plane<br/>collectors, repository]
+  end
+  D -. "read-only pull (off by default)" .-> Sources
+  D --> P[(PostgreSQL + pgvector)]
+  UI[Next.js operator UI] --> API
+  Demo[Static public demo] -. "recorded export, no runtime calls" .- UI
+```
+
+Dependencies point one way (Intelligence → Control → Data) and CI enforces it. The AI plane cannot
+change incident state or reach recovery execution.
+
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 + pgvector, Next.js 16,
+React 19, TypeScript, Docker Compose, GitHub Actions.
+
+## Verified test results
+
+Run locally on 2026-12-24; CI runs the same suites on every pull request.
+
+| Check | Result |
+|---|---|
+| Backend tests (real Postgres) | 741 passed |
+| Frontend tests | 86 passed; lint, typecheck and production build clean |
+| Fresh clone → `docker compose up` on an empty volume | healthy; demo and operator flow completed in headless Chrome |
+| Production-mode container | secure strict cookie, exact-origin CORS, API docs disabled, about 77 MiB idle memory |
+
+## Evaluation results
+
+Frozen datasets, frozen thresholds, synthetic data, small samples. Nothing was retuned afterwards.
+
+| Criterion | Required | Measured | |
+|---|---|---|---|
+| Retrieval recall@5 (real embeddings) | ≥ 0.80 | 0.7875 | missed |
+| Irrelevant-query rejection | ≥ 0.90 | 0.875 | missed |
+| Root-cause accuracy (6 cases) | ≥ 0.70 | 0.667 | missed |
+| Citation validity (live run) | ≥ 0.95 | 1.00 | met |
+| End-to-end live generation | frozen criteria | not run | unmeasured |
+
+Do not read this as validated AI root-cause analysis. Details:
+[acceptance exceptions](docs/PHASE4_ACCEPTANCE.md),
+[retrieval](eval/FINAL3_RETRIEVAL_RESULT.md), [live run](eval/LIVE_EVAL_REPORT.md).
+
+## Security and resource controls
+
+- Read-only, pull-based integration; real upstream access is off behind three separate gates.
+- Recovery never calls a pipeline. A simulated pipeline can only use the mock executor, a real one
+  only a human attestation; the database rejects anything else.
+- Live LLM use needs explicit gates, a key in the environment, a price row and a budget, with cost
+  reserved before each call. Default: off, budget 0.
+- JWT access token in memory, `HttpOnly; SameSite=Strict` refresh cookie, CSRF header, explicit CORS
+  origins, login throttling, roles plus a separate `recovery:execute` scope.
+- The public demo makes no request to the backend, so visitors cannot spend money or write data.
+
+## Run locally
+
+```bash
+cp .env.example .env    # set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD
+docker compose up --build
+```
+
+Frontend http://localhost:3000 (demo at `/demo`), backend http://localhost:8000. To run recovery
+steps, create an operator with the execute scope:
+
+```bash
+docker compose exec backend python -m dataops_ai.cli create-operator \
+  --email you@example.com --role admin --recovery-execute
+```
+
+Tests and database setup: [local development](docs/LOCAL_DEVELOPMENT.md). Regenerate the demo
+recording with `tools/demo/export_demo.py` (instructions in the file).
+
+## Deployment
+
+Designed for $0/month: Vercel Hobby, Render Free, Neon Free. Step by step:
+[deployment guide](docs/DEPLOYMENT.md).
+
+## Known limitations
+
+- Never run against the real upstream pipelines; behaviour on their real data is unverified.
+- AI quality targets missed; the default investigator is a rule-based stand-in, not a model.
+- Free tiers: about a one-minute backend cold start, best-effort scheduling, 1 GB database.
+- One backend process by design; login throttling is in memory and, behind a proxy, effectively per
+  email address.
+- `/readyz` is unauthenticated and touches the database; there is no general API rate limit.
+- No dark mode, no pagination beyond the first page in the newer operator views.
 
 ## Documentation
 
-| File | Contents |
-|---|---|
-| `docs/REPOSITORY_ANALYSIS.md` | Verified findings from the two source pipelines + the portfolio frontend |
-| `docs/DATA_MODEL.md` | Canonical pipeline-metadata model + sync strategy |
-| `docs/SYSTEM_DESIGN.md` | Architecture, diagrams, trade-offs, fault isolation |
-| `docs/API_SPEC.md` | REST contracts, incident lifecycle state machine, auth model |
-| `docs/AI_AGENT_DESIGN.md` | Investigation workflow, RAG design, hallucination prevention, evaluation |
-| `docs/TEST_STRATEGY.md` | Test layers, failure-injection catalog, benchmarks |
-| `docs/SECURITY.md` | Threat model, credential/auth review, LLM risk mitigations |
-| `docs/PRD.md` | Scope, non-goals, open questions |
-| `docs/ROADMAP.md` | Phases 1–6, each with objectives/tasks/acceptance criteria/DoD |
-| `docs/adr/000*.md` | Architecture Decision Records |
-
-## Hard constraints (carried through every phase)
-
-- Zero new runtime dependency introduced into either source pipeline.
-- Deterministic detection always precedes any LLM call.
-- Recovery requires explicit, separate human approve + execute steps; MVP holds no write credential against either upstream pipeline.
-- Real and simulated data are structurally and visually distinguishable everywhere in the platform.
-
-## Target deployment
-
-`dataops.khangdo.dev` (target, not yet deployed — hosting choice is an open question, see `docs/PRD.md` §6).
-
-## Status
-Phases 0, 0.1, 1, 1.1 merged to `main` (CI green); Phase 2 (metadata collection) is merged; Phase 3 (deterministic incident detection, lifecycle and a minimal incident UI, on synthetic fixtures) is merged (PR #3); Phase 4 (operator-triggered, budget-gated, evidence-cited AI investigation and RAG, built with offline providers and synthetic fixtures; live OpenAI disabled) is committed locally on a feature branch, not pushed. Nothing is deployed. Zero-cost deployment target and constraints: `docs/adr/0006-zero-cost-deployment.md`; scheduler modes: `docs/adr/0007-scheduler-execution-modes.md`; LLM cost controls: `docs/adr/0008-openai-provider-and-cost-controls.md`.
-
-## Run locally (Phase 1)
-`cp .env.example .env && docker compose up --build` → frontend http://localhost:3000, backend http://localhost:8000. Details: `docs/LOCAL_DEVELOPMENT.md`.
+Design: [system](docs/SYSTEM_DESIGN.md), [data model](docs/DATA_MODEL.md), [API](docs/API_SPEC.md),
+[AI agent](docs/AI_AGENT_DESIGN.md), [security](docs/SECURITY.md), [roadmap](docs/ROADMAP.md),
+[decision records](docs/adr/). The generated OpenAPI and the migrations are the source of truth.

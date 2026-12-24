@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAccessToken, setUnauthenticatedHandler } from "./api";
 import { AuthProvider } from "./auth";
 import LoginPage from "@/app/login/page";
-import HomePage from "@/app/page";
+import HomePage from "@/app/pipelines/page";
 import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 
 const replace = vi.fn();
@@ -71,14 +71,14 @@ describe("LoginPage", () => {
     return f;
   }
 
-  it("labels fields accessibly and logs in, then goes to /", async () => {
+  it("labels fields accessibly and logs in, then goes to /overview", async () => {
     const f = await bootUnauthenticated();
     f.mockResolvedValueOnce(jsonResponse(tokenBody("t")));
     f.mockResolvedValueOnce(jsonResponse(ME));
     await userEvent.type(screen.getByLabelText("Email"), "op@example.test");
     await userEvent.type(screen.getByLabelText("Password"), "hunter2");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/overview"));
     const body = JSON.parse(String((f.mock.calls[1]![1] as RequestInit).body));
     expect(body).toEqual({ email: "op@example.test", password: "hunter2" });
   });

@@ -1,0 +1,3406 @@
+{
+ "investigation_provider": "deterministic offline provider (no language model)",
+ "recorded_from": "synthetic failure scenarios run through the DataOps AI engine",
+ "scenarios": [
+  {
+   "action": {
+    "action_type": "advisory_retry",
+    "affected_source_keys": [
+     "google_aq"
+    ],
+    "approved_at": "2026-12-20T09:05:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:05:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "ae136ff5-2ad4-491e-aa27-a2d6b2074751",
+    "incident_id": "21ae11fe-56d8-4096-b670-87162add22a8",
+    "is_simulated": true,
+    "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:04:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "The run failed. Re-run the workflow and check the affected sources.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "validated",
+    "target_run_id": "558ecff0-5954-4048-b6ef-515325059c58",
+    "validated_at": "2026-12-20T09:05:40Z",
+    "validation_detail": {
+     "checked_against_run_id": "be3c17c2-0666-48ce-87a0-5e4ad4f89184",
+     "checked_source_keys": [
+      "google_aq"
+     ],
+     "other_unhealthy_sources_in_checked_run": [],
+     "still_unhealthy": []
+    },
+    "validation_result": "original_source_recovered"
+   },
+   "action_type": "advisory_retry",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "6b56087a-0667-4cd7-97de-815c7256f568",
+     "occurred_at": "2026-12-20T09:04:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "38052dc8-06e6-4a4d-84da-fbcbeea94cda",
+     "occurred_at": "2026-12-20T09:05:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "29f62e74-0665-484a-b671-362c9ce9212b",
+     "occurred_at": "2026-12-20T09:05:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "checked_against_run_id": "be3c17c2-0666-48ce-87a0-5e4ad4f89184",
+      "checked_source_keys": [
+       "google_aq"
+      ],
+      "other_unhealthy_sources_in_checked_run": [],
+      "still_unhealthy": [],
+      "validation_result": "original_source_recovered"
+     },
+     "from_status": "executing",
+     "id": "dad6cb76-c24c-478c-95f4-0758fc067862",
+     "occurred_at": "2026-12-20T09:05:40Z",
+     "to_status": "validated"
+    }
+   ],
+   "description": "The latest run fails because one source returns errors.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 0,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T08:59:20Z",
+     "status": "ok"
+    },
+    "freshness_threshold_seconds": 21600,
+    "is_breached": true,
+    "last_known_run_at": "2026-12-20T08:30:20Z",
+    "observed_health": "failed",
+    "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+    "slug": "sim_air_quality_a550ddcf"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:00:20Z",
+    "evidence": {
+     "normalized_status": "failed",
+     "run_id": "558ecff0-5954-4048-b6ef-515325059c58",
+     "run_started_at": "2026-12-20T08:30:20+00:00"
+    },
+    "id": "21ae11fe-56d8-4096-b670-87162add22a8",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+    "pipeline_slug": "sim_air_quality_a550ddcf",
+    "resolved_at": null,
+    "severity": "critical",
+    "status": "open",
+    "summary": "Pipeline run failed",
+    "triggering_pipeline_run_id": "558ecff0-5954-4048-b6ef-515325059c58",
+    "type": "run_failed"
+   },
+   "incident_type": "run_failed",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "rich",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:04:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:01:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "21ae11fe-56d8-4096-b670-87162add22a8",
+       "table": "incident"
+      },
+      "text": "type=run_failed severity=critical lifecycle_state=detected detected_at=2026-12-20T09:00:20+00:00 summary='Pipeline run failed' [REDACTED] run_started_at=2026-12-20T08:30:20+00:00 normalized_status=failed",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+       "table": "sync_state"
+      },
+      "text": "connector_health=ok consecutive_poll_failures=0 last_poll_status=ok last_poll_at=2026-12-20T08:59:20+00:00 [REDACTED]:59:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "558ecff0-5954-4048-b6ef-515325059c58",
+       "table": "pipeline_run"
+      },
+      "text": "status=failed raw_status='failed' started_at=2026-12-20T08:30:20+00:00 ended_at=2026-12-20T08:31:50+00:00 duration_ms=90000 rows_processed=0 error_summary='simulated: google_aq returned HTTP 503'",
+      "type": "triggering_run"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "558ecff0-5954-4048-b6ef-515325059c58",
+       "table": "pipeline_run_source_result"
+      },
+      "text": "google_aq=failed; open_meteo_cams=succeeded",
+      "type": "source_results"
+     },
+     {
+      "id": "E5",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": null,
+       "table": "pipeline_run"
+      },
+      "text": "2026-12-20T08:30:20+00:00 failed rows=0; 2026-12-20T07:00:20+00:00 succeeded rows=240; 2026-12-20T06:00:20+00:00 succeeded rows=240; 2026-12-20T05:00:20+00:00 succeeded rows=240; 2026-12-20T04:00:20+00:00 succeeded rows=240; 2026-12-20T03:00:20+00:00 succeeded rows=240; 2026-12-20T02:00:20+00:00 succeeded rows=240; 2026-12-20T01:00:20+00:00 succeeded rows=240; 2026-12-20T00:00:20+00:00 succeeded rows=240",
+      "type": "run_history"
+     },
+     {
+      "id": "E6",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "21ae11fe-56d8-4096-b670-87162add22a8",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:00:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "8e160d3e-7ec8-49c9-b732-653c8bb15f13",
+    "incident_id": "21ae11fe-56d8-4096-b670-87162add22a8",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a run_failed incident (5 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "inspect_run_history",
+       "description": "Compare this run with previous runs of the pipeline.",
+       "evidence_ids": [
+        "E3"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "The run failed; the recorded error text points to: an error that the evidence does not further identify.",
+       "supporting_evidence_ids": [
+        "E3",
+        "E4",
+        "E5"
+       ]
+      }
+     ],
+     "scope": "pipeline",
+     "supporting_evidence": [
+      {
+       "claim": "Block E3 (triggering_run) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "claim": "Block E4 (source_results) fits the hypothesis.",
+       "evidence_ids": [
+        "E4"
+       ]
+      },
+      {
+       "claim": "Block E5 (run_history) fits the hypothesis.",
+       "evidence_ids": [
+        "E5"
+       ]
+      }
+     ]
+    },
+    "retrieved": [
+     {
+      "breadcrumb": "Runbook: run_failed (a pipeline run finished with status failed) > What it means",
+      "corpus": "technical_docs",
+      "id": "40bb793d-b7d0-464d-a56f-37289a1a40af",
+      "kind": "chunk",
+      "origin": "live",
+      "scores": {
+       "fused": 0.0246,
+       "vector": 0.1908
+      },
+      "source_path": "knowledge/runbooks/run_failed.md",
+      "title": "Runbook: run_failed (a pipeline run finished with status failed)"
+     }
+    ],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:01:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "pipeline_failure",
+   "pipeline": "air_quality",
+   "recommendations": {
+    "affected_source_keys": [
+     "google_aq"
+    ],
+    "can_propose": true,
+    "incident_id": "21ae11fe-56d8-4096-b670-87162add22a8",
+    "items": [
+     {
+      "action_type": "advisory_retry",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "The run failed. Re-run the workflow and check the affected sources."
+     },
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Take no action and keep watching the next runs."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": 90000,
+     "ended_at": "2026-12-20T08:31:50Z",
+     "error_summary": "simulated: google_aq returned HTTP 503",
+     "id": "558ecff0-5954-4048-b6ef-515325059c58",
+     "normalized_status": "failed",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "failed",
+     "rows_failed": null,
+     "rows_processed": 0,
+     "sources": {
+      "google_aq": "failed",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T08:30:20Z"
+    },
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-20T07:01:27Z",
+     "error_summary": null,
+     "id": "1bb5676a-3853-4a34-8914-84c83e4bd889",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T07:00:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-20T06:01:34Z",
+     "error_summary": null,
+     "id": "3fb1d2c1-597d-44a4-8662-ca8c17440249",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T06:00:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-20T05:01:41Z",
+     "error_summary": null,
+     "id": "ff20c4a8-1e27-4be0-812c-36eafe64abab",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T05:00:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-20T04:01:48Z",
+     "error_summary": null,
+     "id": "4d0f1896-dfbb-402e-a1be-18664fe5becc",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T04:00:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-20T03:01:55Z",
+     "error_summary": null,
+     "id": "484fda9b-cd21-426c-9a96-c556d9cf3bd0",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T03:00:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-20T02:01:22Z",
+     "error_summary": null,
+     "id": "39196914-e280-46ce-b16e-867d2e894f32",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T02:00:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-20T01:01:29Z",
+     "error_summary": null,
+     "id": "3666ca4e-8339-4021-85ba-e7ba57ad7692",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T01:00:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-20T00:01:36Z",
+     "error_summary": null,
+     "id": "3b07e06d-d3a6-4fb0-bae2-00c05541d8c7",
+     "normalized_status": "succeeded",
+     "pipeline_id": "8266f37f-6c02-4313-a63c-8943b2caee09",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T00:00:20Z"
+    }
+   ],
+   "schedule_seconds": 3600,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "critical",
+      "type": "run_failed"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "4af2b7ca-ecf8-48b4-932f-91da404d226c",
+     "occurred_at": "2026-12-20T09:00:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "8e160d3e-7ec8-49c9-b732-653c8bb15f13",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "7a641820-1f2a-4c42-a88a-73ade71504dd",
+     "occurred_at": "2026-12-20T09:01:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "8e160d3e-7ec8-49c9-b732-653c8bb15f13",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "6873b1e8-5a5c-41d5-a07c-7e15ffa367ac",
+     "occurred_at": "2026-12-20T09:04:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ae136ff5-2ad4-491e-aa27-a2d6b2074751",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "9ff0af90-21ee-4d6e-b253-d0275edda031",
+     "occurred_at": "2026-12-20T09:04:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ae136ff5-2ad4-491e-aa27-a2d6b2074751",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "874008cc-4035-4a27-97fa-cedea005e396",
+     "occurred_at": "2026-12-20T09:05:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ae136ff5-2ad4-491e-aa27-a2d6b2074751",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "e99b3ba0-3f5b-46bd-bb2a-c0cb095c2692",
+     "occurred_at": "2026-12-20T09:05:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "validated",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ae136ff5-2ad4-491e-aa27-a2d6b2074751",
+      "validation_result": "original_source_recovered"
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_executing",
+     "id": "ec34fa3a-1813-40d2-98bf-4b4e9cbeeafe",
+     "occurred_at": "2026-12-20T09:05:40Z",
+     "to_state": "recovery_validated"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "automated_revalidation",
+      "resolution_reason": null
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_validated",
+     "id": "205cdb8d-d451-47b5-a2d5-eda9ba2a8bc8",
+     "occurred_at": "2026-12-20T09:06:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Pipeline failure"
+  },
+  {
+   "action": {
+    "action_type": "force_finalize_stuck_run",
+    "affected_source_keys": [],
+    "approved_at": "2026-12-20T09:11:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:11:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "a6e8cf69-dcf1-4c60-9804-765a8e008114",
+    "incident_id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+    "is_simulated": true,
+    "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:10:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "Close the stuck run in DataOps AI's own records. This does not stop or fix anything upstream.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "validated",
+    "target_run_id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+    "validated_at": "2026-12-20T09:11:40Z",
+    "validation_detail": {
+     "checked_against_run_id": "5947d027-0008-4f2f-8e62-dc73c85cf73a"
+    },
+    "validation_result": "freshness_recovered"
+   },
+   "action_type": "force_finalize_stuck_run",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "7c1f28e9-ddcc-4445-97c2-7837b069e34c",
+     "occurred_at": "2026-12-20T09:10:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "12c8e80e-5a50-4a14-9f1c-c37f1a0c26cc",
+     "occurred_at": "2026-12-20T09:11:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "8bb133bc-a243-4d1c-871a-8909a4535455",
+     "occurred_at": "2026-12-20T09:11:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "checked_against_run_id": "5947d027-0008-4f2f-8e62-dc73c85cf73a",
+      "validation_result": "freshness_recovered"
+     },
+     "from_status": "executing",
+     "id": "c4b6c15f-503d-43b8-9175-8876f856d932",
+     "occurred_at": "2026-12-20T09:11:40Z",
+     "to_status": "validated"
+    }
+   ],
+   "description": "A run starts and never reaches a terminal state.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 0,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T09:05:20Z",
+     "status": "ok"
+    },
+    "freshness_threshold_seconds": 5400,
+    "is_breached": true,
+    "last_known_run_at": "2026-12-20T08:43:50Z",
+    "observed_health": "failed",
+    "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+    "slug": "sim_market_pulse_46f1e34b"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:06:20Z",
+    "evidence": {
+     "normalized_status": "stuck",
+     "run_id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+     "run_started_at": "2026-12-20T08:43:50+00:00"
+    },
+    "id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+    "pipeline_slug": "sim_market_pulse_46f1e34b",
+    "resolved_at": null,
+    "severity": "critical",
+    "status": "open",
+    "summary": "Pipeline run stuck",
+    "triggering_pipeline_run_id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+    "type": "run_stuck"
+   },
+   "incident_type": "run_stuck",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "rich",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:10:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:07:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+       "table": "incident"
+      },
+      "text": "type=run_stuck severity=critical lifecycle_state=detected detected_at=2026-12-20T09:06:20+00:00 summary='Pipeline run stuck' [REDACTED] run_started_at=2026-12-20T08:43:50+00:00 normalized_status=stuck",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+       "table": "sync_state"
+      },
+      "text": "connector_health=ok consecutive_poll_failures=0 last_poll_status=ok last_poll_at=2026-12-20T09:05:20+00:00 [REDACTED]:05:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+       "table": "pipeline_run"
+      },
+      "text": "status=stuck raw_status='running' started_at=2026-12-20T08:43:50+00:00 ended_at=none",
+      "type": "triggering_run"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+       "table": "pipeline_run_source_result"
+      },
+      "text": "crypto=running; fx=running; gold=running; stocks=running",
+      "type": "source_results"
+     },
+     {
+      "id": "E5",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": null,
+       "table": "pipeline_run"
+      },
+      "text": "2026-12-20T08:43:50+00:00 stuck; 2026-12-20T08:36:20+00:00 succeeded rows=240; 2026-12-20T08:21:20+00:00 succeeded rows=240; 2026-12-20T08:06:20+00:00 succeeded rows=240; 2026-12-20T07:51:20+00:00 succeeded rows=240; 2026-12-20T07:36:20+00:00 succeeded rows=240; 2026-12-20T07:21:20+00:00 succeeded rows=240; 2026-12-20T07:06:20+00:00 succeeded rows=240; 2026-12-20T06:51:20+00:00 succeeded rows=240",
+      "type": "run_history"
+     },
+     {
+      "id": "E6",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:06:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "cd14ce95-2393-4319-b252-6c960948591e",
+    "incident_id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a run_stuck incident (5 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "inspect_run_history",
+       "description": "Check whether a later run started normally.",
+       "evidence_ids": [
+        "E3"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "The run never reported a final status within the job timeout, consistent with a run that stopped updating (process ended without a final update).",
+       "supporting_evidence_ids": [
+        "E3",
+        "E5",
+        "E4"
+       ]
+      }
+     ],
+     "scope": "pipeline",
+     "supporting_evidence": [
+      {
+       "claim": "Block E3 (triggering_run) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "claim": "Block E5 (run_history) fits the hypothesis.",
+       "evidence_ids": [
+        "E5"
+       ]
+      },
+      {
+       "claim": "Block E4 (source_results) fits the hypothesis.",
+       "evidence_ids": [
+        "E4"
+       ]
+      }
+     ]
+    },
+    "retrieved": [
+     {
+      "breadcrumb": "Runbook: run_stuck (a run is older than its job timeout and still running) > What it means",
+      "corpus": "technical_docs",
+      "id": "4d8d0cb2-439e-4682-8d3d-843ab4969b72",
+      "kind": "chunk",
+      "origin": "live",
+      "scores": {
+       "fused": 0.0246,
+       "vector": 0.2498
+      },
+      "source_path": "knowledge/runbooks/run_stuck.md",
+      "title": "Runbook: run_stuck (a run is older than its job timeout and still running)"
+     }
+    ],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:07:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "stuck_run",
+   "pipeline": "market_pulse",
+   "recommendations": {
+    "affected_source_keys": [
+     "crypto",
+     "fx",
+     "gold",
+     "stocks"
+    ],
+    "can_propose": true,
+    "incident_id": "201d5fac-4029-4312-a91e-4086e6bc310c",
+    "items": [
+     {
+      "action_type": "force_finalize_stuck_run",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Close the stuck run in DataOps AI's own records. This does not stop or fix anything upstream."
+     },
+     {
+      "action_type": "advisory_retry",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Cancel the hung job upstream yourself, then re-run it."
+     },
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Take no action and keep watching the next runs."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": null,
+     "ended_at": null,
+     "error_summary": null,
+     "id": "5c01ce03-e8ba-4e2b-a067-69167d986f8b",
+     "normalized_status": "stuck",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "running",
+     "rows_failed": null,
+     "rows_processed": null,
+     "sources": {
+      "crypto": "running",
+      "fx": "running",
+      "gold": "running",
+      "stocks": "running"
+     },
+     "started_at": "2026-12-20T08:43:50Z"
+    },
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-20T08:37:27Z",
+     "error_summary": null,
+     "id": "70c46c5c-fd5c-4798-91c8-010fca865ffe",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:36:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-20T08:22:34Z",
+     "error_summary": null,
+     "id": "ce520df6-4dc8-4c17-b5b0-e16999ca7a5e",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:21:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-20T08:07:41Z",
+     "error_summary": null,
+     "id": "df1d678e-5d3f-4d55-9a11-1e48a5cdc792",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:06:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-20T07:52:48Z",
+     "error_summary": null,
+     "id": "8d22a018-8cff-4998-9358-f459cbbff41e",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:51:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-20T07:37:55Z",
+     "error_summary": null,
+     "id": "5248c20a-d6dc-4e19-a6c5-34a1f0fa0f9c",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:36:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-20T07:22:22Z",
+     "error_summary": null,
+     "id": "5bf04eef-3abc-4d04-8520-9cea0e79ec70",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:21:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-20T07:07:29Z",
+     "error_summary": null,
+     "id": "c51589f6-afca-4759-9855-58dd89ceb57d",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:06:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-20T06:52:36Z",
+     "error_summary": null,
+     "id": "014acaac-71e6-463a-a55e-3a603667b286",
+     "normalized_status": "succeeded",
+     "pipeline_id": "3e99859f-0ddb-4ebe-80df-5ed97129a669",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T06:51:20Z"
+    }
+   ],
+   "schedule_seconds": 900,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "critical",
+      "type": "run_stuck"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "a343884d-cbcf-4073-8cca-279878b21269",
+     "occurred_at": "2026-12-20T09:06:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "cd14ce95-2393-4319-b252-6c960948591e",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "2e43c02e-3675-4b5c-b10a-31e84e6d7d3b",
+     "occurred_at": "2026-12-20T09:07:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "cd14ce95-2393-4319-b252-6c960948591e",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "7ce7fe5f-c528-4b01-9a1a-2d0a9e74c534",
+     "occurred_at": "2026-12-20T09:10:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "force_finalize_stuck_run",
+      "recovery_action_id": "a6e8cf69-dcf1-4c60-9804-765a8e008114",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "264ba3a3-72c5-45ee-92b9-9eed85a50d4d",
+     "occurred_at": "2026-12-20T09:10:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "force_finalize_stuck_run",
+      "recovery_action_id": "a6e8cf69-dcf1-4c60-9804-765a8e008114",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "a0a70285-bd0c-4713-9b68-0508537a3270",
+     "occurred_at": "2026-12-20T09:11:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "force_finalize_stuck_run",
+      "recovery_action_id": "a6e8cf69-dcf1-4c60-9804-765a8e008114",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "d94e8ccb-9cd6-43eb-9c80-416b9a077acc",
+     "occurred_at": "2026-12-20T09:11:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "validated",
+      "action_type": "force_finalize_stuck_run",
+      "recovery_action_id": "a6e8cf69-dcf1-4c60-9804-765a8e008114",
+      "validation_result": "freshness_recovered"
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_executing",
+     "id": "196bd971-d8e5-4d77-a5cb-799fab8da682",
+     "occurred_at": "2026-12-20T09:11:40Z",
+     "to_state": "recovery_validated"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "automated_revalidation",
+      "resolution_reason": null
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_validated",
+     "id": "0e68020c-c782-498a-acde-d28e32b85a0c",
+     "occurred_at": "2026-12-20T09:12:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Stuck pipeline run"
+  },
+  {
+   "action": {
+    "action_type": "advisory_retry",
+    "affected_source_keys": [
+     "crypto"
+    ],
+    "approved_at": "2026-12-20T09:17:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:17:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "198fdede-85cf-431c-9bfa-d1ec46905542",
+    "incident_id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+    "is_simulated": true,
+    "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:16:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "Several runs in a row were partial. Re-run and check the sources that keep failing.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "validated",
+    "target_run_id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+    "validated_at": "2026-12-20T09:17:40Z",
+    "validation_detail": {
+     "checked_against_run_id": "2bb85799-e00a-4e38-bdc2-854fae2016ed",
+     "checked_source_keys": [
+      "crypto"
+     ],
+     "other_unhealthy_sources_in_checked_run": [],
+     "still_unhealthy": []
+    },
+    "validation_result": "original_source_recovered"
+   },
+   "action_type": "advisory_retry",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "b371db65-048a-4c7f-a16c-c7815cb44ae8",
+     "occurred_at": "2026-12-20T09:16:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "852d27c4-b2f3-4dac-ae93-ca933ae02095",
+     "occurred_at": "2026-12-20T09:17:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "83962641-8e03-40e0-be84-76f9e9008179",
+     "occurred_at": "2026-12-20T09:17:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "checked_against_run_id": "2bb85799-e00a-4e38-bdc2-854fae2016ed",
+      "checked_source_keys": [
+       "crypto"
+      ],
+      "other_unhealthy_sources_in_checked_run": [],
+      "still_unhealthy": [],
+      "validation_result": "original_source_recovered"
+     },
+     "from_status": "executing",
+     "id": "3b19b3d4-fc41-4732-bbf9-a083f3ac1d60",
+     "occurred_at": "2026-12-20T09:17:40Z",
+     "to_status": "validated"
+    }
+   ],
+   "description": "Three runs in a row succeed only partly.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 0,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T09:11:20Z",
+     "status": "ok"
+    },
+    "freshness_threshold_seconds": 5400,
+    "is_breached": false,
+    "last_known_run_at": "2026-12-20T08:57:20Z",
+    "observed_health": "healthy",
+    "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+    "slug": "sim_market_pulse_1b2fcb7a"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:12:20Z",
+    "evidence": {
+     "first_run_id": "3758050f-6d1c-4f8b-9566-611cfc317e3d",
+     "newest_run_id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+     "streak_length": 3,
+     "streak_newest_started_at": "2026-12-20T08:57:20+00:00",
+     "threshold": 3
+    },
+    "id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+    "pipeline_slug": "sim_market_pulse_1b2fcb7a",
+    "resolved_at": null,
+    "severity": "warning",
+    "status": "open",
+    "summary": "3 consecutive partial runs",
+    "triggering_pipeline_run_id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+    "type": "run_partial_streak"
+   },
+   "incident_type": "run_partial_streak",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "rich",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:16:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:13:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+       "table": "incident"
+      },
+      "text": "type=run_partial_streak severity=warning lifecycle_state=detected detected_at=2026-12-20T09:12:20+00:00 summary='3 consecutive partial runs' streak_length=3 threshold=3 [REDACTED] [REDACTED] [REDACTED]:57:20+00:00",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+       "table": "sync_state"
+      },
+      "text": "connector_health=ok consecutive_poll_failures=0 last_poll_status=ok last_poll_at=2026-12-20T09:11:20+00:00 [REDACTED]:11:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+       "table": "pipeline_run"
+      },
+      "text": "status=partial raw_status='partial' started_at=2026-12-20T08:57:20+00:00 ended_at=2026-12-20T08:58:50+00:00 duration_ms=90000 rows_processed=0 error_summary='simulated: crypto returned no rows'",
+      "type": "triggering_run"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+       "table": "pipeline_run_source_result"
+      },
+      "text": "crypto=failed; fx=succeeded; gold=succeeded; stocks=succeeded",
+      "type": "source_results"
+     },
+     {
+      "id": "E5",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": null,
+       "table": "pipeline_run"
+      },
+      "text": "2026-12-20T08:57:20+00:00 partial rows=0; 2026-12-20T08:42:20+00:00 partial rows=0; 2026-12-20T08:27:20+00:00 partial rows=0; 2026-12-20T08:12:20+00:00 succeeded rows=240; 2026-12-20T07:57:20+00:00 succeeded rows=240; 2026-12-20T07:42:20+00:00 succeeded rows=240; 2026-12-20T07:27:20+00:00 succeeded rows=240; 2026-12-20T07:12:20+00:00 succeeded rows=240; 2026-12-20T06:57:20+00:00 succeeded rows=240; 2026-12-20T06:42:20+00:00 succeeded rows=240",
+      "type": "run_history"
+     },
+     {
+      "id": "E6",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:12:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "97ab11b0-e9dc-4f57-a4cf-b64dbf6f2971",
+    "incident_id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a run_partial_streak incident (5 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "compare_source_results",
+       "description": "Compare per-source results across the streak.",
+       "evidence_ids": [
+        "E5"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "Repeated partial runs share the same failing source, consistent with a persistent problem on that source rather than the whole pipeline.",
+       "supporting_evidence_ids": [
+        "E5",
+        "E4",
+        "E3"
+       ]
+      }
+     ],
+     "scope": "pipeline",
+     "supporting_evidence": [
+      {
+       "claim": "Block E5 (run_history) fits the hypothesis.",
+       "evidence_ids": [
+        "E5"
+       ]
+      },
+      {
+       "claim": "Block E4 (source_results) fits the hypothesis.",
+       "evidence_ids": [
+        "E4"
+       ]
+      },
+      {
+       "claim": "Block E3 (triggering_run) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      }
+     ]
+    },
+    "retrieved": [
+     {
+      "breadcrumb": "Runbook: run_partial_streak (consecutive partial runs) > What it means",
+      "corpus": "technical_docs",
+      "id": "4a7da22e-6c78-4653-9850-00e7ab9c7e3f",
+      "kind": "chunk",
+      "origin": "live",
+      "scores": {
+       "fused": 0.0246,
+       "vector": 0.1772
+      },
+      "source_path": "knowledge/runbooks/run_partial_streak.md",
+      "title": "Runbook: run_partial_streak (consecutive partial runs)"
+     }
+    ],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:13:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "partial_failure_streak",
+   "pipeline": "market_pulse",
+   "recommendations": {
+    "affected_source_keys": [
+     "crypto"
+    ],
+    "can_propose": true,
+    "incident_id": "e6ccf296-22c4-4073-9903-4cb9334d6f7d",
+    "items": [
+     {
+      "action_type": "advisory_retry",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Several runs in a row were partial. Re-run and check the sources that keep failing."
+     },
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Take no action and keep watching the next runs."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": 90000,
+     "ended_at": "2026-12-20T08:58:50Z",
+     "error_summary": "simulated: crypto returned no rows",
+     "id": "7815134d-dd4b-4121-86ae-1bf6a21da7ed",
+     "normalized_status": "partial",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "partial",
+     "rows_failed": null,
+     "rows_processed": 0,
+     "sources": {
+      "crypto": "failed",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:57:20Z"
+    },
+    {
+     "duration_ms": 90000,
+     "ended_at": "2026-12-20T08:43:50Z",
+     "error_summary": "simulated: crypto returned no rows",
+     "id": "e1cca044-99e3-4f91-b711-a32d53769fd6",
+     "normalized_status": "partial",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "partial",
+     "rows_failed": null,
+     "rows_processed": 0,
+     "sources": {
+      "crypto": "failed",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:42:20Z"
+    },
+    {
+     "duration_ms": 90000,
+     "ended_at": "2026-12-20T08:28:50Z",
+     "error_summary": "simulated: crypto returned no rows",
+     "id": "3758050f-6d1c-4f8b-9566-611cfc317e3d",
+     "normalized_status": "partial",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "partial",
+     "rows_failed": null,
+     "rows_processed": 0,
+     "sources": {
+      "crypto": "failed",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:27:20Z"
+    },
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-20T08:13:27Z",
+     "error_summary": null,
+     "id": "a7cf4875-9621-4d4d-ad8f-f2763f2d315c",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:12:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-20T07:58:34Z",
+     "error_summary": null,
+     "id": "494833b3-a30d-4bc7-8912-8278194cc973",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:57:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-20T07:43:41Z",
+     "error_summary": null,
+     "id": "58de458d-1865-4acc-805f-bb1351cd2a06",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:42:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-20T07:28:48Z",
+     "error_summary": null,
+     "id": "26b20979-8e57-4486-a84b-c7fd89e07701",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:27:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-20T07:13:55Z",
+     "error_summary": null,
+     "id": "d6d92754-3f2f-4205-a19c-53866d348a4e",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:12:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-20T06:58:22Z",
+     "error_summary": null,
+     "id": "c163a988-5483-4f21-b3a7-f2cda105b0ae",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T06:57:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-20T06:43:29Z",
+     "error_summary": null,
+     "id": "1a1ef289-52ab-4c2c-888f-5dfccc817de8",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T06:42:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-20T06:28:36Z",
+     "error_summary": null,
+     "id": "9fc9d52a-fd8e-4a3b-b797-ee2622dda999",
+     "normalized_status": "succeeded",
+     "pipeline_id": "522f94dc-f3ae-4311-b33f-da2c22fa9d5a",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T06:27:20Z"
+    }
+   ],
+   "schedule_seconds": 900,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "warning",
+      "type": "run_partial_streak"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "e1e5f97f-4837-4931-bbfd-b61f9d2c3bc4",
+     "occurred_at": "2026-12-20T09:12:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "97ab11b0-e9dc-4f57-a4cf-b64dbf6f2971",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "333e9055-fc6d-4642-94cd-d3e6b459d21f",
+     "occurred_at": "2026-12-20T09:13:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "97ab11b0-e9dc-4f57-a4cf-b64dbf6f2971",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "e53d2da0-fa15-43cd-be90-a9f42bbf1c69",
+     "occurred_at": "2026-12-20T09:16:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "198fdede-85cf-431c-9bfa-d1ec46905542",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "2311ef2c-ec3f-4ba0-af9d-5ad10cf26443",
+     "occurred_at": "2026-12-20T09:16:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "198fdede-85cf-431c-9bfa-d1ec46905542",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "d623445b-143c-4ca7-8099-eef74f011761",
+     "occurred_at": "2026-12-20T09:17:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "198fdede-85cf-431c-9bfa-d1ec46905542",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "364fe1a6-f2a1-4cb6-a32b-bd31ca04afe9",
+     "occurred_at": "2026-12-20T09:17:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "system",
+     "detail": {
+      "reason": "a later run succeeded"
+     },
+     "event_type": "condition_cleared",
+     "from_state": "recovery_executing",
+     "id": "e674b4ff-ed8d-4f65-aed4-b11a0c0f89ce",
+     "occurred_at": "2026-12-20T09:17:22Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "validated",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "198fdede-85cf-431c-9bfa-d1ec46905542",
+      "validation_result": "original_source_recovered"
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_executing",
+     "id": "9352deb0-32f5-450f-a04a-84ae34fdd591",
+     "occurred_at": "2026-12-20T09:17:40Z",
+     "to_state": "recovery_validated"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "automated_revalidation",
+      "resolution_reason": null
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_validated",
+     "id": "97b22d5e-2673-4a0c-a4b2-1325170675a7",
+     "occurred_at": "2026-12-20T09:18:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Partial failure"
+  },
+  {
+   "action": {
+    "action_type": "advisory_retry",
+    "affected_source_keys": [],
+    "approved_at": "2026-12-20T09:23:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:23:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "ec2d727e-efd1-47a1-bf10-f68841c77ad1",
+    "incident_id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+    "is_simulated": true,
+    "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:22:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "No successful run inside the freshness threshold. Trigger a run and confirm it lands.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "validated",
+    "target_run_id": "96ebfd33-5a7b-4947-ad1e-605cde27c0f9",
+    "validated_at": "2026-12-20T09:23:40Z",
+    "validation_detail": {
+     "checked_against_run_id": "6f38c5b9-65d2-4944-989e-a922bd01783c"
+    },
+    "validation_result": "freshness_recovered"
+   },
+   "action_type": "advisory_retry",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "bc6a9ed2-3b04-49f5-ae13-42e1837e55bc",
+     "occurred_at": "2026-12-20T09:22:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "9a1b9518-9a00-4a57-bc7e-07c5beb112c6",
+     "occurred_at": "2026-12-20T09:23:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "5d108c09-2d4f-4fa5-a3c0-6e4debf3be68",
+     "occurred_at": "2026-12-20T09:23:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "checked_against_run_id": "6f38c5b9-65d2-4944-989e-a922bd01783c",
+      "validation_result": "freshness_recovered"
+     },
+     "from_status": "executing",
+     "id": "308b4631-3557-4860-b5df-5e6918bb3895",
+     "occurred_at": "2026-12-20T09:23:40Z",
+     "to_status": "validated"
+    }
+   ],
+   "description": "Runs stop arriving and the data goes stale.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 0,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T09:17:20Z",
+     "status": "ok"
+    },
+    "freshness_threshold_seconds": 21600,
+    "is_breached": true,
+    "last_known_run_at": "2026-12-19T23:18:20Z",
+    "observed_health": "failed",
+    "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+    "slug": "sim_air_quality_288f54c5"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:18:20Z",
+    "evidence": {
+     "age_seconds": 35933,
+     "last_success_ref": "2026-12-19T23:19:27+00:00",
+     "threshold_seconds": 21600
+    },
+    "id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+    "pipeline_slug": "sim_air_quality_288f54c5",
+    "resolved_at": null,
+    "severity": "critical",
+    "status": "open",
+    "summary": "No successful run within the freshness threshold",
+    "triggering_pipeline_run_id": "96ebfd33-5a7b-4947-ad1e-605cde27c0f9",
+    "type": "freshness_sla_breach"
+   },
+   "incident_type": "freshness_sla_breach",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "rich",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:22:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:19:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+       "table": "incident"
+      },
+      "text": "type=freshness_sla_breach severity=critical lifecycle_state=detected detected_at=2026-12-20T09:18:20+00:00 summary='No successful run within the freshness threshold' age_seconds=35933 threshold_seconds=21600 last_success_ref=2026-12-19T23:19:27+00:00",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+       "table": "sync_state"
+      },
+      "text": "connector_health=ok consecutive_poll_failures=0 last_poll_status=ok last_poll_at=2026-12-20T09:17:20+00:00 [REDACTED]:17:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+       "table": "incident"
+      },
+      "text": "age_seconds=35933 threshold_seconds=21600 last_success_ref=2026-12-19T23:19:27+00:00",
+      "type": "freshness"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "96ebfd33-5a7b-4947-ad1e-605cde27c0f9",
+       "table": "pipeline_run"
+      },
+      "text": "status=succeeded raw_status='succeeded' started_at=2026-12-19T23:18:20+00:00 ended_at=2026-12-19T23:19:27+00:00 duration_ms=67000 rows_processed=240",
+      "type": "triggering_run"
+     },
+     {
+      "id": "E5",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "96ebfd33-5a7b-4947-ad1e-605cde27c0f9",
+       "table": "pipeline_run_source_result"
+      },
+      "text": "google_aq=succeeded; open_meteo_cams=succeeded",
+      "type": "source_results"
+     },
+     {
+      "id": "E6",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": null,
+       "table": "pipeline_run"
+      },
+      "text": "2026-12-19T23:18:20+00:00 succeeded rows=240; 2026-12-19T22:18:20+00:00 succeeded rows=240; 2026-12-19T21:18:20+00:00 succeeded rows=240; 2026-12-19T20:18:20+00:00 succeeded rows=240; 2026-12-19T19:18:20+00:00 succeeded rows=240; 2026-12-19T18:18:20+00:00 succeeded rows=240; 2026-12-19T17:18:20+00:00 succeeded rows=240; 2026-12-19T16:18:20+00:00 succeeded rows=240",
+      "type": "run_history"
+     },
+     {
+      "id": "E7",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:18:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "24d81b79-1ace-4fff-b506-e9464c1b9929",
+    "incident_id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a freshness_sla_breach incident (6 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "check_collection_schedule",
+       "description": "Confirm the declared schedule still fires.",
+       "evidence_ids": [
+        "E3"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "No successful run has completed within the freshness threshold; the evidence does not show whether runs stopped being scheduled or are failing.",
+       "supporting_evidence_ids": [
+        "E3",
+        "E6",
+        "E4"
+       ]
+      }
+     ],
+     "scope": "pipeline",
+     "supporting_evidence": [
+      {
+       "claim": "Block E3 (freshness) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "claim": "Block E6 (run_history) fits the hypothesis.",
+       "evidence_ids": [
+        "E6"
+       ]
+      },
+      {
+       "claim": "Block E4 (triggering_run) fits the hypothesis.",
+       "evidence_ids": [
+        "E4"
+       ]
+      }
+     ]
+    },
+    "retrieved": [],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:19:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "freshness_sla_breach",
+   "pipeline": "air_quality",
+   "recommendations": {
+    "affected_source_keys": [],
+    "can_propose": true,
+    "incident_id": "e23ee78b-11e8-49c5-89ed-0da381ae51ca",
+    "items": [
+     {
+      "action_type": "advisory_retry",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "No successful run inside the freshness threshold. Trigger a run and confirm it lands."
+     },
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "Take no action and keep watching the next runs."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-19T23:19:27Z",
+     "error_summary": null,
+     "id": "96ebfd33-5a7b-4947-ad1e-605cde27c0f9",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T23:18:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-19T22:19:34Z",
+     "error_summary": null,
+     "id": "5b047212-2285-450c-af92-37b70a2ca27d",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T22:18:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-19T21:19:41Z",
+     "error_summary": null,
+     "id": "9d0402c3-279e-48ec-9191-cd478f785371",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T21:18:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-19T20:19:48Z",
+     "error_summary": null,
+     "id": "c6aa4c1d-f2d0-4858-83e9-8080e0518d34",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T20:18:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-19T19:19:55Z",
+     "error_summary": null,
+     "id": "12415d74-86f2-4c9d-a017-2672da6093f2",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T19:18:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-19T18:19:22Z",
+     "error_summary": null,
+     "id": "3bc5371a-1b7c-42e2-beac-774e0efb64de",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T18:18:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-19T17:19:29Z",
+     "error_summary": null,
+     "id": "61567026-9dc4-4f92-926d-df4c0346e9dd",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T17:18:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-19T16:19:36Z",
+     "error_summary": null,
+     "id": "078db092-66f1-47a1-88fd-531ea4f237e1",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6ee0e15e-ba43-42f9-a7c3-33d1ca183fbb",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-19T16:18:20Z"
+    }
+   ],
+   "schedule_seconds": 3600,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "critical",
+      "type": "freshness_sla_breach"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "254d4995-69c6-4592-8b79-30c8c1ec67fd",
+     "occurred_at": "2026-12-20T09:18:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "24d81b79-1ace-4fff-b506-e9464c1b9929",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "10c36f19-dfbc-468f-a5e0-7be031a7f994",
+     "occurred_at": "2026-12-20T09:19:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "24d81b79-1ace-4fff-b506-e9464c1b9929",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "33dda2bd-cc10-4d9e-9db4-ba3e34730289",
+     "occurred_at": "2026-12-20T09:22:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ec2d727e-efd1-47a1-bf10-f68841c77ad1",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "9c36252c-63f7-41ab-9f38-dce16fa795d7",
+     "occurred_at": "2026-12-20T09:22:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ec2d727e-efd1-47a1-bf10-f68841c77ad1",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "65d66262-ecf5-49f0-b116-62dd2ae25291",
+     "occurred_at": "2026-12-20T09:23:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ec2d727e-efd1-47a1-bf10-f68841c77ad1",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "efa29099-0f3d-4d43-9544-95dd9b94b0f6",
+     "occurred_at": "2026-12-20T09:23:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "system",
+     "detail": {
+      "reason": "last success is within the freshness threshold"
+     },
+     "event_type": "condition_cleared",
+     "from_state": "recovery_executing",
+     "id": "85789075-7bd7-4181-bfe2-24eea7dfecad",
+     "occurred_at": "2026-12-20T09:23:22Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "validated",
+      "action_type": "advisory_retry",
+      "recovery_action_id": "ec2d727e-efd1-47a1-bf10-f68841c77ad1",
+      "validation_result": "freshness_recovered"
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_executing",
+     "id": "840de6ae-5e63-484f-9554-84dd8175a8e8",
+     "occurred_at": "2026-12-20T09:23:40Z",
+     "to_state": "recovery_validated"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "automated_revalidation",
+      "resolution_reason": null
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_validated",
+     "id": "409e6522-6317-4865-90c9-62e59608c05f",
+     "occurred_at": "2026-12-20T09:24:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Freshness SLA breach"
+  },
+  {
+   "action": {
+    "action_type": "acknowledge_and_monitor",
+    "affected_source_keys": [],
+    "approved_at": "2026-12-20T09:29:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:29:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "fa044df2-464b-4928-8c07-ca1edce7b80d",
+    "incident_id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+    "is_simulated": true,
+    "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:28:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "An unrecognised status appeared. A retry will not help: update the normalizer mapping.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "executing",
+    "target_run_id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+    "validated_at": "2026-12-20T09:29:40Z",
+    "validation_detail": {},
+    "validation_result": "not_applicable"
+   },
+   "action_type": "acknowledge_and_monitor",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "b62b6573-6623-4283-821d-3c10c83c523f",
+     "occurred_at": "2026-12-20T09:28:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "d165272a-338a-4144-b9c9-15326296d0b1",
+     "occurred_at": "2026-12-20T09:29:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "e4f8ad4e-3792-4625-b287-dedbf2b8abe5",
+     "occurred_at": "2026-12-20T09:29:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "validation_result": "not_applicable"
+     },
+     "from_status": "executing",
+     "id": "65000e5f-8f25-400c-b53c-1085bf611ff1",
+     "occurred_at": "2026-12-20T09:29:40Z",
+     "to_status": "executing"
+    }
+   ],
+   "description": "The pipeline reports a run status DataOps AI does not recognise.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 0,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T09:23:20Z",
+     "status": "ok"
+    },
+    "freshness_threshold_seconds": 21600,
+    "is_breached": false,
+    "last_known_run_at": "2026-12-20T08:54:20Z",
+    "observed_health": "healthy",
+    "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+    "slug": "sim_air_quality_6fc62656"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:24:20Z",
+    "evidence": {
+     "newest_run_id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+     "raw_status": "degraded_v2"
+    },
+    "id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+    "pipeline_slug": "sim_air_quality_6fc62656",
+    "resolved_at": null,
+    "severity": "critical",
+    "status": "open",
+    "summary": "Unrecognized run status 'degraded_v2'",
+    "triggering_pipeline_run_id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+    "type": "schema_drift"
+   },
+   "incident_type": "schema_drift",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "rich",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:28:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:25:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+       "table": "incident"
+      },
+      "text": "type=schema_drift severity=critical lifecycle_state=detected detected_at=2026-12-20T09:24:20+00:00 summary=\"Unrecognized run status 'degraded_v2'\" [REDACTED] raw_status=degraded_v2",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+       "table": "sync_state"
+      },
+      "text": "connector_health=ok consecutive_poll_failures=0 last_poll_status=ok last_poll_at=2026-12-20T09:23:20+00:00 [REDACTED]:23:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+       "table": "pipeline_run"
+      },
+      "text": "status=unknown raw_status='degraded_v2' started_at=2026-12-20T08:54:20+00:00 ended_at=2026-12-20T08:55:50+00:00 duration_ms=90000 rows_processed=0",
+      "type": "triggering_run"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+       "table": "pipeline_run_source_result"
+      },
+      "text": "google_aq=unknown; open_meteo_cams=unknown",
+      "type": "source_results"
+     },
+     {
+      "id": "E5",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": null,
+       "table": "pipeline_run"
+      },
+      "text": "2026-12-20T08:54:20+00:00 unknown rows=0; 2026-12-20T07:24:20+00:00 succeeded rows=240; 2026-12-20T06:24:20+00:00 succeeded rows=240; 2026-12-20T05:24:20+00:00 succeeded rows=240; 2026-12-20T04:24:20+00:00 succeeded rows=240; 2026-12-20T03:24:20+00:00 succeeded rows=240; 2026-12-20T02:24:20+00:00 succeeded rows=240; 2026-12-20T01:24:20+00:00 succeeded rows=240; 2026-12-20T00:24:20+00:00 succeeded rows=240",
+      "type": "run_history"
+     },
+     {
+      "id": "E6",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:24:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "72fa26bb-09ab-47db-b5d2-815d445c6282",
+    "incident_id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a schema_drift incident (5 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "review_runbook",
+       "description": "Review the schema-drift runbook for the unrecognized status.",
+       "evidence_ids": [
+        "E3"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "A run reported a status value the normalizer does not recognize, consistent with an upstream status vocabulary change.",
+       "supporting_evidence_ids": [
+        "E3",
+        "E5"
+       ]
+      }
+     ],
+     "scope": "pipeline",
+     "supporting_evidence": [
+      {
+       "claim": "Block E3 (triggering_run) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "claim": "Block E5 (run_history) fits the hypothesis.",
+       "evidence_ids": [
+        "E5"
+       ]
+      }
+     ]
+    },
+    "retrieved": [],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:25:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "schema_drift",
+   "pipeline": "air_quality",
+   "recommendations": {
+    "affected_source_keys": [],
+    "can_propose": true,
+    "incident_id": "581a34f3-9fbd-42e5-ab1e-d36260862054",
+    "items": [
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "An unrecognised status appeared. A retry will not help: update the normalizer mapping."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": 90000,
+     "ended_at": "2026-12-20T08:55:50Z",
+     "error_summary": null,
+     "id": "25056793-56e7-4e45-9d7c-2c154592bb92",
+     "normalized_status": "unknown",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "degraded_v2",
+     "rows_failed": null,
+     "rows_processed": 0,
+     "sources": {
+      "google_aq": "unknown",
+      "open_meteo_cams": "unknown"
+     },
+     "started_at": "2026-12-20T08:54:20Z"
+    },
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-20T07:25:27Z",
+     "error_summary": null,
+     "id": "a8d32368-6cbf-4073-adf6-98f507cf2c3f",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T07:24:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-20T06:25:34Z",
+     "error_summary": null,
+     "id": "57e710a8-9371-435e-9b0d-64df1318f7c3",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T06:24:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-20T05:25:41Z",
+     "error_summary": null,
+     "id": "432cb073-6fe9-4c96-8e13-7522b7aa2332",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T05:24:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-20T04:25:48Z",
+     "error_summary": null,
+     "id": "03df669f-b33e-40b7-8123-b242ea082d24",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T04:24:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-20T03:25:55Z",
+     "error_summary": null,
+     "id": "2eee8a73-6721-4584-a0b3-17ced526033e",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T03:24:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-20T02:25:22Z",
+     "error_summary": null,
+     "id": "a234a09a-bd43-4972-a9e7-af83ef1dca84",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T02:24:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-20T01:25:29Z",
+     "error_summary": null,
+     "id": "faf40749-fd84-456b-8408-ab3232ea08d1",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T01:24:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-20T00:25:36Z",
+     "error_summary": null,
+     "id": "9dc2ea81-f798-47ac-8d2d-d18555d7ceac",
+     "normalized_status": "succeeded",
+     "pipeline_id": "6cb41988-fb45-409e-83b5-ec1451e42a82",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "google_aq": "succeeded",
+      "open_meteo_cams": "succeeded"
+     },
+     "started_at": "2026-12-20T00:24:20Z"
+    }
+   ],
+   "schedule_seconds": 3600,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "critical",
+      "type": "schema_drift"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "d39811a5-afdf-4f7e-9ddb-a7c7f0f59a0f",
+     "occurred_at": "2026-12-20T09:24:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "72fa26bb-09ab-47db-b5d2-815d445c6282",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "c01b0c87-457f-483d-8c69-cd47954f8e52",
+     "occurred_at": "2026-12-20T09:25:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "72fa26bb-09ab-47db-b5d2-815d445c6282",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "511a4b8c-529c-4f66-8ccc-f56b817eec42",
+     "occurred_at": "2026-12-20T09:28:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "fa044df2-464b-4928-8c07-ca1edce7b80d",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "7ec61cfa-c3c8-458b-b75f-d38d30bd7096",
+     "occurred_at": "2026-12-20T09:28:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "fa044df2-464b-4928-8c07-ca1edce7b80d",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "518d592e-945c-4410-8d33-8ace372f1b02",
+     "occurred_at": "2026-12-20T09:29:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "fa044df2-464b-4928-8c07-ca1edce7b80d",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "f8656a29-82b0-4bb0-bdc3-0dc719cb0ffb",
+     "occurred_at": "2026-12-20T09:29:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "manual_override",
+      "resolution_reason": "Reviewed by the operator; nothing to retry."
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_executing",
+     "id": "2faea203-ebae-466e-bbef-2b2416dac924",
+     "occurred_at": "2026-12-20T09:30:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Schema drift"
+  },
+  {
+   "action": {
+    "action_type": "acknowledge_and_monitor",
+    "affected_source_keys": [],
+    "approved_at": "2026-12-20T09:35:00Z",
+    "copyable_command": null,
+    "deep_link": null,
+    "executed_at": "2026-12-20T09:35:20Z",
+    "execution_attestation": null,
+    "executor": "mock_action",
+    "id": "e2d02105-cd56-47e3-b0e8-14d5d949d504",
+    "incident_id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+    "is_simulated": true,
+    "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+    "pipeline_slug": null,
+    "proposed_at": "2026-12-20T09:34:40Z",
+    "proposed_by": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+    "rationale": "DataOps AI cannot observe the pipeline. This is not evidence that the pipeline failed; check the collector and its read access.",
+    "rejected_at": null,
+    "rejection_reason": null,
+    "source_investigation_id": null,
+    "status": "executing",
+    "target_run_id": null,
+    "validated_at": "2026-12-20T09:35:40Z",
+    "validation_detail": {},
+    "validation_result": "not_applicable"
+   },
+   "action_type": "acknowledge_and_monitor",
+   "audit": [
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": null,
+     "id": "14c0743d-b324-4daa-a5fa-28c4709c0c37",
+     "occurred_at": "2026-12-20T09:34:40Z",
+     "to_status": "proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {},
+     "from_status": "proposed",
+     "id": "9443cb07-dfa5-4aac-a3db-56471150d870",
+     "occurred_at": "2026-12-20T09:35:00Z",
+     "to_status": "approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "executor": "mock_action"
+     },
+     "from_status": "approved",
+     "id": "499647e1-7e64-416c-b3a6-27a49cd9c50e",
+     "occurred_at": "2026-12-20T09:35:20Z",
+     "to_status": "executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "validation_result": "not_applicable"
+     },
+     "from_status": "executing",
+     "id": "dc415806-89a4-43a4-a7fe-ddad57aeded1",
+     "occurred_at": "2026-12-20T09:35:40Z",
+     "to_status": "executing"
+    }
+   ],
+   "description": "DataOps AI repeatedly fails to read the pipeline's metadata.",
+   "final_state": "resolved",
+   "freshness": {
+    "connector_health": {
+     "consecutive_poll_failures": 3,
+     "last_poll_error": null,
+     "last_successful_poll_at": "2026-12-20T09:00:20Z",
+     "status": "error"
+    },
+    "freshness_threshold_seconds": 5400,
+    "is_breached": null,
+    "last_known_run_at": "2026-12-20T09:00:20Z",
+    "observed_health": "unknown",
+    "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+    "slug": "sim_market_pulse_9dade4f1"
+   },
+   "incident": {
+    "acknowledged_at": null,
+    "acknowledged_by_id": null,
+    "allowed_actions": [
+     "comment",
+     "acknowledge",
+     "resolve",
+     "close_no_action"
+    ],
+    "condition_cleared_at": null,
+    "detected_at": "2026-12-20T09:30:20Z",
+    "evidence": {
+     "consecutive_poll_failures": 3,
+     "last_successful_poll_at": "2026-12-20T09:00:20+00:00",
+     "threshold": 3
+    },
+    "id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+    "is_simulated": true,
+    "lifecycle_state": "detected",
+    "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+    "pipeline_slug": "sim_market_pulse_9dade4f1",
+    "resolved_at": null,
+    "severity": "critical",
+    "status": "open",
+    "summary": "DataOps cannot observe this pipeline: repeated failed metadata syncs",
+    "triggering_pipeline_run_id": null,
+    "type": "connector_unavailable"
+   },
+   "incident_type": "connector_unavailable",
+   "investigation": {
+    "citation_validation": {
+     "confidence_capped": [],
+     "evidence_richness": "moderate",
+     "ok": true,
+     "removed": [],
+     "unsupported_claims": 0,
+     "violations": []
+    },
+    "completed_at": "2026-12-20T09:34:00Z",
+    "confidence_level": "medium",
+    "confidence_note": "heuristic, not a probability",
+    "created_at": "2026-12-20T09:31:00Z",
+    "error_code": null,
+    "error_detail": null,
+    "evidence": [
+     {
+      "id": "E1",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+       "table": "incident"
+      },
+      "text": "type=connector_unavailable severity=critical lifecycle_state=detected detected_at=2026-12-20T09:30:20+00:00 summary='DataOps cannot observe this pipeline: repeated failed metadata syncs' threshold=3 consecutive_poll_failures=3 [REDACTED]:00:20+00:00",
+      "type": "incident"
+     },
+     {
+      "id": "E2",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+       "table": "sync_state"
+      },
+      "text": "connector_health=error consecutive_poll_failures=3 last_poll_status=error last_poll_at=2026-12-20T09:00:20+00:00 [REDACTED]:00:20+00:00",
+      "type": "sync_state"
+     },
+     {
+      "id": "E3",
+      "origin": "synthetic",
+      "richness": "structured",
+      "source_ref": {
+       "id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+       "table": "sync_state"
+      },
+      "text": "credential reference is an environment variable name; its status is not visible to DataOps AI",
+      "type": "connector"
+     },
+     {
+      "id": "E4",
+      "origin": "synthetic",
+      "richness": "coarse",
+      "source_ref": {
+       "id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+       "table": "incident_event"
+      },
+      "text": "2026-12-20T09:30:20+00:00 detected by system",
+      "type": "incident_events"
+     }
+    ],
+    "id": "e231e778-304d-4443-9842-fa9c4127d7be",
+    "incident_id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+    "is_simulated": true,
+    "latency_ms": 160000,
+    "model": "offline-rules-v1",
+    "outcome": "hypotheses",
+    "prompt_version": "1",
+    "provider": "offline",
+    "result": {
+     "contradicting_evidence": [],
+     "incident_summary": "Offline rule-based summary for a connector_unavailable incident (3 evidence blocks).",
+     "missing_information": [
+      "Offline rules cannot establish the upstream cause; confirm it outside DataOps AI."
+     ],
+     "outcome": "hypotheses",
+     "recommended_diagnostic_actions": [
+      {
+       "action_type": "verify_connector_credentials_reference",
+       "description": "Verify the credential reference resolves; DataOps AI cannot see the value.",
+       "evidence_ids": [
+        "E2"
+       ],
+       "rationale": "Runbook-style diagnostic step; advisory only."
+      }
+     ],
+     "root_cause_hypotheses": [
+      {
+       "confidence_basis": "rule-based; derived only from the cited evidence blocks",
+       "confidence_level": "medium",
+       "statement": "DataOps AI cannot currently observe this pipeline: repeated metadata polls failed. This is an observability problem, not evidence that the pipeline itself is broken.",
+       "supporting_evidence_ids": [
+        "E2",
+        "E3"
+       ]
+      }
+     ],
+     "scope": "observability",
+     "supporting_evidence": [
+      {
+       "claim": "Block E2 (sync_state) fits the hypothesis.",
+       "evidence_ids": [
+        "E2"
+       ]
+      },
+      {
+       "claim": "Block E3 (connector) fits the hypothesis.",
+       "evidence_ids": [
+        "E3"
+       ]
+      }
+     ]
+    },
+    "retrieved": [],
+    "schema_version": "1",
+    "started_at": "2026-12-20T09:31:20Z",
+    "status": "completed",
+    "usage": {
+     "cached_input_tokens": 0,
+     "cost_basis": "computed_from_config",
+     "cost_usd": 0.0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "reasoning_tokens": 0
+    }
+   },
+   "key": "connector_unavailable",
+   "pipeline": "market_pulse",
+   "recommendations": {
+    "affected_source_keys": [],
+    "can_propose": true,
+    "incident_id": "2172ba3e-765c-4fe2-bee8-e485f9b84e1a",
+    "items": [
+     {
+      "action_type": "acknowledge_and_monitor",
+      "copyable_command": null,
+      "deep_link": null,
+      "rationale": "DataOps AI cannot observe the pipeline. This is not evidence that the pipeline failed; check the collector and its read access."
+     }
+    ]
+   },
+   "runs": [
+    {
+     "duration_ms": 67000,
+     "ended_at": "2026-12-20T09:01:27Z",
+     "error_summary": null,
+     "id": "a8f425cd-6389-4c43-b9a8-e3c08d1ff72c",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T09:00:20Z"
+    },
+    {
+     "duration_ms": 74000,
+     "ended_at": "2026-12-20T08:46:34Z",
+     "error_summary": null,
+     "id": "4e452d69-6bba-4ffd-9c09-02e845569313",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:45:20Z"
+    },
+    {
+     "duration_ms": 81000,
+     "ended_at": "2026-12-20T08:31:41Z",
+     "error_summary": null,
+     "id": "6095c99b-90fe-4410-a616-6b7d3e66d0bf",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:30:20Z"
+    },
+    {
+     "duration_ms": 88000,
+     "ended_at": "2026-12-20T08:16:48Z",
+     "error_summary": null,
+     "id": "daeae65c-52d6-4d33-a676-617accc9d42b",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:15:20Z"
+    },
+    {
+     "duration_ms": 95000,
+     "ended_at": "2026-12-20T08:01:55Z",
+     "error_summary": null,
+     "id": "c6b4f177-3c0b-484c-b7d3-4c1526ed482b",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T08:00:20Z"
+    },
+    {
+     "duration_ms": 62000,
+     "ended_at": "2026-12-20T07:46:22Z",
+     "error_summary": null,
+     "id": "366b5423-936f-47b7-a21d-99dd055ecd23",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:45:20Z"
+    },
+    {
+     "duration_ms": 69000,
+     "ended_at": "2026-12-20T07:31:29Z",
+     "error_summary": null,
+     "id": "fad3e251-0ae9-4b97-bd2c-8b10b268adb9",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:30:20Z"
+    },
+    {
+     "duration_ms": 76000,
+     "ended_at": "2026-12-20T07:16:36Z",
+     "error_summary": null,
+     "id": "44a5dae8-1f62-40c8-8483-fde2a8805c7d",
+     "normalized_status": "succeeded",
+     "pipeline_id": "5b79631c-f55a-495f-8feb-1320f67bc8f6",
+     "raw_status": "succeeded",
+     "rows_failed": null,
+     "rows_processed": 240,
+     "sources": {
+      "crypto": "succeeded",
+      "fx": "succeeded",
+      "gold": "succeeded",
+      "stocks": "succeeded"
+     },
+     "started_at": "2026-12-20T07:15:20Z"
+    }
+   ],
+   "schedule_seconds": 900,
+   "timeline": [
+    {
+     "actor": "system",
+     "detail": {
+      "severity": "critical",
+      "type": "connector_unavailable"
+     },
+     "event_type": "detected",
+     "from_state": null,
+     "id": "56250cc1-6cc3-4783-bb27-3ba23ed73361",
+     "occurred_at": "2026-12-20T09:30:20Z",
+     "to_state": "detected"
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "investigation_id": "e231e778-304d-4443-9842-fa9c4127d7be",
+      "model": "offline-rules-v1",
+      "provider": "offline",
+      "trigger": "manual"
+     },
+     "event_type": "investigation_started",
+     "from_state": null,
+     "id": "72dcdac7-493d-4796-a0eb-65bdb1e98fb9",
+     "occurred_at": "2026-12-20T09:31:40Z",
+     "to_state": null
+    },
+    {
+     "actor": "ai_agent",
+     "detail": {
+      "confidence_level": "medium",
+      "hypotheses": 1,
+      "investigation_id": "e231e778-304d-4443-9842-fa9c4127d7be",
+      "outcome": "hypotheses"
+     },
+     "event_type": "hypothesis",
+     "from_state": null,
+     "id": "a14aa039-b144-4d4d-80e3-ef976728f4bb",
+     "occurred_at": "2026-12-20T09:34:00Z",
+     "to_state": null
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "proposed",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "e2d02105-cd56-47e3-b0e8-14d5d949d504",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "detected",
+     "id": "d9103c2f-6487-4bc0-b5d6-dea9e519798a",
+     "occurred_at": "2026-12-20T09:34:40Z",
+     "to_state": "recovery_proposed"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "approved",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "e2d02105-cd56-47e3-b0e8-14d5d949d504",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_proposed",
+     "id": "411d0566-f28a-4a95-9882-57a4b024c8ae",
+     "occurred_at": "2026-12-20T09:35:00Z",
+     "to_state": "recovery_approved"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "action_status": "executing",
+      "action_type": "acknowledge_and_monitor",
+      "recovery_action_id": "e2d02105-cd56-47e3-b0e8-14d5d949d504",
+      "validation_result": null
+     },
+     "event_type": "action_taken",
+     "from_state": "recovery_approved",
+     "id": "4480226d-8118-4ac8-b4b3-875cc43be258",
+     "occurred_at": "2026-12-20T09:35:20Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "system",
+     "detail": {
+      "reason": "metadata sync succeeds again"
+     },
+     "event_type": "condition_cleared",
+     "from_state": "recovery_executing",
+     "id": "4ccca280-10b8-4fed-a928-a5e9f3ecff74",
+     "occurred_at": "2026-12-20T09:35:22Z",
+     "to_state": "recovery_executing"
+    },
+    {
+     "actor": "human:24bdd566-ab85-4267-ba7e-f0b9007675c9",
+     "detail": {
+      "automatic": false,
+      "resolution_method": "manual_override",
+      "resolution_reason": "Reviewed by the operator; nothing to retry."
+     },
+     "event_type": "resolved",
+     "from_state": "recovery_executing",
+     "id": "d016dc9c-ff04-431b-89ec-7c7216d4221c",
+     "occurred_at": "2026-12-20T09:36:00Z",
+     "to_state": "resolved"
+    }
+   ],
+   "title": "Connector unavailable"
+  }
+ ]
+}

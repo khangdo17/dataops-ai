@@ -28,7 +28,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace("/");
+    if (status === "authenticated") router.replace("/overview");
   }, [status, router]);
 
   async function onSubmit(e: FormEvent) {
@@ -38,7 +38,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(email.trim(), password);
-      router.replace("/");
+      router.replace("/overview");
     } catch (err) {
       setError(loginErrorMessage(err));
       setSubmitting(false);
@@ -82,6 +82,9 @@ export default function LoginPage() {
           </button>
         </div>
       </form>
+      <p className="muted">
+        Just looking? <a href="/demo">Open the public demo</a>, no account needed.
+      </p>
     </main>
   );
 }

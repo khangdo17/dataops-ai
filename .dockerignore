@@ -1,0 +1,12 @@
+# Backend image (context = repository root): allow-list only. The frontend has its own context.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/alembic.ini
+!backend/entrypoint.sh
+!backend/dataops_ai
+!knowledge
+!docs/REPOSITORY_ANALYSIS.md
+!docs/adr/0002-metadata-integration.md
+**/__pycache__
+**/*.pyc

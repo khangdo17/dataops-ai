@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ApiError,
+  fetchAudit,
+  fetchRecommendations,
+  fetchRecoveryActions,
+  isUnavailableError,
+  proposeRecovery,
+  recoveryStep,
+  type RecoveryAction,
+} from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { fmtTime } from "@/lib/format";
+import { canExecuteRecovery, hasRole } from "@/lib/roles";
+import { useApi } from "@/lib/useApi";
+
+function Audit({ actionId, version }: { actionId: string; version: number }) {
+  const { data } = useApi(`audit:${actionId}:${version}`, () => fetchAudit(actionId));
+  if (!Array.isArray(data)) return null;
+  return (
+    <ol className="timeline" aria-label="Recovery audit trail">
+      {data.map((e) => (
+        <li key={e.id}>
+          <strong>{e.to_status}</strong> · {e.actor} · {fmtTime(e.occurred_at)}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Every step is a separate click; the server re-checks role, scope and state each time. */
+export function RecoveryPanel({
+  incidentId,
+  simulated,
+  onChanged,
+}: {
+  incidentId: string;
+  simulated: boolean;
+  onChanged: () => Promise<void> | void;
+}) {
+  const { user, reportUnavailable } = useAuth();
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [outcome, setOutcome] = useState<"recover" | "fail">("recover");
+  const recs = useApi(`recs:${incidentId}:${version}`, () => fetchRecommendations(incidentId));
+  const actions = useApi(`actions:${incidentId}:${version}`, () =>
+    fetchRecoveryActions(incidentId),
+  );
+  const operator = hasRole(user, "operator");
+
+  async function run(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await fn();
+      setNote("");
+      await onChanged();
+    } catch (e) {
+      if (isUnavailableError(e)) reportUnavailable();
+      setMessage(e instanceof ApiError ? e.message : "The action failed.");
+    } finally {
+      setVersion((v) => v + 1);
+      setBusy(false);
+    }
+  }
+
+  const step = (a: RecoveryAction, name: Parameters<typeof recoveryStep>[1], body = {}) =>
+    run(() => recoveryStep(a.id, name, body));
+  const items = recs.data?.items ?? [];
+  const history = Array.isArray(actions.data) ? actions.data : [];
+
+  return (
+    <section className="card" aria-labelledby="rec-title">
+      <h2 id="rec-title">Recovery</h2>
+      <p className="muted">
+        Advisory only. DataOps AI never calls the pipeline: a human approves, executes and
+        validates each step{simulated ? ", and here every effect is simulated" : ""}.
+      </p>
+      {recs.error && (
+        <p role="alert" className="error">
+          Could not load recommendations.
+        </p>
+      )}
+      {message && (
+        <p role="alert" className="error">
+          {message}
+        </p>
+      )}
+      {items.length > 0 && (
+        <>
+          <h3>Recommended actions</h3>
+          {simulated && operator && recs.data?.can_propose && (
+            <label>
+              Simulated outcome
+              <select value={outcome} onChange={(e) => setOutcome(e.target.value as "recover")}>
+                <option value="recover">The retry succeeds</option>
+                <option value="fail">The retry fails again</option>
+              </select>
+            </label>
+          )}
+          <ul className="plain">
+            {items.map((r) => (
+              <li key={r.action_type}>
+                <strong>{r.action_type}</strong>
+                <div>{r.rationale}</div>
+                {r.copyable_command && <code>{r.copyable_command}</code>}
+                {operator && recs.data?.can_propose && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      run(() =>
+                        proposeRecovery(incidentId, {
+                          action_type: r.action_type,
+                          ...(simulated ? { simulated_outcome: outcome } : {}),
+                        }),
+                      )
+                    }
+                  >
+                    Propose {r.action_type}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {history.length === 0 && !actions.loading && <p className="muted">No recovery proposed.</p>}
+      {history.map((a) => (
+        <article key={a.id} className="recovery-action">
+          <h3>
+            {a.action_type} <span className="badge badge-unknown">{a.status}</span>
+          </h3>
+          <p className="muted">
+            Proposed {fmtTime(a.proposed_at)}
+            {a.affected_source_keys.length > 0 &&
+              ` · checks sources: ${a.affected_source_keys.join(", ")}`}
+            {a.validation_result && ` · validation: ${a.validation_result}`}
+          </p>
+          {operator && ["proposed", "approved", "executing"].includes(a.status) && (
+            <>
+              {a.status !== "executing" && (
+                <label>
+                  {a.status === "approved"
+                    ? "What did you do? (required for a real retry)"
+                    : "Reason (required to reject)"}
+                  <input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
+                </label>
+              )}
+              <div className="actions">
+                {a.status === "proposed" && (
+                  <button type="button" disabled={busy} onClick={() => step(a, "approve")}>
+                    Approve
+                  </button>
+                )}
+                {a.status === "approved" && canExecuteRecovery(user) && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => step(a, "execute", note ? { attestation: note } : {})}
+                  >
+                    {a.is_simulated ? "Run simulated recovery" : "Record execution"}
+                  </button>
+                )}
+                {a.status !== "executing" && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={busy || note.trim() === ""}
+                    onClick={() => step(a, "reject", { reason: note.trim() })}
+                  >
+                    Reject
+                  </button>
+                )}
+                {a.status === "executing" && (
+                  <button type="button" disabled={busy} onClick={() => step(a, "validate")}>
+                    Validate
+                  </button>
+                )}
+              </div>
+              {a.status === "approved" && !canExecuteRecovery(user) && (
+                <p className="muted">Executing needs an admin with the recovery:execute scope.</p>
+              )}
+            </>
+          )}
+          <Audit actionId={a.id} version={version} />
+        </article>
+      ))}
+    </section>
+  );
+}
