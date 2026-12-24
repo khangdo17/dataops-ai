@@ -27,7 +27,8 @@ describe("AuthProvider session restore", () => {
     f.mockResolvedValueOnce(jsonResponse(tokenBody()));
     f.mockResolvedValueOnce(jsonResponse(ME));
     wrap(<HomePage />);
-    expect(await screen.findByText("op@example.test")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Account menu" }));
+    expect(screen.getByText("op@example.test")).toBeInTheDocument();
     expect(screen.getByText("admin")).toBeInTheDocument();
     expect(screen.getByText("Recovery execute scope")).toBeInTheDocument();
     expect(String(f.mock.calls[0]![0])).toMatch(/\/api\/v1\/auth\/refresh$/);
@@ -47,6 +48,7 @@ describe("AuthProvider session restore", () => {
     f.mockResolvedValueOnce(jsonResponse(tokenBody("t1")));
     f.mockResolvedValueOnce(jsonResponse(ME));
     wrap(<HomePage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Account menu" }));
     await screen.findByText("op@example.test");
 
     f.mockResolvedValueOnce(jsonResponse(tokenBody("t2")));

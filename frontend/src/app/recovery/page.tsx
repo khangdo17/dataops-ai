@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { fetchAllRecoveryActions } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
@@ -28,7 +28,7 @@ function RecoveryList() {
       {data && data.length > 0 && (
         <Panel label="Recovery actions">
         <div className="scroll">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th scope="col">Action</th>
@@ -46,13 +46,13 @@ function RecoveryList() {
                       {a.action_type}
                     </Link>
                   </th>
-                  <td>
+                  <td data-label="Pipeline">
                     {a.pipeline_slug}
                     {a.is_simulated && <SimTag />}
                   </td>
-                  <td>{a.status}</td>
-                  <td>{a.validation_result ?? "—"}</td>
-                  <td>{fmtTime(a.proposed_at)}</td>
+                  <td data-label="Status">{a.status}</td>
+                  <td data-label="Validation">{a.validation_result ?? "—"}</td>
+                  <td data-label="Proposed">{fmtTime(a.proposed_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -67,10 +67,9 @@ function RecoveryList() {
 export default function RecoveryPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Recovery" }]}>
         <RecoveryList />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

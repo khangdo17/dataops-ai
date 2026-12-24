@@ -1,8 +1,10 @@
 "use client";
 
+import * as Tabs from "@radix-ui/react-tabs";
+import { Check, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SeverityBadge } from "@/components/SeverityBadge";
-import { SimTag } from "@/components/ui";
+import { PageHeader, SimTag } from "@/components/ui";
 import { PIPELINE_NAMES, type Scenario } from "@/demo/data";
 import { fmtTime } from "@/lib/format";
 import { RunHistory, TapeKey } from "./RunHistory";
@@ -19,9 +21,19 @@ const EVENT_STEP: Record<string, number> = {
   resolved: 7,
 };
 
+// which tab shows what a step reveals, and the first step at which each tab has content
+const STEP_TAB = ["incident", "incident", "investigation", "recovery", "recovery", "recovery", "recovery", "recovery"];
+const TABS = [
+  ["incident", "Incident", 1],
+  ["investigation", "Investigation", 2],
+  ["recovery", "Recovery", 3],
+  ["audit", "Audit timeline", 1],
+] as const;
+
 /** Replays one recorded run. Buttons only reveal recorded results; nothing is sent anywhere. */
 export function Walkthrough({ scenario }: { scenario: Scenario }) {
   const [step, setStep] = useState(0);
+  const [tab, setTab] = useState("incident");
   const { incident, investigation, recommendations, action } = scenario;
   const result = investigation.result;
   const next = [
@@ -51,73 +63,91 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
     if (!moved.current) return;
     const el = document.getElementById(`walk-${step}`);
     const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
+    el?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "nearest" });
     if (step === STEPS.length - 1) el?.focus({ preventScroll: true });
     else if (step === 0) nextButton.current?.focus({ preventScroll: true });
   }, [step]);
   const go = (to: number) => {
     moved.current = true;
     setStep(to);
+    setTab(STEP_TAB[to] ?? "incident");
   };
 
   return (
     <>
-      <h1>{scenario.title}</h1>
-      <p className="muted lede">
-        <SimTag /> {scenario.description} Pipeline imitated: {PIPELINE_NAMES[scenario.pipeline]}.
-      </p>
-      <div className="walk">
-        <div className="walk-rail">
-          <ol className="stepper" aria-label="Progress">
-            {STEPS.map((label, i) => (
-              <li
-                key={label}
-                className={i < step ? "done" : i === step ? "current" : ""}
-                aria-current={i === step ? "step" : undefined}
-              >
-                <span>{label}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="walk-next">
-            <p className="walk-where" aria-live="polite">
-              Step {step + 1} of {STEPS.length}: {STEPS[step]}
-            </p>
-            <div className="walk-buttons">
-              {next && (
-                <button ref={nextButton} type="button" onClick={() => go(step + 1)}>
-                  {next}
-                </button>
-              )}
-              {step > 0 && (
-                <button type="button" className="secondary" onClick={() => go(0)}>
-                  Restart
-                </button>
-              )}
-            </div>
+      <PageHeader title={scenario.title} lede={`${scenario.description} Pipeline imitated: ${PIPELINE_NAMES[scenario.pipeline]}.`}>
+        <span>
+          <SeverityBadge severity={incident.severity} />
+          <SimTag />
+        </span>
+      </PageHeader>
+
+      <div className="runbar">
+        <ol className="stepper" aria-label="Progress">
+          {STEPS.map((label, i) => (
+            <li
+              key={label}
+              className={i < step ? "done" : i === step ? "current" : ""}
+              aria-current={i === step ? "step" : undefined}
+            >
+              {i < step && <Check size={12} aria-hidden="true" />}
+              <span>{label}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="walk-next">
+          <p className="walk-where" aria-live="polite">
+            Step {step + 1} of {STEPS.length}: {STEPS[step]}
+          </p>
+          <div className="walk-buttons">
+            {step > 0 && (
+              <button type="button" className="ghost" onClick={() => go(0)}>
+                <RotateCcw size={14} aria-hidden="true" />
+                Restart
+              </button>
+            )}
+            {next && (
+              <button ref={nextButton} type="button" onClick={() => go(step + 1)}>
+                {next}
+              </button>
+            )}
           </div>
         </div>
+      </div>
 
-        <div className="walk-body">
-          <section id="walk-0" className="card" aria-label="Run history">
-            <h2>Run history at detection time</h2>
-            <RunHistory runs={scenario.runs} until={incident.detected_at} caption="Recorded runs" />
-            {incident.type === "connector_unavailable" && (
-              <p>
-                DataOps AI could not poll this pipeline, so it does not know whether runs happened
-                after the last one it saw.
-              </p>
-            )}
-            <TapeKey />
-          </section>
+      <section id="walk-0" className="card" aria-label="Run history">
+        <div className="panel-head">
+          <h2>Run history at detection time</h2>
+          <TapeKey />
+        </div>
+        <RunHistory runs={scenario.runs} until={incident.detected_at} caption="Recorded runs" />
+        {incident.type === "connector_unavailable" && (
+          <p className="panel-note">
+            DataOps AI could not poll this pipeline, so it does not know whether runs happened after
+            the last one it saw.
+          </p>
+        )}
+      </section>
 
-          {step >= 1 && (
+      {step === 0 && (
+        <p className="empty-box">
+          Nothing has been detected yet. Run detection to apply the rules to this run history.
+        </p>
+      )}
+
+      {step >= 1 && (
+        <Tabs.Root value={tab} onValueChange={setTab}>
+          <Tabs.List className="tabs-list" aria-label="Incident workspace">
+            {TABS.map(([key, label, from]) => (
+              <Tabs.Trigger key={key} value={key} disabled={step < from}>
+                {label}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+
+          <Tabs.Content value="incident" forceMount className="tab-panel">
             <section id="walk-1" className="card" aria-label="Incident">
               <h2>Incident: {incident.type}</h2>
-              <p>
-                <SeverityBadge severity={incident.severity} />
-                <SimTag />
-              </p>
               <p>{incident.summary}</p>
               <dl>
                 <dt>Detected</dt>
@@ -130,118 +160,142 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                 ))}
               </dl>
             </section>
-          )}
+          </Tabs.Content>
 
-          {step >= 2 && result && (
-            <section id="walk-2" className="card" aria-label="Investigation">
-              <h2>Investigation</h2>
-              <p>
-                <span className="badge badge-unknown">Recorded output</span>{" "}
-                <span className="muted">
+          <Tabs.Content value="investigation" forceMount className="tab-panel">
+            {step >= 2 && result && (
+              <section id="walk-2" className="card" aria-label="Investigation">
+                <div className="panel-head">
+                  <h2>Investigation</h2>
+                  <span className="badge badge-unknown">Recorded output</span>
+                </div>
+                <p className="muted">
                   Produced by the deterministic offline provider, not by a language model. AI quality
                   has not been accepted: see the project README.
-                </span>
-              </p>
-              <p>{result.incident_summary}</p>
-              <h3>Hypotheses</h3>
-              {(result.root_cause_hypotheses ?? []).map((h) => (
-                <div key={h.statement} className="hypothesis">
-                  <p>{h.statement}</p>
-                  <p className="muted">
-                    Confidence: {h.confidence_level} (a heuristic, not a probability). Cites{" "}
-                    {h.supporting_evidence_ids.map((id) => (
-                      <a key={id} className="cite" href={`#ev-${id}`}>
-                        {id}
-                      </a>
-                    ))}
-                  </p>
-                </div>
-              ))}
-              <h3>Missing information</h3>
-              <ul>
-                {(result.missing_information ?? []).map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-              <h3>Evidence</h3>
-              <ul className="evidence">
-                {investigation.evidence.map((e) => (
-                  <li key={e.id} id={`ev-${e.id}`}>
-                    <strong>{e.id}</strong> <span className="muted">{e.type}</span>
-                    <div>{e.text}</div>
-                  </li>
-                ))}
-              </ul>
-              <h3>Knowledge base</h3>
-              {investigation.retrieved.length === 0 ? (
-                <p className="muted">No document matched strongly enough, so none is shown.</p>
-              ) : (
-                <ul>
-                  {investigation.retrieved.map((r) => (
-                    <li key={String(r.id)}>
-                      {String(r.breadcrumb ?? r.title)} <code>{String(r.source_path)}</code>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
-
-          {step >= 3 && (
-            <section id="walk-3" className="card" aria-label="Recommendation">
-              <h2>Recovery recommendation (advisory)</h2>
-              <ul className="plain">
-                {recommendations.items.map((r) => (
-                  <li
-                    key={r.action_type}
-                    className={r.action_type === scenario.action_type ? "selected" : undefined}
-                  >
-                    <strong>{r.action_type}</strong>
-                    {r.action_type === scenario.action_type && " (selected)"}
-                    <div>{r.rationale}</div>
-                  </li>
-                ))}
-              </ul>
-              {step >= 4 && (
-                <p id="walk-4" role="status" className="approval">
-                  Approved by a human. Approval and execution are always separate steps.
                 </p>
-              )}
-            </section>
-          )}
+                <div className="split">
+                  <div>
+                    <p>{result.incident_summary}</p>
+                    <h3>Hypotheses</h3>
+                    {(result.root_cause_hypotheses ?? []).map((h) => (
+                      <div key={h.statement} className="hypothesis">
+                        <p>{h.statement}</p>
+                        <p className="muted">
+                          Confidence: {h.confidence_level} (a heuristic, not a probability). Cites{" "}
+                          {h.supporting_evidence_ids.map((id) => (
+                            <a key={id} className="cite" href={`#ev-${id}`}>
+                              {id}
+                            </a>
+                          ))}
+                        </p>
+                      </div>
+                    ))}
+                    <h3>Missing information</h3>
+                    <ul>
+                      {(result.missing_information ?? []).map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                    <h3>Knowledge base</h3>
+                    {investigation.retrieved.length === 0 ? (
+                      <p className="muted">No document matched strongly enough, so none is shown.</p>
+                    ) : (
+                      <ul>
+                        {investigation.retrieved.map((r) => (
+                          <li key={String(r.id)}>
+                            {String(r.breadcrumb ?? r.title)} <code>{String(r.source_path)}</code>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div>
+                    <h3>Evidence</h3>
+                    <ul className="evidence">
+                      {investigation.evidence.map((e) => (
+                        <li key={e.id} id={`ev-${e.id}`}>
+                          <strong>{e.id}</strong> <span className="muted">{e.type}</span>
+                          <div>{e.text}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            )}
+          </Tabs.Content>
 
-          {step >= 5 && (
-            <section id="walk-5" className="card simulated" aria-label="Execution">
-              <h2>Simulated recovery executed</h2>
-              <p>
-                The executor is <code>{action.executor}</code>, which only writes synthetic rows. For
-                a real pipeline DataOps AI records a human attestation and calls nothing.
-              </p>
-            </section>
-          )}
-          {step >= 6 && (
-            <section id="walk-6" className="card" aria-label="Validation">
-              <h2>Validation</h2>
-              <p>
-                Verdict: <strong>{action.validation_result}</strong>
-              </p>
-              <p className="muted">
-                {action.validation_result === "not_applicable"
-                  ? "Watching is not a fix, so nothing is validated. The operator closes the incident with a written reason."
-                  : "Validation checks the originally affected sources or freshness, not just any green run. It never closes the incident on its own."}
-              </p>
-            </section>
-          )}
-          {step >= 7 && (
-            <section id="walk-7" className="card outcome" aria-label="Outcome" tabIndex={-1}>
-              <h2>Resolved by a human</h2>
-              <p>
-                Final state: <strong>{scenario.final_state}</strong>.
-              </p>
-            </section>
-          )}
+          <Tabs.Content value="recovery" forceMount className="tab-panel">
+            <div className="split">
+              <div>
+                {step >= 3 && (
+                  <section id="walk-3" className="card" aria-label="Recommendation">
+                    <h2>Recovery recommendation (advisory)</h2>
+                    <ul className="plain options">
+                      {recommendations.items.map((r) => (
+                        <li
+                          key={r.action_type}
+                          className={r.action_type === scenario.action_type ? "selected" : undefined}
+                        >
+                          <strong>{r.action_type}</strong>
+                          {r.action_type === scenario.action_type && " (selected)"}
+                          <div className="muted">{r.rationale}</div>
+                        </li>
+                      ))}
+                    </ul>
+                    {step >= 4 && (
+                      <p id="walk-4" role="status" className="approval">
+                        Approved by a human. Approval and execution are always separate steps.
+                      </p>
+                    )}
+                  </section>
+                )}
+              </div>
+              <div>
+                {step >= 3 && step < 5 && (
+                  <p className="pending">
+                    Nothing has run. Execution is a separate step that follows approval.
+                  </p>
+                )}
+                {step >= 7 && (
+                  <section id="walk-7" className="card outcome" aria-label="Outcome" tabIndex={-1}>
+                    <h2>Resolved by a human</h2>
+                    <p>
+                      Final state: <strong>{scenario.final_state}</strong>.
+                    </p>
+                  </section>
+                )}
+                {step >= 5 && (
+                  <section id="walk-5" className="card" aria-label="Execution">
+                    <div className="panel-head">
+                      <h2>Simulated recovery executed</h2>
+                      <SimTag />
+                    </div>
+                    <p>
+                      The executor is <code>{action.executor}</code>, which only writes synthetic
+                      rows. For a real pipeline DataOps AI records a human attestation and calls
+                      nothing.
+                    </p>
+                  </section>
+                )}
+                {step >= 6 && (
+                  <section id="walk-6" className="card" aria-label="Validation">
+                    <h2>Validation</h2>
+                    <p>
+                      Verdict: <strong>{action.validation_result}</strong>
+                    </p>
+                    <p className="muted">
+                      {action.validation_result === "not_applicable"
+                        ? "Watching is not a fix, so nothing is validated. The operator closes the incident with a written reason."
+                        : "Validation checks the originally affected sources or freshness, not just any green run. It never closes the incident on its own."}
+                    </p>
+                  </section>
+                )}
+              </div>
+            </div>
+          </Tabs.Content>
 
-          {step >= 1 && (
+          <Tabs.Content value="audit" forceMount className="tab-panel">
             <section className="card" aria-label="Audit timeline">
               <h2>Incident and recovery audit timeline</h2>
               <ol className="timeline" aria-label="Incident events">
@@ -271,9 +325,9 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                 </>
               )}
             </section>
-          )}
-        </div>
-      </div>
+          </Tabs.Content>
+        </Tabs.Root>
+      )}
     </>
   );
 }

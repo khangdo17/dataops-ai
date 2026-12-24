@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { IncidentTable } from "@/app/incidents/IncidentTable";
-import { AccountPanel } from "@/components/AccountPanel";
 import { HealthBadge } from "@/components/HealthBadge";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel, RunTape } from "@/components/ui";
 import { fetchIncidents, fetchOverview, fetchRuns, type OverviewItem } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
@@ -125,7 +124,6 @@ function Overview() {
         {open && open.length === 0 && <Empty>No open incidents.</Empty>}
         {open && open.length > 0 && <IncidentTable rows={open} caption="Latest open incidents" />}
       </Panel>
-      <AccountPanel />
     </>
   );
 }
@@ -133,10 +131,9 @@ function Overview() {
 export default function OverviewPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Overview" }]}>
         <Overview />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

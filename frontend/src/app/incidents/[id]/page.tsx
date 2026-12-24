@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import * as Tabs from "@radix-ui/react-tabs";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { InvestigationPanel } from "@/components/InvestigationPanel";
-import { NavBar } from "@/components/NavBar";
 import { RecoveryPanel } from "@/components/RecoveryPanel";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import {
@@ -100,70 +100,80 @@ function Actions({
           {message}
         </p>
       )}
-      <div className="actions">
-        {allowed.has("acknowledge") && (
-          <button type="button" disabled={busy} onClick={() => run(() => acknowledgeIncident(id))}>
-            Acknowledge
-          </button>
-        )}
-        {allowed.has("unacknowledge") && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => run(() => unacknowledgeIncident(id))}
-          >
-            Unacknowledge
-          </button>
-        )}
-        {allowed.has("close_no_action") && (
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => run(() => closeIncident(id, reason || undefined))}
-          >
-            Close (no action)
-          </button>
-        )}
-        {allowed.has("reopen") && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => run(() => reopenIncident(id, reason || undefined))}
-          >
-            Reopen
-          </button>
-        )}
-      </div>
-      {allowed.has("resolve") && (
-        <div>
-          <h3>Resolve</h3>
-          <label>
-            Resolution method
-            <select value={method} onChange={(e) => setMethod(e.target.value as ResolutionMethod)}>
-              {validated && <option value="automated_revalidation">Validated recovery</option>}
-              <option value="system_detected_recovery">System-detected recovery</option>
-              <option value="manual_override">Manual override</option>
-            </select>
-          </label>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => run(() => resolveIncident(id, method, reason || undefined))}
-          >
-            Resolve
-          </button>
+      {(allowed.has("acknowledge") || allowed.has("unacknowledge")) && (
+        <div className="actions">
+          {allowed.has("acknowledge") && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => run(() => acknowledgeIncident(id))}
+            >
+              Acknowledge
+            </button>
+          )}
+          {allowed.has("unacknowledge") && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => run(() => unacknowledgeIncident(id))}
+            >
+              Unacknowledge
+            </button>
+          )}
         </div>
       )}
       {(allowed.has("resolve") || allowed.has("close_no_action") || allowed.has("reopen")) && (
-        <label>
-          Reason (required for manual override)
-          <input value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
-        </label>
+        <div className="action-group">
+          {allowed.has("resolve") && (
+            <label>
+              Resolution method
+              <select value={method} onChange={(e) => setMethod(e.target.value as ResolutionMethod)}>
+                {validated && <option value="automated_revalidation">Validated recovery</option>}
+                <option value="system_detected_recovery">System-detected recovery</option>
+                <option value="manual_override">Manual override</option>
+              </select>
+            </label>
+          )}
+          <label>
+            Reason (required for manual override)
+            <input value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+          </label>
+          <div className="actions">
+            {allowed.has("resolve") && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => run(() => resolveIncident(id, method, reason || undefined))}
+              >
+                Resolve
+              </button>
+            )}
+            {allowed.has("close_no_action") && (
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => run(() => closeIncident(id, reason || undefined))}
+              >
+                Close (no action)
+              </button>
+            )}
+            {allowed.has("reopen") && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => run(() => reopenIncident(id, reason || undefined))}
+              >
+                Reopen
+              </button>
+            )}
+          </div>
+        </div>
       )}
       {allowed.has("comment") && (
-        <div>
+        <div className="action-group">
           <label>
             Comment
             <textarea value={comment} maxLength={2000} onChange={(e) => setComment(e.target.value)} />
@@ -229,11 +239,9 @@ function Detail({ id }: { id: string }) {
 
   const notFound = (loaded.error as { status?: number } | null)?.status === 404;
   return (
-    <main className="wide">
-      <NavBar />
-      <p className="back">
-        <Link href="/incidents">All incidents</Link>
-      </p>
+    <AppShell
+      crumbs={[{ label: "Incidents", href: "/incidents" }, { label: incident?.type ?? "Incident" }]}
+    >
       {loaded.loading && !incident && <Loading>Loading incident…</Loading>}
       {loaded.error && (
         <ErrorNote onRetry={notFound ? undefined : () => setAttempt((n) => n + 1)}>
@@ -243,26 +251,23 @@ function Detail({ id }: { id: string }) {
       {incident && (
         <>
           <PageHeader title={incident.type} lede={incident.summary} />
-          <div className="incident-layout">
-            <section
-              className={`card incident-state incident-${incident.status === "resolved" ? "resolved" : incident.severity}`}
-              aria-label="Current state"
-            >
+          {incident.condition_cleared_at && incident.status !== "resolved" && (
+            <p role="note" className="cleared">
+              The detector observed this condition clear at{" "}
+              {fmtTime(incident.condition_cleared_at)}. The incident is still{" "}
+              {incident.lifecycle_state}; consider resolving it.
+            </p>
+          )}
+          <div className="workspace">
+            <section className="card workspace-state" aria-label="Current state">
               <p className="state-line">
                 <SeverityBadge severity={incident.severity} />
-                <span>
+                <span className="badge">
                   {incident.lifecycle_state}
                   {incident.status === "acknowledged" ? " (acknowledged)" : ""}
                 </span>
                 {incident.is_simulated && <SimTag />}
               </p>
-              {incident.condition_cleared_at && incident.status !== "resolved" && (
-                <p role="note" className="cleared">
-                  The detector observed this condition clear at{" "}
-                  {fmtTime(incident.condition_cleared_at)}. The incident is still{" "}
-                  {incident.lifecycle_state}; consider resolving it.
-                </p>
-              )}
               <dl>
                 <dt>Pipeline</dt>
                 <dd>{incident.pipeline_slug ?? incident.pipeline_id}</dd>
@@ -272,30 +277,46 @@ function Detail({ id }: { id: string }) {
                 <dd>{fmtTime(incident.resolved_at)}</dd>
               </dl>
             </section>
+            <Tabs.Root defaultValue="summary" className="workspace-main">
+              <Tabs.List className="tabs-list" aria-label="Incident workspace">
+                <Tabs.Trigger value="summary">Summary</Tabs.Trigger>
+                <Tabs.Trigger value="investigation">Investigation</Tabs.Trigger>
+                <Tabs.Trigger value="recovery">Recovery</Tabs.Trigger>
+                <Tabs.Trigger value="timeline">Audit timeline</Tabs.Trigger>
+              </Tabs.List>
+              <Tabs.Content value="summary" forceMount className="tab-panel">
+                <Panel title="Evidence" label="Evidence">
+                  <Evidence evidence={incident.evidence} />
+                </Panel>
+              </Tabs.Content>
+              <Tabs.Content value="investigation" forceMount className="tab-panel">
+                <InvestigationPanel incidentId={id} />
+              </Tabs.Content>
+              <Tabs.Content value="recovery" forceMount className="tab-panel">
+                <RecoveryPanel
+                  key={`rec:${incident.lifecycle_state}`}
+                  incidentId={id}
+                  simulated={incident.is_simulated === true}
+                  onChanged={async () => onChanged(await fetchIncident(id))}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="timeline" forceMount className="tab-panel">
+                <Timeline id={id} version={version} />
+              </Tabs.Content>
+            </Tabs.Root>
             {hasRole(user, "operator") && (
-              <Actions
-                key={`act:${incident.lifecycle_state}`}
-                incident={incident}
-                onChanged={onChanged}
-              />
+              <div className="workspace-actions">
+                <Actions
+                  key={`act:${incident.lifecycle_state}`}
+                  incident={incident}
+                  onChanged={onChanged}
+                />
+              </div>
             )}
-            <div className="incident-body">
-              <Panel title="Evidence" label="Evidence">
-                <Evidence evidence={incident.evidence} />
-              </Panel>
-              <InvestigationPanel incidentId={id} />
-              <RecoveryPanel
-                key={`rec:${incident.lifecycle_state}`}
-                incidentId={id}
-                simulated={incident.is_simulated === true}
-                onChanged={async () => onChanged(await fetchIncident(id))}
-              />
-              <Timeline id={id} version={version} />
-            </div>
           </div>
         </>
       )}
-    </main>
+    </AppShell>
   );
 }
 

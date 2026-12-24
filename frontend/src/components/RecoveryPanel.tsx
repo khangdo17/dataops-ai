@@ -118,7 +118,7 @@ export function RecoveryPanel({
               </select>
             </label>
           )}
-          <ul className="plain">
+          <ul className="plain recommendations">
             {items.map((r) => (
               <li key={r.action_type}>
                 <strong>{r.action_type}</strong>

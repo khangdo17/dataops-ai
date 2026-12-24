@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AccountPanel } from "@/components/AccountPanel";
-import { NavBar } from "@/components/NavBar";
 import { HealthBadge } from "@/components/HealthBadge";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel } from "@/components/ui";
 import { fetchOverview } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
@@ -80,11 +79,9 @@ function PipelineList() {
 export default function PipelinesPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Pipelines" }]}>
         <PipelineList />
-        <AccountPanel />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

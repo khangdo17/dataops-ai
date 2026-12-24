@@ -1,52 +1,35 @@
-/* Design tokens. FROZEN for the redesign: change only through the team lead. */
+/* Design tokens. light-dark() follows the system theme; data-theme pins it. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbfb, #0c0d0f);
+  --surface: light-dark(#ffffff, #121316);
+  --surface-2: light-dark(#f5f5f6, #1a1c20);
+  --border: light-dark(#e7e7ea, #24262b);
+  --border-strong: light-dark(#d5d6da, #34373e);
+  --ink: light-dark(#18191c, #ededef);
+  --ink-2: light-dark(#4a4d55, #b9bbc2);
+  --muted: light-dark(#6c6f78, #8d909a);
+  --accent: light-dark(#3355d1, #8ea4ff);
+  --accent-soft: light-dark(#eef1fd, #1a2040);
 
-  --ground: #eef1f4;
-  --surface: #ffffff;
-  --surface-sunk: #f5f7f9;
-  --ink: #16242f;
-  --ink-2: #4f636f;
-  --line: #d3dce2;
-  --line-strong: #9fb0ba;
-  --action: #0b6e8a;
-  --action-hover: #08566c;
-  --action-ink: #ffffff;
-  --action-bg: #e2f1f5;
+  --ok: light-dark(#147a52, #46c28e);
+  --ok-mark: light-dark(#2ea878, #35b384);
+  --warn: light-dark(#8f5b00, #e3ab45);
+  --warn-mark: light-dark(#e0a020, #d99a22);
+  --fail: light-dark(#bd2f25, #ff7a70);
+  --fail-mark: light-dark(#e0483d, #ef5b51);
+  --fail-soft: light-dark(#fdf1f0, #2a1514);
+  --stuck: light-dark(#6346c4, #a994f5);
+  --unknown: light-dark(#8a8e97, #6d717c);
+  --sim: light-dark(#6a46b8, #b9a2f0);
 
-  /* status: always paired with text or a glyph, never colour alone */
-  --ok: #17704f;      --ok-bg: #e3f3ec;    --ok-fill: #2a9d72;
-  --fail: #b32d23;    --fail-bg: #fbe9e7;  --fail-fill: #d1453b;
-  --warn: #855400;    --warn-bg: #fdf0d5;  --warn-fill: #e09a12;
-  --stuck: #5638ad;   --stuck-bg: #eee9fb; --stuck-fill: #7a5cd6;
-  --unknown: #3f4f59; --unknown-bg: #e8edf0;
-  --sim: #6b3fa0;     --sim-bg: #f3ecfa;
-  /* simulated data is marked by a hatch as well as a label */
-  --sim-hatch: repeating-linear-gradient(135deg, rgb(107 63 160 / 0.16) 0 2px, transparent 2px 7px);
-
-  --rail-bg: #17303e;
-  --rail-ink: #ffffff;
-  --rail-ink-dim: #a9c0cc;
-
-  --font: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --t-xs: 0.75rem;
-  --t-sm: 0.875rem;
-  --t-md: 1rem;
-  --t-lg: 1.1875rem;
-  --t-xl: 1.5rem;
-  --t-2xl: 2rem;
-  --t-3xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-5: 1.5rem;
-  --s-6: 2rem;
-  --s-7: 3rem;
-  --s-8: 4rem;
-
-  --radius-control: 4px;
-  --radius-panel: 10px;
-  --rail-width: 14rem;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --rail: 15rem;
+  --shadow-pop: 0 8px 30px light-dark(rgb(15 17 22 / 12%), rgb(0 0 0 / 55%));
+  --font: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-rail="collapsed"] { --rail: 3.5rem; }

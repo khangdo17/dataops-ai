@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel } from "@/components/ui";
 import { fetchIncidents, isUnavailableError, type Incident } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -105,10 +105,9 @@ function IncidentList() {
 export default function IncidentsPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Incidents" }]}>
         <IncidentList />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

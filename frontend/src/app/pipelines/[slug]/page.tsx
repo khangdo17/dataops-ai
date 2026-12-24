@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { HealthBadge } from "@/components/HealthBadge";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel, RunTape, SimTag } from "@/components/ui";
 import {
   fetchFreshness,
@@ -243,11 +242,9 @@ function Detail({ slug }: { slug: string }) {
   const notFound = (pipeline.error as { status?: number } | null)?.status === 404;
   const p = pipeline.data;
   return (
-    <main className="wide">
-      <NavBar />
-      <p className="back">
-        <Link href="/pipelines">All pipelines</Link>
-      </p>
+    <AppShell
+      crumbs={[{ label: "Pipelines", href: "/pipelines" }, { label: p?.display_name ?? "Pipeline" }]}
+    >
       {pipeline.loading && <Loading>Loading pipeline…</Loading>}
       {pipeline.error && (
         <ErrorNote onRetry={notFound ? undefined : retry}>
@@ -260,12 +257,18 @@ function Detail({ slug }: { slug: string }) {
           lede={p.is_simulated ? <SimTag /> : undefined}
         >
           <dl className="header-facts">
-            <dt>Slug</dt>
-            <dd>{p.slug}</dd>
-            <dt>Expected interval</dt>
-            <dd>{fmtSeconds(p.declared_schedule_interval_seconds)}</dd>
-            <dt>Job timeout</dt>
-            <dd>{fmtSeconds(p.job_timeout_seconds)}</dd>
+            <div>
+              <dt>Slug</dt>
+              <dd>{p.slug}</dd>
+            </div>
+            <div>
+              <dt>Expected interval</dt>
+              <dd>{fmtSeconds(p.declared_schedule_interval_seconds)}</dd>
+            </div>
+            <div>
+              <dt>Job timeout</dt>
+              <dd>{fmtSeconds(p.job_timeout_seconds)}</dd>
+            </div>
           </dl>
         </PageHeader>
       )}
@@ -284,7 +287,7 @@ function Detail({ slug }: { slug: string }) {
           until={fresh.data?.connector_health.last_successful_poll_at ?? undefined}
         />
       )}
-    </main>
+    </AppShell>
   );
 }
 

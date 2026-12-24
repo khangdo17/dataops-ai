@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { AppShell } from "@/components/shell/AppShell";
 import { ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import {
   ApiError,
@@ -75,10 +75,11 @@ function Lab() {
                   {operator && (
                     <button
                       type="button"
+                      className="secondary"
                       disabled={busy}
                       onClick={() => run(() => startSimulation(s.key, template))}
                     >
-                      Simulate {s.title.toLowerCase()}
+                      Simulate {s.title.charAt(0).toLowerCase() + s.title.slice(1)}
                     </button>
                   )}
                 </article>
@@ -92,7 +93,7 @@ function Lab() {
         {runs.data && runs.data.length === 0 && <p className="muted">No simulations yet.</p>}
         {runs.data && runs.data.length > 0 && (
           <div className="scroll">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th scope="col">Scenario</th>
@@ -116,13 +117,13 @@ function Lab() {
                         r.scenario_key
                       )}
                     </th>
-                    <td>
+                    <td data-label="Pipeline">
                       <Link href={`/pipelines/${encodeURIComponent(r.pipeline_slug)}`}>
                         {r.pipeline_slug}
                       </Link>
                     </td>
-                    <td>{fmtTime(r.started_at)}</td>
-                    <td>{r.status}</td>
+                    <td data-label="Started">{fmtTime(r.started_at)}</td>
+                    <td data-label="Status">{r.status}</td>
                     <td>
                       {operator && r.status === "completed" && (
                         <button
@@ -149,10 +150,9 @@ function Lab() {
 export default function SimulationPage() {
   return (
     <Protected>
-      <main className="wide">
-        <NavBar />
+      <AppShell crumbs={[{ label: "Simulation" }]}>
         <Lab />
-      </main>
+      </AppShell>
     </Protected>
   );
 }

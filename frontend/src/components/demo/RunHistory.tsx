@@ -24,7 +24,7 @@ export function RunHistory({
   const placed = runs.flatMap((r) => (r.started_at ? [{ ...r, started_at: r.started_at }] : []));
   return (
     <>
-      <RunTape runs={placed} until={until} label="Ends at detection time" />
+      <RunTape runs={placed} until={until} label="Up to detection" />
       <p className="tape-summary">
         {runs.length} recorded runs: {summary(runs)}.
       </p>
@@ -75,7 +75,7 @@ export function TapeKey() {
       ))}
       <li>
         <span className="swatch swatch-gap" aria-hidden="true" />
-        hatched: no successful run recorded
+        no successful run
       </li>
     </ul>
   );
