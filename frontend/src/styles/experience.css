@@ -1,0 +1,23 @@
+/* Owner: Frontend Engineer 2 (public demo, investigation, recovery, simulation). */
+.topnav-demo { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); align-items: center; background: var(--rail-bg); padding: var(--s-3) var(--s-5); }
+.topnav-demo a { color: var(--rail-ink-dim); text-decoration: none; }
+.topnav-demo .brand { color: var(--rail-ink); font-weight: 700; margin-right: auto; }
+.notice { margin: 0; padding: var(--s-2) var(--s-4); text-align: center; background: var(--sim-bg); }
+.grid { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+.grid > .card + .card { margin-top: 0; }
+.tile { border: 1px solid var(--line); border-radius: var(--radius-panel); padding: 0 var(--s-4) var(--s-4); }
+.timeline li { margin-bottom: var(--s-1); }
+.stepper { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; padding: 0; counter-reset: step; }
+.stepper li { counter-increment: step; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-control); padding: 0.2rem 0.75rem; font-size: var(--t-sm); color: var(--ink-2); }
+.stepper li::before { content: counter(step) ". "; }
+.stepper li.done { color: var(--ok); border-color: var(--ok); }
+.stepper li.current { background: var(--action); border-color: var(--action); color: var(--action-ink); font-weight: 600; }
+.stepper + .actions { margin: 0 0 var(--s-4); }
+.strip { display: flex; gap: 3px; margin-bottom: var(--s-3); }
+.cell { flex: 1; height: 1.5rem; border-radius: 3px; background: var(--line-strong); }
+.cell-succeeded { background: var(--ok-fill); }
+.cell-failed { background: var(--fail-fill); }
+.cell-partial { background: var(--warn-fill); }
+.cell-stuck, .cell-running { background: var(--stuck-fill); }
+.cite { display: inline-block; margin-left: var(--s-1); font-weight: 600; }
+.evidence { display: contents; }

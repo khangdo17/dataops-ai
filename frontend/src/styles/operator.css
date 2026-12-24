@@ -1,0 +1,8 @@
+/* Owner: Frontend Engineer 1 (app shell, overview, pipelines, incidents, login). */
+.topnav { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); align-items: center; background: var(--rail-bg); padding: var(--s-3) var(--s-5); margin-bottom: var(--s-5); }
+.topnav a { color: var(--rail-ink-dim); text-decoration: none; font-weight: 500; }
+.topnav a:hover { color: var(--rail-ink); text-decoration: underline; }
+.topnav .brand { color: var(--rail-ink); font-weight: 700; margin-right: auto; }
+.stats { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.stat { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--s-4); text-decoration: none; }
+.stat-value { font-size: var(--t-2xl); font-weight: 700; color: var(--ink); }

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "DataOps AI · public demo" };
 export default function DemoLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="topnav">
+      <header className="topnav-demo">
         <a className="brand" href="/demo">
           DataOps AI
         </a>
