@@ -25,6 +25,9 @@ services:
       - { key: LLM_LIVE_ENABLED, value: "false" }
       - { key: KB_INDEX_ON_START, value: "true" }
       - { key: JWT_SECRET, generateValue: true }
+      # All inbound traffic passes through Cloudflare, which writes this header itself.
+      - { key: CLIENT_IP_HEADER, value: cf-connecting-ip }
+      - { key: READINESS_TOKEN, generateValue: true }
       - { key: DATABASE_URL, sync: false }
       - { key: BOOTSTRAP_ADMIN_EMAIL, sync: false }
       - { key: BOOTSTRAP_ADMIN_PASSWORD, sync: false }

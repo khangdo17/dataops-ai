@@ -28,7 +28,7 @@ Package layout: `backend/dataops_ai/{data_plane,control_plane,intelligence_plane
 
 ## 4. Frozen auth API contract (base `/api/v1`)
 
-Operational endpoints (unversioned, unauthenticated): `GET /healthz` → `200 {"status":"ok"}` (liveness, touches nothing); `GET /readyz` → `200 {"status":"ready","checks":{"database":"ok","migrations":"ok"}}` or `503` `{"status":"not_ready","checks":{...}}` with failing checks as `"fail"` (status string `not_ready` is fixed, resolved in Phase 1.1) (DB reachable + `alembic_version` equals code head). No secrets or exception text in either body.
+Operational endpoints (unversioned, unauthenticated; `/readyz` is token-gated in prod, ADR 0005 amendment): `GET /healthz` → `200 {"status":"ok"}` (liveness, touches nothing); `GET /readyz` → `200 {"status":"ready","checks":{"database":"ok","migrations":"ok"}}` or `503` `{"status":"not_ready","checks":{...}}` with failing checks as `"fail"` (status string `not_ready` is fixed, resolved in Phase 1.1) (DB reachable + `alembic_version` equals code head). No secrets or exception text in either body.
 
 | Method | Path | Min role | Behaviour |
 |---|---|---|---|

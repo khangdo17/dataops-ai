@@ -17,10 +17,11 @@ COPY backend/dataops_ai ./dataops_ai
 COPY knowledge ./knowledge
 COPY docs/REPOSITORY_ANALYSIS.md ./docs/
 COPY docs/adr/0002-metadata-integration.md ./docs/adr/
-RUN uv sync --frozen --no-dev && chmod +x entrypoint.sh && chown -R app /app
+# Byte-compile now: the filesystem is ephemeral, so a wake-up would otherwise recompile.
+RUN uv sync --frozen --no-dev && python -m compileall -q dataops_ai && chmod +x entrypoint.sh && chown -R app /app
 
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).status == 200 else 1)"
+  CMD python -c "import os,sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('PORT', '8000'), timeout=2).status == 200 else 1)"
 ENTRYPOINT ["./entrypoint.sh"]

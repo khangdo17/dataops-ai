@@ -187,3 +187,24 @@ def test_openapi_contains_only_expected_paths(client):
         (Path(__file__).resolve().parents[3] / "docs/schema/endpoints.json").read_text()
     )
     assert paths == {e["path"] for e in extract["endpoints"]}
+
+
+def test_one_client_cannot_lock_another_out_of_an_account(schema_factory):
+    url = schema_factory()
+    command.upgrade(alembic_config(url), "head")
+    app = create_app(make_settings(url, client_ip_header="cf-connecting-ip"))
+    attacker, owner = {"CF-Connecting-IP": "203.0.113.9"}, {"CF-Connecting-IP": "198.51.100.7"}
+    body = {"email": "victim@example.test", "password": "wrong-password-123"}
+    try:
+        with TestClient(app) as c:
+
+            def login(headers, email=body["email"]):
+                return c.post("/api/v1/auth/login", json=body | {"email": email}, headers=headers)
+
+            assert [login(attacker).status_code for _ in range(6)] == [401] * 5 + [429]
+            assert login(owner).status_code == 401  # not blocked
+            # spraying other addresses is capped per client
+            codes = [login(attacker, f"u{i}@example.test").status_code for i in range(20)]
+            assert codes == [401] * 15 + [429] * 5
+    finally:
+        app.state.engine.dispose()

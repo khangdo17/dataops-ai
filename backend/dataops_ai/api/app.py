@@ -10,10 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from dataops_ai import __version__
 from dataops_ai.api import health
 from dataops_ai.api.auth.router import router as auth_router
-from dataops_ai.api.auth.throttle import LoginThrottle
+from dataops_ai.api.auth.throttle import MAX_FAILURES_PER_IP, LoginThrottle
 from dataops_ai.api.config import Settings, get_settings
 from dataops_ai.api.errors import register_exception_handlers
 from dataops_ai.api.middleware import CatchAllMiddleware, RequestIdMiddleware
+from dataops_ai.api.ratelimit import RateLimitMiddleware
 from dataops_ai.api.routers import incidents as incidents_router
 from dataops_ai.api.routers import investigations as investigations_router
 from dataops_ai.api.routers import metrics as metrics_router
@@ -75,9 +76,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
     app.state.throttle = LoginThrottle()
+    app.state.ip_throttle = LoginThrottle(max_failures=MAX_FAILURES_PER_IP)
 
     # Added innermost -> outermost.
     app.add_middleware(CatchAllMiddleware)
+    app.add_middleware(  # inside CORS, so a 429 is readable by the browser
+        RateLimitMiddleware,
+        per_minute=settings.rate_limit_per_minute,
+        auth_per_minute=settings.auth_rate_limit_per_minute,
+        trusted_header=settings.client_ip_header,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

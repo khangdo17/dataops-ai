@@ -1,4 +1,7 @@
-"""In-memory login throttling: 5 failures / 15 min per (lower-cased email, client IP).
+"""In-memory login throttling per 15 min: 5 failures per (email, client IP), 20 per client IP.
+
+Keying on the client means one caller cannot lock another out of an account, provided the client
+address is real (see api/client_ip.py).
 
 Single-process only, which matches the MVP deployment constraint (SYSTEM_DESIGN.md section 14).
 """
@@ -12,6 +15,8 @@ from collections import deque
 from collections.abc import Callable
 
 MAX_FAILURES = 5
+MAX_FAILURES_PER_IP = 20
+MAX_KEYS = 10_000
 WINDOW_SECONDS = 15 * 60
 
 
@@ -55,6 +60,8 @@ class LoginThrottle:
         with self._lock:
             now = self._clock()
             q = self._failures.setdefault(key, deque())
+            while len(self._failures) > MAX_KEYS:  # bounded memory: forget the oldest key
+                del self._failures[next(iter(self._failures))]
             self._prune(q, now)
             q.append(now)
 

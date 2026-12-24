@@ -128,9 +128,9 @@ Designed for $0/month: Vercel Hobby, Render Free, Neon Free. Step by step:
 - Never run against the real upstream pipelines; behaviour on their real data is unverified.
 - AI quality targets missed; the default investigator is a rule-based stand-in, not a model.
 - Free tiers: about a one-minute backend cold start, best-effort scheduling, 1 GB database.
-- One backend process by design; login throttling is in memory and, behind a proxy, effectively per
-  email address.
-- `/readyz` is unauthenticated and touches the database; there is no general API rate limit.
+- One backend process by design; login throttling and rate limits are in memory and reset on
+  restart. They bound a single client, not a distributed flood.
+- Any request that reaches a sleeping backend wakes it, and start-up wakes the database.
 - No dark mode, no pagination beyond the first page in the newer operator views.
 
 ## Documentation
