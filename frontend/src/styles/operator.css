@@ -102,10 +102,10 @@ main.login h1 { font-size: var(--t-xl); margin-bottom: var(--s-2); }
 
 /* phones: each table row becomes a block, so nothing is cut off */
 @media (max-width: 40rem) {
-  table.cards, table.cards tbody, table.cards tr, table.cards th, table.cards td { display: block; }
-  table.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-  table.cards tr { padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
-  table.cards tr:last-child { border-bottom: 0; }
-  table.cards th, table.cards td { border: 0; padding: var(--s-1) 0; }
-  table.cards td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-2); }
+  table.cards, table.cards > tbody, table.cards > tbody > tr, table.cards > tbody > tr > th, table.cards > tbody > tr > td { display: block; }
+  table.cards > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  table.cards > tbody > tr { padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+  table.cards > tbody > tr:last-child { border-bottom: 0; }
+  table.cards > tbody > tr > th, table.cards > tbody > tr > td { border: 0; padding: var(--s-1) 0; }
+  table.cards > tbody > tr > td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-2); }
 }

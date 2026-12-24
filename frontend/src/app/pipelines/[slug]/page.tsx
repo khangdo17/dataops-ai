@@ -147,7 +147,7 @@ function RunsTable({ slug, until }: { slug: string; until?: string }) {
       )}
       {rows.length > 0 && (
         <div className="scroll">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th scope="col">Started</th>
@@ -205,12 +205,12 @@ function RunRow({
             {run.normalized_status}
           </span>
         </td>
-        <td>{fmtDuration(run.duration_ms)}</td>
-        <td>
+        <td data-label="Duration">{fmtDuration(run.duration_ms)}</td>
+        <td data-label="Rows">
           {run.rows_processed ?? "—"}
           {run.rows_failed ? ` (${run.rows_failed} failed)` : ""}
         </td>
-        <td>{run.error_summary ?? "—"}</td>
+        <td data-label="Summary">{run.error_summary ?? "—"}</td>
         <td>
           <button
             type="button"
