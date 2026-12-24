@@ -1,0 +1,11 @@
+{
+  "_comment": "FROZEN evaluation criteria for the FINAL held-out retrieval set. Written and committed BEFORE the set was run. Do not edit after the freeze commit.",
+  "dataset": "eval/final/retrieval_cases.json (48 cases, sha256 recorded in eval/RESULTS.md)",
+  "thresholds_source": "eval/thresholds.json suite_B_offline_retrieval_benchmark, unchanged (sha256 7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8 at freeze time). No threshold is lowered for this run.",
+  "command": "cd backend && uv run python -m dataops_ai.cli eval retrieval --cases-path ../eval/final/retrieval_cases.json --json",
+  "run_policy": "Run exactly once against the committed retriever. Report every number whether or not it passes. If a threshold is missed, report it as missed. The retriever may not be changed in response and re-scored on this set; a retriever change requires a NEW final set. The final set may not be used for tuning (prompts, floors, weights, stop-words, chunking).",
+  "metrics": ["recall_at_5", "hit_rate_at_5", "mrr", "irrelevant_query_rejection", "leakage"],
+  "also_reported_per_scenario": ["correct", "ambiguous", "contradictory", "doc_question", "prompt_injection (relevant half)", "missing_evidence (rejection)", "prompt_injection (payload-only rejection)", "irrelevant (rejection)"],
+  "uncertainty": "Report a 95% Wilson interval for hit_rate_at_5 and for irrelevant_query_rejection. Pass/fail is on the point estimates against the frozen thresholds; the intervals are context.",
+  "known_limits": "Offline hashing embedder (lexical proxy). Small corpus (13 documents, 13 synthetic summaries) that the development work has seen. Authored by the same team as the retriever. Says nothing about text-embedding-3-small."
+}

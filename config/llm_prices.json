@@ -1,0 +1,10 @@
+{
+  "_comment": "PROPOSED list prices, USD per 1M tokens, copied from official OpenAI pages on 2026-12-22 (see docs/AI_MODEL_SELECTION.md). Imported only by an explicit `llm prices import`; owner must review. Missing model => the app refuses to call it.",
+  "as_of": "2026-12-22",
+  "prices": [
+    {"model": "gpt-6-luna", "kind": "chat", "input_per_mtok": "0.10", "cached_input_per_mtok": "0.01", "output_per_mtok": "0.50", "source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna"},
+    {"model": "gpt-6.2-sol", "kind": "chat", "input_per_mtok": "2.00", "cached_input_per_mtok": "0.10", "output_per_mtok": "10.00", "source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol"},
+    {"model": "gpt-5.4-mini", "kind": "chat", "input_per_mtok": "0.75", "cached_input_per_mtok": "0.075", "output_per_mtok": "4.50", "source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini"},
+    {"model": "text-embedding-3-small", "kind": "embedding", "input_per_mtok": "0.02", "cached_input_per_mtok": null, "output_per_mtok": null, "source_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small"}
+  ]
+}

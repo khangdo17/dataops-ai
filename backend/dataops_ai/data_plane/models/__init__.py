@@ -13,6 +13,17 @@ from dataops_ai.data_plane.models.incidents import (
     Incident,
     IncidentEvent,
 )
+from dataops_ai.data_plane.models.intelligence import (
+    EvalRun,
+    EvalRunItem,
+    IncidentResolutionSummary,
+    Investigation,
+    KnowledgeBaseChunk,
+    KnowledgeBaseDocument,
+    LlmModelPrice,
+    LlmSetting,
+    LlmUsage,
+)
 from dataops_ai.data_plane.models.registry import (
     CREDENTIAL_KINDS,
     NORMALIZED_STATUSES,
@@ -25,6 +36,13 @@ from dataops_ai.data_plane.models.registry import (
 )
 
 __all__ = [
+    "IncidentResolutionSummary",
+    "Investigation",
+    "KnowledgeBaseChunk",
+    "KnowledgeBaseDocument",
+    "LlmModelPrice",
+    "LlmSetting",
+    "LlmUsage",
     "EPISODE_TYPES",
     "INCIDENT_TYPES",
     "LIFECYCLE_STATES",
@@ -32,6 +50,8 @@ __all__ = [
     "TERMINAL_STATES",
     "DetectionRuleConfig",
     "DetectionSetting",
+    "EvalRun",
+    "EvalRunItem",
     "Incident",
     "IncidentEvent",
     "CREDENTIAL_KINDS",

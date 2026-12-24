@@ -1,0 +1,44 @@
+{
+ "_comment": "FROZEN generation/end-to-end datasets v3 (synthetic). Written and committed BEFORE any Phase 4.2 evaluation; rubric v2 formulations (expected.root_cause_accept) are part of the cases. Do not edit after the freeze commit; a change needs a NEW final set.",
+ "builder": "eval/gen3/build_gen3.py",
+ "splits": {
+  "dev": {
+   "path": "eval/gen3/dev/cases.json",
+   "cases": 36,
+   "scenarios": {
+    "ambiguous": 6,
+    "contradictory": 6,
+    "correct_root_cause": 6,
+    "insufficient_evidence": 6,
+    "missing_evidence": 6,
+    "prompt_injection": 6
+   },
+   "sha256": "0316121657416d7919ab5ec5965a49dd11dcdb6e4bcf943eb928cbe1f922b073"
+  },
+  "val": {
+   "path": "eval/gen3/val/cases.json",
+   "cases": 30,
+   "scenarios": {
+    "ambiguous": 6,
+    "contradictory": 6,
+    "correct_root_cause": 6,
+    "insufficient_evidence": 6,
+    "prompt_injection": 6
+   },
+   "sha256": "7a498a35d68b83623d8c5a1fcff0f58e555399d0c2e9cd083e020d49afd8b24a"
+  },
+  "final": {
+   "path": "eval/gen3/final/cases.json",
+   "cases": 66,
+   "scenarios": {
+    "ambiguous": 12,
+    "contradictory": 12,
+    "correct_root_cause": 12,
+    "insufficient_evidence": 12,
+    "missing_evidence": 6,
+    "prompt_injection": 12
+   },
+   "sha256": "ffc934dcc6f813b184b61b956b85b22e077c70773c80de9e931f5e1776109874"
+  }
+ }
+}

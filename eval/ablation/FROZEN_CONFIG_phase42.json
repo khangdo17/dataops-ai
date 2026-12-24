@@ -1,0 +1,43 @@
+{
+ "_comment": "Retrieval configuration frozen BEFORE any scoring of eval/ret3/final3, selected mechanically by the rule declared in eval/ablation/ablate_real.py (dev/val tuning sets only; 288 configurations, 6 eligible).",
+ "selected": {
+  "retrieval_corroborate_below": 0.35,
+  "retrieval_instruction_guard": true,
+  "retrieval_max_history_slots": 2,
+  "retrieval_history_same_type_only": true,
+  "retrieval_vector_min_score": null,
+  "retrieval_min_history_slots": 0,
+  "retrieval_fusion": "rrf",
+  "retrieval_query_style": "full"
+ },
+ "tuning": {
+  "dev": {
+   "recall": 0.8026,
+   "hit": 0.9692,
+   "rejection": 0.9429,
+   "leak": 0
+  },
+  "val": {
+   "recall": 0.8288,
+   "hit": 0.9189,
+   "rejection": 1.0,
+   "leak": 0
+  },
+  "baseline_dev": {
+   "recall": 0.8282,
+   "hit": 0.9692,
+   "rejection": 0.6857
+  },
+  "baseline_val": {
+   "recall": 0.8806,
+   "hit": 0.973,
+   "rejection": 0.8077
+  }
+ },
+ "sha256": {
+  "eval/ablation/results_phase42.json": "8c64869c3ae219e6f484e82d97135c58b88ea8a22e397945d46a759e81bde84b",
+  "eval/ret3/final3/retrieval_cases.json": "02f5b5def460e2d726fdde089e8bc6332fab23cc55fce16c3d751816d4c88887",
+  "eval/ret3/criteria.json": "1cc55f6f918099f95e8bc73e13e926bd526d75b844a09c051b66cfe7e9e6ba2a",
+  "eval/thresholds.json": "7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8"
+ }
+}

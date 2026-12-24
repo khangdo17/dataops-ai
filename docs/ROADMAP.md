@@ -75,6 +75,8 @@ Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic de
 
 ## Phase 4 — AI Investigation & Evaluation (v0.3)
 
+> **Deviation (ADR 0012, owner decision):** investigations are **operator-triggered only**; the earlier "every auto-created incident gets an investigation" is withdrawn. Detection never depends on the AI plane. Phase 4 is built and evaluated with offline providers and synthetic fixtures; live OpenAI use, and the live evaluation (suite D), need separate owner approval.
+
 - **Objective**: implement the Intelligence Plane per `docs/AI_AGENT_DESIGN.md` and `docs/adr/0003-ai-investigation.md`.
 - **Tasks**: evidence assembly, RAG corpora (runbooks, seeded incident history, known-limitations snapshot) and retrieval, the deterministic investigation state machine, pre-generation sufficiency gate and post-generation citation/confidence validator, structured-output storage, AI investigation dashboard view, evaluation dataset seeded from Phase 5's Failure Simulation Lab scenarios.
 - **Dependencies**: Phase 3 (needs real incidents to investigate); Phase 5's simulation lab for a ground-truth eval set is a soft dependency (can start with hand-authored cases first, per `docs/AI_AGENT_DESIGN.md` §6).

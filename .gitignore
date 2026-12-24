@@ -20,3 +20,9 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# local-only evaluation evidence (database dumps and paid embedding vectors are never committed)
+*.pgdump
+eval/live_results/evidence/*.local.json
+eval/live_results/evidence/pgdump.err
+eval/live_results/**/*.local.json

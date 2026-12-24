@@ -1,0 +1,20 @@
+{
+  "_comment": "FROZEN criteria for the FINAL held-out retrieval set v2, committed BEFORE any Phase 4.1 retrieval change or tuning. Do not edit after the freeze commit.",
+  "dataset": "eval/final2/retrieval_cases.json (54 cases: 34 relevant, 20 must-reject), sha256 16cd15c05b937e689a5c224e1e1127d8021eeff88b33ecb5a1be7e6b08651941",
+  "original_thresholds": "eval/thresholds.json suite_B_offline_retrieval_benchmark, unchanged (sha256 7786fe4d18d296aa65ad3137e9b3a33ec99c9f4022732a04e94ce85ddce15ef8): hybrid recall@5 >= 0.80, hybrid MRR >= 0.60, hybrid not worse than best single method by more than 0.05, irrelevant-query rejection >= 0.90 (denominator: all 20 must-reject cases), leakage 0. Nothing is lowered.",
+  "additive_criteria_for_v2": {
+    "note": "Added before running v2; they are in addition to, never instead of, the original thresholds.",
+    "vague_query_rejection_min": 0.75,
+    "vague_query_denominator": "the 8 scenario=missing_evidence cases",
+    "correct_case_hit_rate_min": 0.90,
+    "correct_case_denominator": "the 12 scenario=correct cases"
+  },
+  "command": "cd backend && uv run python -m dataops_ai.cli eval retrieval --cases-path ../eval/final2/retrieval_cases.json --json",
+  "run_policy": "Run exactly once, against the retriever as committed at the 'tuned retriever' commit, which must precede the run. Report every number whether or not it passes. A threshold missed is reported as missed. No retriever, prompt, floor, weight, stop-word or chunking change may be made after seeing this result and re-scored on this set; that would need a NEW final set.",
+  "tuning_protocol": {
+    "allowed_data": ["eval/retrieval_cases.json (development)", "eval/retrieval_cases_heldout.json (validation v1)", "eval/dev2/retrieval_cases.json (development v2)", "eval/val2/retrieval_cases.json (validation v2)"],
+    "observed_diagnostic_data": "eval/final/retrieval_cases.json (v1 final) was observed: its failure modes informed which changes to consider. It is not held-out evidence and is not used for selection.",
+    "search_space": "a short, pre-declared list of mechanisms (query informativeness gate, relative vector floor, incident-type boost, fusion weights, per-kind slots, chunk size), each with at most 3 values; the selection rule is: best validation-v2 score subject to no regression on the development sets; ties go to the simpler setting.",
+    "honesty": "The same team wrote the retriever, the datasets and these criteria; the hashing embedder is a lexical proxy; results say nothing about text-embedding-3-small."
+  }
+}

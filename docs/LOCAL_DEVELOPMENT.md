@@ -82,3 +82,21 @@ docker compose exec backend python -m dataops_ai.cli detection set-rule --type r
 docker compose exec backend python -m dataops_ai.cli registry set-thresholds --slug market_pulse --partial-streak 3 --connector-failures 3
 ```
 UI: http://localhost:3000/incidents. With the static fixtures (dated 2026-12-14) detection correctly raises a `freshness_sla_breach` per pipeline once a recent poll exists; run-based rules only consider runs from the last 24 h (`run_age_limit_seconds`), so they are exercised by tests, not the demo. An incident you close while its condition persists is reopened on the next tick (intended, ADR 0011 #11). `COLLECTION_ENABLED=false` makes the detector a no-op.
+
+## AI investigation (Phase 4, offline provider only)
+Off unless `INTELLIGENCE_ENABLED=true` (Compose sets it, with `LLM_PROVIDER=offline`: deterministic, zero cost, no network, labelled "offline" in the UI). Typical flow: `docker compose exec backend python -m dataops_ai.cli kb index --offline --synthetic`, open an incident, click **Investigate**. Budgets default to 0 and `LLM_LIVE_ENABLED=false`; there is nothing to configure for the offline demo and no key is needed. Model proposal and prices (not yet approved for live use): `docs/AI_MODEL_SELECTION.md`. Offline evaluation: `eval retrieval` and `eval offline` CLI commands; the live evaluation runner exists but has never been run live: owner steps in `docs/LIVE_EVAL_RUNBOOK.md` (`eval live --plan` and `--rehearsal` need no key).
+
+
+## Isolated databases (Phase 4.2)
+
+Never run the backend tests against a database that holds evaluation evidence. Use two throwaway
+databases in the same container:
+
+```
+docker exec dataops-ai-db-1 psql -U dataops -d postgres -c 'create database dataops_test'
+docker exec dataops-ai-db-1 psql -U dataops -d dataops_test -c 'create extension if not exists vector'
+export DATABASE_URL=postgresql+psycopg://dataops:dataops_local_dev_only@localhost:5432/dataops_test REQUIRE_DB_TESTS=1
+```
+`dataops_scratch` is the same for read-only diagnostics (`eval retrieval --embedding-cache ...`).
+`tests/_dbguard.py` makes pytest exit with code 4 if `DATABASE_URL` points at a database whose
+`llm_usage` holds non-offline rows or whose `eval_run` holds live runs.

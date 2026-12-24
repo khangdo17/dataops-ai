@@ -21,8 +21,19 @@ PHASE2_TABLES = {
     "sync_state",
 }
 PHASE3_TABLES = {"incident", "incident_event", "detection_rule_config", "detection_setting"}
+PHASE4_TABLES = {
+    "knowledge_base_document",
+    "knowledge_base_chunk",
+    "incident_resolution_summary",
+    "investigation",
+    "eval_run",
+    "eval_run_item",
+    "llm_usage",
+    "llm_model_price",
+    "llm_setting",
+}
 MIGRATED_TABLES = (
-    PHASE1_TABLES | PHASE2_TABLES | PHASE3_TABLES
+    PHASE1_TABLES | PHASE2_TABLES | PHASE3_TABLES | PHASE4_TABLES
 )  # extend per phase; no speculative tables
 
 
@@ -72,12 +83,12 @@ def test_migration_up_down_creates_only_migrated_phase_tables(schema_factory):
         engine.dispose()
 
 
-def test_no_vector_extension_or_later_tables(migrated_url):
+def test_vector_extension_installed_by_phase4_migration(migrated_url):
     engine = create_engine(migrated_url)
-    with engine.connect() as c:
+    with engine.connect() as c:  # pgvector arrives with 0006 (Phase 4), not before
         assert (
             c.execute(text("SELECT count(*) FROM pg_extension WHERE extname='vector'")).scalar()
-            == 0
+            == 1
         )
     engine.dispose()
 
@@ -112,7 +123,7 @@ def test_db_constraints(migrated_url):
 
 
 def test_head_revision_matches_migration_file():
-    assert head_revision() == "0005"
+    assert head_revision() == "0008"
 
 
 def test_readyz_ok(client):

@@ -115,12 +115,20 @@ def main(argv: list[str] | None = None) -> int:
     rg.add_argument("--project-ref", dest="project_ref")
     rg.add_argument("--reference")
     sub.add_parser("bootstrap-admin", help="create admin from BOOTSTRAP_ADMIN_* env if absent")
+    from dataops_ai.intelligence_plane.cli import add_parsers as add_intelligence_parsers
+
+    add_intelligence_parsers(sub)
     args = parser.parse_args(argv)
 
     if args.command == "jobs":
         from dataops_ai.jobs.cli import jobs_command
 
         return jobs_command(args.action, args.name, args.manual)
+    if args.command in ("llm", "kb", "eval", "investigation"):
+        from dataops_ai.intelligence_plane.cli import main_entry
+
+        cfg = DatabaseSettings()
+        return main_entry(args, cfg.database_url, cfg)
     if args.command == "registry":
         return _registry(parser, args)
     if args.command == "detection":

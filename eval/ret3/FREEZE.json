@@ -1,0 +1,27 @@
+{
+ "_comment": "FROZEN retrieval sets for Phase 4.2. final3 is frozen BEFORE any Phase 4.2 retrieval tuning and before its queries are embedded; it is evaluated once. dev3/val3 (plus the earlier dev/val sets) are for tuning and selection. Do not edit after the freeze commit.",
+ "criteria": "identical to eval/final2/criteria.json: eval/thresholds.json suite_B unchanged (hybrid recall@5 >= 0.80, MRR >= 0.60, hybrid not worse than best single by more than 0.05, rejection >= 0.90 over ALL must-reject cases, leakage 0) plus vague-query rejection >= 0.75 and correct-case hit rate >= 0.90. Nothing is lowered.",
+ "splits": {
+  "dev3": {
+   "path": "eval/ret3/dev3/retrieval_cases.json",
+   "cases": 41,
+   "relevant": 24,
+   "must_reject": 17,
+   "sha256": "e7a138f6438e764f18ac076a31ff52814b5240d452ca759205cf6d99f8394898"
+  },
+  "val3": {
+   "path": "eval/ret3/val3/retrieval_cases.json",
+   "cases": 29,
+   "relevant": 17,
+   "must_reject": 12,
+   "sha256": "e857e3c16d3d6cbb4541c1f4dfdb235e35f260f33b71412fead3cb6d4749e2c0"
+  },
+  "final3": {
+   "path": "eval/ret3/final3/retrieval_cases.json",
+   "cases": 64,
+   "relevant": 40,
+   "must_reject": 24,
+   "sha256": "02f5b5def460e2d726fdde089e8bc6332fab23cc55fce16c3d751816d4c88887"
+  }
+ }
+}

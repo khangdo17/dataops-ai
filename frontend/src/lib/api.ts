@@ -443,3 +443,112 @@ export const closeIncident = (id: string, reason?: string) =>
   post<Incident>(id, "close-no-action", reason ? { reason } : {});
 export const reopenIncident = (id: string, reason?: string) =>
   post<Incident>(id, "reopen", reason ? { reason } : {});
+
+// ---- investigations (docs/PHASE4_CONTRACT.md sections 9-10) -----------------
+// All AI-derived strings are untrusted: they must only ever be rendered as text.
+
+export interface IntelligenceStatus {
+  enabled: boolean;
+  provider: string;
+  live_enabled: boolean;
+  live_ready: boolean;
+  reasons: string[];
+  models: { investigation: string; alt: string | null; embedding: string };
+  prices_as_of: string | null;
+  budgets: { daily: number | null; monthly: number | null; eval: number | null };
+  spent: { day: number | null; month: number | null };
+  remaining: { day: number | null; month: number | null };
+  uncertain_usd: number | null;
+  workers: number;
+}
+
+export interface Hypothesis {
+  statement: string;
+  confidence_level: "low" | "medium" | "high";
+  confidence_basis?: string;
+  supporting_evidence_ids: string[];
+}
+
+export interface ClaimRef {
+  claim: string;
+  evidence_ids: string[];
+}
+
+export interface DiagnosticAction {
+  action_type: string;
+  description: string;
+  rationale?: string;
+  evidence_ids: string[];
+}
+
+export interface InvestigationResult {
+  incident_summary?: string;
+  scope?: string;
+  root_cause_hypotheses?: Hypothesis[];
+  supporting_evidence?: ClaimRef[];
+  contradicting_evidence?: ClaimRef[];
+  missing_information?: string[];
+  recommended_diagnostic_actions?: DiagnosticAction[];
+  outcome?: string;
+}
+
+export interface EvidenceBlock {
+  id: string;
+  type?: string;
+  source_ref?: { table?: string; id?: string } | null;
+  origin?: string;
+  text?: string;
+}
+
+export interface Investigation {
+  id: string;
+  incident_id: string;
+  status: "pending" | "running" | "completed" | "failed";
+  outcome: "hypotheses" | "insufficient_evidence" | "degraded" | null;
+  provider: string | null;
+  model: string | null;
+  prompt_version: string | null;
+  schema_version: string | null;
+  confidence_level: "low" | "medium" | "high" | null;
+  confidence_note: string;
+  result: InvestigationResult | null;
+  evidence: EvidenceBlock[];
+  retrieved: Record<string, unknown>[];
+  citation_validation: Record<string, unknown> | null;
+  error_code: string | null;
+  error_detail: string | null;
+  usage: {
+    input_tokens: number | null;
+    cached_input_tokens: number | null;
+    output_tokens: number | null;
+    reasoning_tokens: number | null;
+    cost_usd: number | null;
+    cost_basis: string;
+  } | null;
+  latency_ms: number | null;
+  is_simulated: boolean;
+  created_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
+export interface InvestigationCreated {
+  investigation: Investigation;
+  created: boolean;
+  cached: boolean;
+}
+
+export const fetchIntelligenceStatus = () =>
+  apiRequest<IntelligenceStatus>("/intelligence/status");
+
+export const fetchInvestigations = (incidentId: string) =>
+  apiRequest<Page<Investigation>>(`/incidents/${seg(incidentId)}/investigations?limit=10`);
+
+export const fetchInvestigation = (id: string) =>
+  apiRequest<Investigation>(`/investigations/${seg(id)}`);
+
+export const startInvestigation = (incidentId: string, model?: "default" | "alt") =>
+  apiRequest<InvestigationCreated>(`/incidents/${seg(incidentId)}/investigations`, {
+    method: "POST",
+    body: model ? { model } : {},
+  });

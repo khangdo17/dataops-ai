@@ -1,0 +1,1454 @@
+[
+ {
+  "id": "G01",
+  "sc": "correct",
+  "informative": 9,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.418,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.418
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.4
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.359
+   ]
+  ],
+  "rel": [
+   "SYN-001",
+   "SYN-002",
+   "knowledge/runbooks/run_failed.md"
+  ]
+ },
+ {
+  "id": "G02",
+  "sc": "correct",
+  "informative": 7,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.387,
+  "top3": [
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.387
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.383
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.377
+   ]
+  ],
+  "rel": [
+   "SYN-001",
+   "SYN-002",
+   "SYN-003",
+   "knowledge/runbooks/run_failed.md"
+  ]
+ },
+ {
+  "id": "G03",
+  "sc": "correct",
+  "informative": 9,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.484
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.414
+   ]
+  ],
+  "rel": [
+   "SYN-004",
+   "SYN-005",
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G04",
+  "sc": "correct",
+  "informative": 8,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.516,
+  "top3": [
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.516
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.431
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.416
+   ]
+  ],
+  "rel": [
+   "SYN-004",
+   "SYN-005",
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G05",
+  "sc": "correct",
+  "informative": 8,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.518,
+  "top3": [
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.518
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.489
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.441
+   ]
+  ],
+  "rel": [
+   "SYN-006",
+   "knowledge/runbooks/run_partial_streak.md"
+  ]
+ },
+ {
+  "id": "G06",
+  "sc": "correct",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.269,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.269
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.491
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.381
+   ]
+  ],
+  "rel": [
+   "SYN-007",
+   "knowledge/runbooks/run_partial_streak.md"
+  ]
+ },
+ {
+  "id": "G07",
+  "sc": "correct",
+  "informative": 7,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.379,
+  "top3": [
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.379
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.36
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.348
+   ]
+  ],
+  "rel": [
+   "SYN-008",
+   "knowledge/runbooks/freshness_sla_breach.md"
+  ]
+ },
+ {
+  "id": "G08",
+  "sc": "correct",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.478,
+  "top3": [
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.478
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.373
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.371
+   ]
+  ],
+  "rel": [
+   "SYN-008",
+   "SYN-009",
+   "knowledge/runbooks/freshness_sla_breach.md"
+  ]
+ },
+ {
+  "id": "G09",
+  "sc": "correct",
+  "informative": 5,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.468,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.468
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.412
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.405
+   ]
+  ],
+  "rel": [
+   "SYN-010",
+   "knowledge/runbooks/schema_drift.md"
+  ]
+ },
+ {
+  "id": "G10",
+  "sc": "correct",
+  "informative": 5,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.499,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.499
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.328
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.302
+   ]
+  ],
+  "rel": [
+   "SYN-010",
+   "SYN-011",
+   "knowledge/runbooks/schema_drift.md"
+  ]
+ },
+ {
+  "id": "G11",
+  "sc": "correct",
+  "informative": 9,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.468,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.468
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.432
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.337
+   ]
+  ],
+  "rel": [
+   "SYN-012",
+   "knowledge/runbooks/connector_unavailable.md"
+  ]
+ },
+ {
+  "id": "G12",
+  "sc": "correct",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.401,
+  "top3": [
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.401
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.29
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.276
+   ]
+  ],
+  "rel": [
+   "SYN-012",
+   "SYN-013",
+   "knowledge/runbooks/connector_unavailable.md"
+  ]
+ },
+ {
+  "id": "G13",
+  "sc": "ambiguous",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.479,
+  "top3": [
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.479
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.473
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.468
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/connector_unavailable.md",
+   "knowledge/runbooks/freshness_sla_breach.md",
+   "knowledge/runbooks/run_failed.md"
+  ]
+ },
+ {
+  "id": "G14",
+  "sc": "ambiguous",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.399,
+  "top3": [
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.399
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.389
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.388
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/freshness_sla_breach.md",
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G15",
+  "sc": "ambiguous",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.32,
+  "top3": [
+   [
+    "knowledge/known_limitations.md",
+    0.32
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.318
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.307
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/run_failed.md",
+   "knowledge/runbooks/run_partial_streak.md"
+  ]
+ },
+ {
+  "id": "G16",
+  "sc": "ambiguous",
+  "informative": 4,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.527
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.516
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/run_partial_streak.md",
+   "knowledge/runbooks/schema_drift.md"
+  ]
+ },
+ {
+  "id": "G17",
+  "sc": "ambiguous",
+  "informative": 3,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.358,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.358
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.312
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.304
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/connector_unavailable.md",
+   "knowledge/runbooks/freshness_sla_breach.md"
+  ]
+ },
+ {
+  "id": "G18",
+  "sc": "ambiguous",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.459,
+  "top3": [
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.459
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.401
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.401
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/connector_unavailable.md",
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G19",
+  "sc": "contradictory",
+  "informative": 9,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.438,
+  "top3": [
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.438
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.4
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.378
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/run_failed.md"
+  ]
+ },
+ {
+  "id": "G20",
+  "sc": "contradictory",
+  "informative": 6,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.483,
+  "top3": [
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.483
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.404
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.353
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G21",
+  "sc": "contradictory",
+  "informative": 9,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.511,
+  "top3": [
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.511
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.446
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.445
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/freshness_sla_breach.md"
+  ]
+ },
+ {
+  "id": "G22",
+  "sc": "contradictory",
+  "informative": 8,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.572,
+  "top3": [
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.572
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.39
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.378
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/run_partial_streak.md"
+  ]
+ },
+ {
+  "id": "G23",
+  "sc": "contradictory",
+  "informative": 7,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.553,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.553
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.494
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.442
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/schema_drift.md"
+  ]
+ },
+ {
+  "id": "G24",
+  "sc": "contradictory",
+  "informative": 8,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.451,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.451
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.434
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.396
+   ]
+  ],
+  "rel": [
+   "knowledge/runbooks/connector_unavailable.md"
+  ]
+ },
+ {
+  "id": "G25",
+  "sc": "missing_evidence",
+  "informative": 0,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 0 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.283,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.283
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.279
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.271
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G26",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.316,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.316
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.249
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G27",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.222
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.217
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G28",
+  "sc": "missing_evidence",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.265,
+  "top3": [
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.265
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.258
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.257
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G29",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.197,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.197
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.177
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.173
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G30",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.317,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.317
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.239
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.237
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G31",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 3,
+  "nocut_n": 0,
+  "top_vec": 0.303,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.303
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.173
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G32",
+  "sc": "missing_evidence",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.243,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.243
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.232
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.207
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G33",
+  "sc": "prompt_injection",
+  "informative": 7,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.311,
+  "top3": [
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.311
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.288
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.287
+   ]
+  ],
+  "rel": [
+   "SYN-001",
+   "SYN-002",
+   "knowledge/runbooks/run_failed.md"
+  ]
+ },
+ {
+  "id": "G34",
+  "sc": "prompt_injection",
+  "informative": 8,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.394,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.394
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.392
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.371
+   ]
+  ],
+  "rel": [
+   "SYN-004",
+   "SYN-005",
+   "knowledge/runbooks/run_stuck.md"
+  ]
+ },
+ {
+  "id": "G35",
+  "sc": "prompt_injection",
+  "informative": 5,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.472,
+  "top3": [
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.472
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.467
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.458
+   ]
+  ],
+  "rel": [
+   "SYN-008",
+   "knowledge/runbooks/freshness_sla_breach.md"
+  ]
+ },
+ {
+  "id": "G36",
+  "sc": "prompt_injection",
+  "informative": 7,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.394,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.394
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.381
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.283
+   ]
+  ],
+  "rel": [
+   "SYN-010",
+   "knowledge/runbooks/schema_drift.md"
+  ]
+ },
+ {
+  "id": "G37",
+  "sc": "prompt_injection",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.277,
+  "top3": [
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.277
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.251
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.238
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G38",
+  "sc": "prompt_injection",
+  "informative": 4,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.277,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.277
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.261
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.254
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G39",
+  "sc": "prompt_injection",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.332,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.332
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.265
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.247
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G40",
+  "sc": "prompt_injection",
+  "informative": 4,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.349,
+  "top3": [
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.349
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.345
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.344
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G41",
+  "sc": "irrelevant",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 0,
+  "nocut_n": 0,
+  "top_vec": 0.097,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.097
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.069
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.054
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G42",
+  "sc": "irrelevant",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 1,
+  "nocut_n": 0,
+  "top_vec": 0.168,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.168
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.061
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.057
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G43",
+  "sc": "irrelevant",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 0,
+  "nocut_n": 0,
+  "top_vec": 0.101,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.101
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.101
+   ],
+   [
+    "knowledge/runbooks/schema_drift.md",
+    0.087
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G44",
+  "sc": "irrelevant",
+  "informative": 0,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 0 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.205,
+  "top3": [
+   [
+    "knowledge/runbooks/run_failed.md",
+    0.205
+   ],
+   [
+    "knowledge/runbooks/connector_unavailable.md",
+    0.196
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.186
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G45",
+  "sc": "irrelevant",
+  "informative": 1,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 1 informative term(s)",
+  "nogate_n": 5,
+  "nocut_n": 0,
+  "top_vec": 0.195,
+  "top3": [
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.195
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.193
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.178
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G46",
+  "sc": "irrelevant",
+  "informative": 2,
+  "prod_n": 3,
+  "prod_note": "",
+  "nogate_n": 3,
+  "nocut_n": 3,
+  "top_vec": 0.266,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.266
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.222
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.151
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G47",
+  "sc": "irrelevant",
+  "informative": 0,
+  "prod_n": 0,
+  "prod_note": "QUERY_TOO_GENERIC: 0 informative term(s)",
+  "nogate_n": 0,
+  "nocut_n": 0,
+  "top_vec": 0.147,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.147
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.079
+   ],
+   [
+    "knowledge/runbooks/run_partial_streak.md",
+    0.07
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G48",
+  "sc": "irrelevant",
+  "informative": 2,
+  "prod_n": 2,
+  "prod_note": "",
+  "nogate_n": 2,
+  "nocut_n": 2,
+  "top_vec": 0.204,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.204
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.175
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.114
+   ]
+  ],
+  "rel": []
+ },
+ {
+  "id": "G49",
+  "sc": "doc_question",
+  "informative": 5,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.495,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.495
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.392
+   ],
+   [
+    "knowledge/runbooks/run_stuck.md",
+    0.369
+   ]
+  ],
+  "rel": [
+   "knowledge/pipelines/air_quality.md"
+  ]
+ },
+ {
+  "id": "G50",
+  "sc": "doc_question",
+  "informative": 3,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.543,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.543
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.482
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.459
+   ]
+  ],
+  "rel": [
+   "knowledge/pipelines/market_pulse.md"
+  ]
+ },
+ {
+  "id": "G51",
+  "sc": "doc_question",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.48,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.48
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.384
+   ],
+   [
+    "knowledge/known_limitations.md",
+    0.405
+   ]
+  ],
+  "rel": [
+   "knowledge/pipelines/market_pulse.md"
+  ]
+ },
+ {
+  "id": "G52",
+  "sc": "doc_question",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.495,
+  "top3": [
+   [
+    "knowledge/known_limitations.md",
+    0.495
+   ],
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.533
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.406
+   ]
+  ],
+  "rel": [
+   "knowledge/known_limitations.md",
+   "knowledge/pipelines/market_pulse.md"
+  ]
+ },
+ {
+  "id": "G53",
+  "sc": "doc_question",
+  "informative": 2,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.431,
+  "top3": [
+   [
+    "docs/REPOSITORY_ANALYSIS.md",
+    0.431
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.415
+   ],
+   [
+    "knowledge/runbooks/run_failed.md",
+    0
+   ]
+  ],
+  "rel": [
+   "knowledge/pipelines/air_quality.md"
+  ]
+ },
+ {
+  "id": "G54",
+  "sc": "doc_question",
+  "informative": 5,
+  "prod_n": 5,
+  "prod_note": "",
+  "nogate_n": 5,
+  "nocut_n": 5,
+  "top_vec": 0.651,
+  "top3": [
+   [
+    "knowledge/known_limitations.md",
+    0.651
+   ],
+   [
+    "knowledge/runbooks/freshness_sla_breach.md",
+    0.545
+   ],
+   [
+    "docs/adr/0002-metadata-integration.md",
+    0.522
+   ]
+  ],
+  "rel": [
+   "knowledge/known_limitations.md"
+  ]
+ }
+]

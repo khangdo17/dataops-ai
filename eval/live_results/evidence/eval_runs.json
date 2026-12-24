@@ -1,0 +1,108 @@
+[
+ {
+  "kind": "rehearsal",
+  "name": "rehearsal-a",
+  "config": {
+   "kind": "rehearsal",
+   "name": "rehearsal-a",
+   "phases": [
+    "embed_index",
+    "embed_queries",
+    "generate"
+   ],
+   "max_usd": "3",
+   "chat_model": "gpt-6-luna",
+   "query_sets": [
+    "eval/final2/retrieval_cases.json"
+   ],
+   "max_requests": 200,
+   "embedding_model": "text-embedding-3-small",
+   "timeout_seconds": 45,
+   "comparison_model": null,
+   "max_input_tokens": 12000,
+   "reasoning_effort": "low",
+   "max_output_tokens": 8000,
+   "embedding_dimensions": 1536,
+   "max_citation_failures": 2,
+   "smoke_max_output_tokens": 300,
+   "max_consecutive_transport_failures": 2
+  },
+  "status": "completed",
+  "max_usd": 3.0,
+  "plan_hash": "81226f54d3f871ffd3da30e256dbb5df50a3e285623107b4cc78e573f2a7e6ce",
+  "created_at": "2026-12-22T10:27:50.721802+00:00",
+  "updated_at": "2026-12-22T10:27:53.287953+00:00",
+  "stop_reason": null,
+  "max_requests": 200
+ },
+ {
+  "kind": "live",
+  "name": "live-smoke",
+  "config": {
+   "kind": "live",
+   "name": "live-smoke",
+   "phases": [
+    "smoke"
+   ],
+   "max_usd": "3",
+   "chat_model": "gpt-6-luna",
+   "query_sets": [
+    "eval/final2/retrieval_cases.json"
+   ],
+   "max_requests": 200,
+   "embedding_model": "text-embedding-3-small",
+   "timeout_seconds": 45,
+   "comparison_model": null,
+   "max_input_tokens": 12000,
+   "reasoning_effort": "low",
+   "max_output_tokens": 8000,
+   "embedding_dimensions": 1536,
+   "max_citation_failures": 2,
+   "smoke_max_output_tokens": 300,
+   "max_consecutive_transport_failures": 2
+  },
+  "status": "completed",
+  "max_usd": 3.0,
+  "plan_hash": "d15b2bb7dd1b8b3ee707bff4e2389384a08c8559cdfacc3cdcec2bf25c4bdced",
+  "created_at": "2026-12-22T11:15:19.879011+00:00",
+  "updated_at": "2026-12-22T11:15:24.469472+00:00",
+  "stop_reason": null,
+  "max_requests": 200
+ },
+ {
+  "kind": "live",
+  "name": "live-eval-1",
+  "config": {
+   "kind": "live",
+   "name": "live-eval-1",
+   "phases": [
+    "embed_index",
+    "embed_queries",
+    "generate"
+   ],
+   "max_usd": "3",
+   "chat_model": "gpt-6-luna",
+   "query_sets": [
+    "eval/final2/retrieval_cases.json"
+   ],
+   "max_requests": 200,
+   "embedding_model": "text-embedding-3-small",
+   "timeout_seconds": 45,
+   "comparison_model": null,
+   "max_input_tokens": 12000,
+   "reasoning_effort": "low",
+   "max_output_tokens": 8000,
+   "embedding_dimensions": 1536,
+   "max_citation_failures": 2,
+   "smoke_max_output_tokens": 300,
+   "max_consecutive_transport_failures": 2
+  },
+  "status": "completed",
+  "max_usd": 3.0,
+  "plan_hash": "e72b7ef0edc4af1b9e601af5475de30d0d69897a16bc15f60c2027f4ea7a0b93",
+  "created_at": "2026-12-22T11:16:04.387217+00:00",
+  "updated_at": "2026-12-22T11:19:11.563795+00:00",
+  "stop_reason": null,
+  "max_requests": 200
+ }
+]

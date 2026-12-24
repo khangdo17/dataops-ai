@@ -11,4 +11,6 @@ description = "Test-only fixtures (JWT secret / password constants used by the t
 paths = [
   '''^backend/tests/conftest\.py$''',
   '''^backend/tests/unit/test_config\.py$''',
+  '''^backend/tests/unit/intelligence_plane/test_sanitizer\.py$''',
+  '''^backend/tests/integration/intelligence_plane/test_evidence_status\.py$''',
 ]

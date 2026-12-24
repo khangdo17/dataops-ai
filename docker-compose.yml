@@ -34,8 +34,18 @@ services:
       COLLECTION_ENABLED: ${COLLECTION_ENABLED:-true}
       CONNECTOR_MODE: ${CONNECTOR_MODE:-fixture}
       ALLOW_UPSTREAM_ACCESS: ${ALLOW_UPSTREAM_ACCESS:-false}
+      # Phase 4 (ADR 0012): local demo uses the deterministic OFFLINE provider; live OpenAI is not reachable.
+      INTELLIGENCE_ENABLED: ${INTELLIGENCE_ENABLED:-true}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_LIVE_ENABLED: ${LLM_LIVE_ENABLED:-false}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    volumes:
+      # Local dev only: the knowledge-base corpus and eval data live outside the backend build
+      # context, so `kb index` reads them from read-only mounts (a deployment must bake or fetch them).
+      - ./knowledge:/app/knowledge:ro
+      - ./eval:/app/eval:ro
+      - ./docs:/app/docs:ro
     ports:
       - "${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:
