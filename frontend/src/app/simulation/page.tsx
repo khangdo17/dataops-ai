@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
+import { label } from "@/lib/labels";
 import { hasRole } from "@/lib/roles";
 import { useApi } from "@/lib/useApi";
 
@@ -111,10 +112,10 @@ function Lab() {
                     <th scope="row">
                       {r.resulting_incident_id ? (
                         <Link href={`/incidents/${encodeURIComponent(r.resulting_incident_id)}`}>
-                          {r.scenario_key}
+                          {label(r.scenario_key)}
                         </Link>
                       ) : (
-                        r.scenario_key
+                        label(r.scenario_key)
                       )}
                     </th>
                     <td data-label="Pipeline">
@@ -123,7 +124,7 @@ function Lab() {
                       </Link>
                     </td>
                     <td data-label="Started">{fmtTime(r.started_at)}</td>
-                    <td data-label="Status">{r.status}</td>
+                    <td data-label="Status">{label(r.status)}</td>
                     <td>
                       {operator && r.status === "completed" && (
                         <button

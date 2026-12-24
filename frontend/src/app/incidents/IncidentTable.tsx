@@ -3,6 +3,7 @@ import { SeverityBadge } from "@/components/SeverityBadge";
 import { SimTag } from "@/components/ui";
 import type { Incident } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
+import { label } from "@/lib/labels";
 
 /** The one incident table, shared by the overview and the incident list. */
 export function IncidentTable({ rows, caption }: { rows: Incident[]; caption: string }) {
@@ -26,7 +27,9 @@ export function IncidentTable({ rows, caption }: { rows: Incident[]; caption: st
                 <SeverityBadge severity={i.severity} />
               </td>
               <th scope="row">
-                <Link href={`/incidents/${encodeURIComponent(i.id)}`}>{i.type}</Link>
+                <Link href={`/incidents/${encodeURIComponent(i.id)}`} title={i.type}>
+                  {label(i.type)}
+                </Link>
                 <span className="row-note">{i.summary}</span>
               </th>
               <td>
@@ -38,7 +41,7 @@ export function IncidentTable({ rows, caption }: { rows: Incident[]; caption: st
                 )}
               </td>
               <td>
-                {i.lifecycle_state}
+                <span title={i.lifecycle_state}>{label(i.lifecycle_state)}</span>
                 {i.status === "acknowledged" ? " (acknowledged)" : ""}
               </td>
               <td className="nowrap">{fmtTime(i.detected_at)}</td>

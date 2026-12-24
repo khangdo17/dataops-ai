@@ -7,6 +7,8 @@ import { SeverityBadge } from "@/components/SeverityBadge";
 import { PageHeader, SimTag } from "@/components/ui";
 import { PIPELINE_NAMES, type Scenario } from "@/demo/data";
 import { fmtTime } from "@/lib/format";
+import { actorLabel, isIsoTime, label } from "@/lib/labels";
+import { Confidence, EvidenceList, Refs, Section } from "@/components/investigation/parts";
 import { RunHistory, TapeKey } from "./RunHistory";
 import { STEPS } from "./steps";
 
@@ -40,7 +42,7 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
     "Run detection",
     "Investigate",
     "Show recommendation",
-    `Approve ${scenario.action_type}`,
+    `Approve ${label(scenario.action_type).toLowerCase()}`,
     "Run simulated recovery",
     "Validate",
     action.validation_result === "not_applicable" ? "Close as reviewed" : "Resolve incident",
@@ -120,7 +122,12 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
           <h2>Run history at detection time</h2>
           <TapeKey />
         </div>
-        <RunHistory runs={scenario.runs} until={incident.detected_at} caption="Recorded runs" />
+        <RunHistory
+          runs={scenario.runs}
+          until={incident.detected_at}
+          freshness={scenario.freshness}
+          caption="Recorded runs"
+        />
         {incident.type === "connector_unavailable" && (
           <p className="panel-note">
             DataOps AI could not poll this pipeline, so it does not know whether runs happened after
@@ -147,15 +154,15 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
 
           <Tabs.Content value="incident" forceMount className="tab-panel">
             <section id="walk-1" className="card" aria-label="Incident">
-              <h2>Incident: {incident.type}</h2>
+              <h2 title={incident.type}>Incident: {label(incident.type)}</h2>
               <p>{incident.summary}</p>
               <dl>
                 <dt>Detected</dt>
                 <dd>{fmtTime(incident.detected_at)}</dd>
                 {Object.entries(incident.evidence ?? {}).map(([k, v]) => (
                   <div key={k} className="contents">
-                    <dt>{k}</dt>
-                    <dd>{String(v)}</dd>
+                    <dt title={k}>{label(k)}</dt>
+                    <dd>{isIsoTime(v) ? fmtTime(v) : String(v)}</dd>
                   </div>
                 ))}
               </dl>
@@ -167,60 +174,68 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
               <section id="walk-2" className="card" aria-label="Investigation">
                 <div className="panel-head">
                   <h2>Investigation</h2>
-                  <span className="badge badge-unknown">Recorded output</span>
+                  <span className="badge badge-unknown">Rule-based, recorded</span>
                 </div>
-                <p className="muted">
+                <p className="muted prose">
                   Produced by the deterministic offline provider, not by a language model. AI quality
                   has not been accepted: see the project README.
                 </p>
-                <div className="split">
-                  <div>
-                    <p>{result.incident_summary}</p>
-                    <h3>Hypotheses</h3>
+                <p className="prose">{result.incident_summary}</p>
+                <div className="findings">
+                  <Section title="Hypotheses">
                     {(result.root_cause_hypotheses ?? []).map((h) => (
                       <div key={h.statement} className="hypothesis">
                         <p>{h.statement}</p>
-                        <p className="muted">
-                          Confidence: {h.confidence_level} (a heuristic, not a probability). Cites{" "}
-                          {h.supporting_evidence_ids.map((id) => (
-                            <a key={id} className="cite" href={`#ev-${id}`}>
-                              {id}
-                            </a>
-                          ))}
+                        <Confidence level={h.confidence_level} />
+                        <p className="cites">
+                          Cites <Refs prefix="ev" ids={h.supporting_evidence_ids} />
                         </p>
                       </div>
                     ))}
-                    <h3>Missing information</h3>
+                  </Section>
+                  <Section title="Supporting evidence">
+                    <ul>
+                      {(result.supporting_evidence ?? []).map((c) => (
+                        <li key={c.claim}>
+                          {c.claim} <Refs prefix="ev" ids={c.evidence_ids} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                  <Section title="Missing information">
                     <ul>
                       {(result.missing_information ?? []).map((m) => (
                         <li key={m}>{m}</li>
                       ))}
                     </ul>
-                    <h3>Knowledge base</h3>
-                    {investigation.retrieved.length === 0 ? (
-                      <p className="muted">No document matched strongly enough, so none is shown.</p>
-                    ) : (
-                      <ul>
-                        {investigation.retrieved.map((r) => (
-                          <li key={String(r.id)}>
-                            {String(r.breadcrumb ?? r.title)} <code>{String(r.source_path)}</code>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <div>
-                    <h3>Evidence</h3>
-                    <ul className="evidence">
-                      {investigation.evidence.map((e) => (
-                        <li key={e.id} id={`ev-${e.id}`}>
-                          <strong>{e.id}</strong> <span className="muted">{e.type}</span>
-                          <div>{e.text}</div>
+                  </Section>
+                  <Section title="Diagnostic actions (advisory only)">
+                    <ul>
+                      {(result.recommended_diagnostic_actions ?? []).map((a) => (
+                        <li key={a.action_type}>
+                          <strong title={a.action_type}>{label(a.action_type)}</strong>:{" "}
+                          {a.description} <Refs prefix="ev" ids={a.evidence_ids} />
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </Section>
                 </div>
+                <Section title="Evidence">
+                  <EvidenceList prefix="ev" blocks={investigation.evidence} />
+                </Section>
+                <Section title="Knowledge base">
+                  {investigation.retrieved.length === 0 ? (
+                    <p className="muted">No document matched strongly enough, so none is shown.</p>
+                  ) : (
+                    <ul>
+                      {investigation.retrieved.map((r) => (
+                        <li key={String(r.id)}>
+                          {String(r.breadcrumb ?? r.title)} <code>{String(r.source_path)}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Section>
               </section>
             )}
           </Tabs.Content>
@@ -237,7 +252,7 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                           key={r.action_type}
                           className={r.action_type === scenario.action_type ? "selected" : undefined}
                         >
-                          <strong>{r.action_type}</strong>
+                          <strong title={r.action_type}>{label(r.action_type)}</strong>
                           {r.action_type === scenario.action_type && " (selected)"}
                           <div className="muted">{r.rationale}</div>
                         </li>
@@ -261,7 +276,7 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                   <section id="walk-7" className="card outcome" aria-label="Outcome" tabIndex={-1}>
                     <h2>Resolved by a human</h2>
                     <p>
-                      Final state: <strong>{scenario.final_state}</strong>.
+                      Final state: <strong>{label(scenario.final_state).toLowerCase()}</strong>.
                     </p>
                   </section>
                 )}
@@ -282,7 +297,10 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                   <section id="walk-6" className="card" aria-label="Validation">
                     <h2>Validation</h2>
                     <p>
-                      Verdict: <strong>{action.validation_result}</strong>
+                      Verdict:{" "}
+                      <strong title={action.validation_result ?? undefined}>
+                        {label(action.validation_result ?? "pending")}
+                      </strong>
                     </p>
                     <p className="muted">
                       {action.validation_result === "not_applicable"
@@ -303,8 +321,11 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                   <li key={e.id}>
                     <time dateTime={e.occurred_at}>{fmtTime(e.occurred_at)}</time>
                     <span>
-                      <strong>{e.event_type}</strong> by {e.actor.split(":")[0]}
-                      {e.to_state ? `, ${e.from_state ?? "new"} → ${e.to_state}` : ""}
+                      <strong title={e.event_type}>{label(e.event_type)}</strong> by{" "}
+                      {actorLabel(e.actor).toLowerCase()}
+                      {e.to_state
+                        ? `, ${label(e.from_state ?? "new")} → ${label(e.to_state)}`
+                        : ""}
                     </span>
                   </li>
                 ))}
@@ -317,7 +338,8 @@ export function Walkthrough({ scenario }: { scenario: Scenario }) {
                       <li key={e.id}>
                         <time dateTime={e.occurred_at}>{fmtTime(e.occurred_at)}</time>
                         <span>
-                          <strong>{e.to_status}</strong> by {e.actor.split(":")[0]}
+                          <strong title={e.to_status}>{label(e.to_status)}</strong> by{" "}
+                          {actorLabel(e.actor).toLowerCase()}
                         </span>
                       </li>
                     ))}

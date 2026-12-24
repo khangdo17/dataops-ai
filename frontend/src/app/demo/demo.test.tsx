@@ -29,7 +29,7 @@ describe("public demo", () => {
       "Run detection",
       "Investigate",
       "Show recommendation",
-      "Approve advisory_retry",
+      "Approve advisory retry",
       "Run simulated recovery",
       "Validate",
       "Resolve incident",
@@ -38,7 +38,7 @@ describe("public demo", () => {
     }
     expect(screen.getByRole("region", { name: "Outcome" })).toHaveTextContent("resolved");
     expect(screen.getByRole("region", { name: "Validation" })).toHaveTextContent(
-      "original_source_recovered",
+      "Original source recovered",
     );
     expect(f).not.toHaveBeenCalled();
   });

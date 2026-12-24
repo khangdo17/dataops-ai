@@ -76,7 +76,7 @@ describe("incident detail", () => {
     setup("operator", INC());
     expect(await screen.findByText("Run stuck for 2h")).toBeInTheDocument();
     expect(screen.getByText("<b>raw</b>")).toBeInTheDocument(); // not interpreted as HTML
-    expect(await screen.findByText("detected", { selector: "strong" })).toBeInTheDocument();
+    expect(await screen.findByText("Detected", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acknowledge" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resolve" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();

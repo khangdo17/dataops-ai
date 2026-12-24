@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
+import { actorLabel, isIsoTime, label } from "@/lib/labels";
 import { hasRole } from "@/lib/roles";
 import { useApi } from "@/lib/useApi";
 
@@ -35,9 +36,11 @@ function Evidence({ evidence }: { evidence: Incident["evidence"] }) {
     <dl>
       {entries.map(([k, v]) => (
         <div key={k}>
-          <dt>{k}</dt>
+          <dt title={k}>{label(k)}</dt>
           {/* Upstream-derived values are untrusted: rendered as text only. */}
-          <dd>{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
+          <dd>
+            {isIsoTime(v) ? fmtTime(v) : typeof v === "object" ? JSON.stringify(v) : String(v)}
+          </dd>
         </div>
       ))}
     </dl>
@@ -206,14 +209,20 @@ function Timeline({ id, version }: { id: string; version: number }) {
                 {fmtTime(e.occurred_at)}
               </time>
               <div>
-                <strong>{e.event_type}</strong> <span className="muted">by {e.actor}</span>
+                <strong title={e.event_type}>{label(e.event_type)}</strong>{" "}
+                <span className="muted" title={e.actor}>
+                  by {actorLabel(e.actor).toLowerCase()}
+                </span>
                 {e.to_state && (
                   <div>
-                    {e.from_state ?? "—"} → {e.to_state}
+                    {e.from_state ? label(e.from_state) : "New"} → {label(e.to_state)}
                   </div>
                 )}
                 {e.detail && Object.keys(e.detail).length > 0 && (
-                  <div className="muted">{JSON.stringify(e.detail)}</div>
+                  <details className="technical">
+                    <summary>Details</summary>
+                    <p className="evidence-text">{JSON.stringify(e.detail)}</p>
+                  </details>
                 )}
               </div>
             </li>
@@ -240,7 +249,7 @@ function Detail({ id }: { id: string }) {
   const notFound = (loaded.error as { status?: number } | null)?.status === 404;
   return (
     <AppShell
-      crumbs={[{ label: "Incidents", href: "/incidents" }, { label: incident?.type ?? "Incident" }]}
+      crumbs={[{ label: "Incidents", href: "/incidents" }, { label: incident ? label(incident.type) : "Incident" }]}
     >
       {loaded.loading && !incident && <Loading>Loading incident…</Loading>}
       {loaded.error && (
@@ -250,20 +259,20 @@ function Detail({ id }: { id: string }) {
       )}
       {incident && (
         <>
-          <PageHeader title={incident.type} lede={incident.summary} />
+          <PageHeader title={label(incident.type)} lede={incident.summary} />
           {incident.condition_cleared_at && incident.status !== "resolved" && (
             <p role="note" className="cleared">
               The detector observed this condition clear at{" "}
               {fmtTime(incident.condition_cleared_at)}. The incident is still{" "}
-              {incident.lifecycle_state}; consider resolving it.
+              {label(incident.lifecycle_state).toLowerCase()}; consider resolving it.
             </p>
           )}
           <div className="workspace">
             <section className="card workspace-state" aria-label="Current state">
               <p className="state-line">
                 <SeverityBadge severity={incident.severity} />
-                <span className="badge">
-                  {incident.lifecycle_state}
+                <span className="badge" title={incident.lifecycle_state}>
+                  {label(incident.lifecycle_state)}
                   {incident.status === "acknowledged" ? " (acknowledged)" : ""}
                 </span>
                 {incident.is_simulated && <SimTag />}
@@ -287,6 +296,19 @@ function Detail({ id }: { id: string }) {
               <Tabs.Content value="summary" forceMount className="tab-panel">
                 <Panel title="Evidence" label="Evidence">
                   <Evidence evidence={incident.evidence} />
+                  <details className="technical">
+                    <summary>Technical details</summary>
+                    <dl>
+                      <dt>Incident id</dt>
+                      <dd>{incident.id}</dd>
+                      <dt>Type</dt>
+                      <dd>{incident.type}</dd>
+                      <dt>Lifecycle state</dt>
+                      <dd>{incident.lifecycle_state}</dd>
+                      <dt>Raw evidence</dt>
+                      <dd>{JSON.stringify(incident.evidence)}</dd>
+                    </dl>
+                  </details>
                 </Panel>
               </Tabs.Content>
               <Tabs.Content value="investigation" forceMount className="tab-panel">

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { fetchAllRecoveryActions } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
+import { label } from "@/lib/labels";
 import { useApi } from "@/lib/useApi";
 
 function RecoveryList() {
@@ -43,15 +44,15 @@ function RecoveryList() {
                 <tr key={a.id}>
                   <th scope="row">
                     <Link href={`/incidents/${encodeURIComponent(a.incident_id)}`}>
-                      {a.action_type}
+                      {label(a.action_type)}
                     </Link>
                   </th>
                   <td data-label="Pipeline">
                     {a.pipeline_slug}
                     {a.is_simulated && <SimTag />}
                   </td>
-                  <td data-label="Status">{a.status}</td>
-                  <td data-label="Validation">{a.validation_result ?? "—"}</td>
+                  <td data-label="Status">{label(a.status)}</td>
+                  <td data-label="Validation">{a.validation_result ? label(a.validation_result) : "—"}</td>
                   <td data-label="Proposed">{fmtTime(a.proposed_at)}</td>
                 </tr>
               ))}

@@ -60,7 +60,7 @@ describe("incident list", () => {
       }),
     );
     renderPage();
-    expect(await screen.findByRole("link", { name: "run_failed" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Pipeline failure" })).toHaveAttribute(
       "href",
       "/incidents/i1",
     );
@@ -78,14 +78,14 @@ describe("incident list", () => {
         : jsonResponse({ items: [inc("i1")], next_cursor: "c1" }),
     );
     renderPage();
-    await screen.findByRole("link", { name: "run_failed" });
+    await screen.findByRole("link", { name: "Pipeline failure" });
     await userEvent.click(screen.getByRole("button", { name: "All" }));
     await waitFor(() => {
       const urls = f.mock.calls.map((c) => String(c[0]));
       expect(urls.some((u) => u.includes("/incidents") && !u.includes("open_only"))).toBe(true);
     });
     await userEvent.click(await screen.findByRole("button", { name: "Load more" }));
-    expect(await screen.findByRole("link", { name: "schema_drift" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Schema drift" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 

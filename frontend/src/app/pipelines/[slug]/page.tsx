@@ -31,6 +31,12 @@ function FreshnessPanel({ f, thresholdLabel }: { f: Freshness; thresholdLabel: s
           not a pipeline failure.
         </p>
       )}
+      {f.observed_health === "failed" && (
+        <p className="muted">
+          The health check counts this as breached when the latest run failed or got stuck, or when
+          no run arrived within the threshold.
+        </p>
+      )}
       <div className="fact-columns">
         <dl>
           <dt>Last known run</dt>
@@ -94,7 +100,15 @@ function RunSources({ slug, runId }: { slug: string; runId: string }) {
   );
 }
 
-function RunsTable({ slug, until }: { slug: string; until?: string }) {
+function RunsTable({
+  slug,
+  until,
+  freshness,
+}: {
+  slug: string;
+  until?: string;
+  freshness?: { thresholdSeconds: number; evaluated: boolean };
+}) {
   const { reportUnavailable } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const first = useApi(`runs:${slug}:${attempt}`, () => fetchRuns(slug, { limit: PAGE_SIZE }));
@@ -109,7 +123,16 @@ function RunsTable({ slug, until }: { slug: string; until?: string }) {
   const rows = [...(first.data?.items ?? []), ...extra];
 
   const tape = rows.flatMap((r) =>
-    r.started_at ? [{ id: r.id, started_at: r.started_at, normalized_status: r.normalized_status }] : [],
+    r.started_at
+      ? [
+          {
+            id: r.id,
+            started_at: r.started_at,
+            ended_at: r.ended_at,
+            normalized_status: r.normalized_status,
+          },
+        ]
+      : [],
   );
 
   async function loadMore() {
@@ -137,10 +160,14 @@ function RunsTable({ slug, until }: { slug: string; until?: string }) {
       {first.data && rows.length === 0 && <Empty>No runs collected yet.</Empty>}
       {tape.length > 0 && (
         <div className="run-history">
-          <RunTape runs={tape} until={until} label={`${tape.length} loaded runs`} />
+          <RunTape
+            runs={tape}
+            until={until}
+            freshness={freshness}
+            label={`${tape.length} loaded runs`}
+          />
           <p className="muted">
-            Each mark is a run at its start time, coloured by status. Wide blank stretches are
-            intervals with no recorded run.
+            Each mark is a run at its start time. Height and colour show its status.
           </p>
         </div>
       )}
@@ -285,6 +312,14 @@ function Detail({ slug }: { slug: string }) {
         <RunsTable
           slug={slug}
           until={fresh.data?.connector_health.last_successful_poll_at ?? undefined}
+          freshness={
+            fresh.data
+              ? {
+                  thresholdSeconds: fresh.data.freshness_threshold_seconds,
+                  evaluated: fresh.data.is_breached !== null,
+                }
+              : undefined
+          }
         />
       )}
     </AppShell>

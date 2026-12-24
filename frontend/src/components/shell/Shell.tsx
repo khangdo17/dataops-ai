@@ -104,6 +104,9 @@ export function Shell({
   const [open, setOpen] = useState(false);
   return (
     <div className="shell">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <aside className="rail">
         <div className="side-head">
           <Brand />
@@ -146,7 +149,7 @@ export function Shell({
           )}
           <div className="topbar-end">{account}</div>
         </header>
-        <main className="page">{children}</main>
+        <main className="page" id="main" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

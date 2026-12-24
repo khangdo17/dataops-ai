@@ -1,11 +1,14 @@
 .shell { min-height: 100dvh; }
 .rail { display: none; }
 .content { min-width: 0; }
-.page { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.page { max-width: var(--page-max); margin: 0 auto; padding: 1.25rem var(--gutter) 3rem; }
+.skip { position: fixed; top: -4rem; left: 0.75rem; z-index: 50; padding: 0.5rem 0.875rem; background: var(--ink); color: var(--bg); border-radius: var(--radius-sm); }
+.skip:focus { top: 0.5rem; }
 
-.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0.35rem 0.75rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 0.5rem; min-height: var(--bar); padding: 0.35rem var(--gutter); background: var(--surface); border-bottom: 1px solid var(--border); }
 .crumbs { display: flex; align-items: center; gap: 0.4rem; min-width: 0; margin: 0; padding: 0; list-style: none; color: var(--muted); white-space: nowrap; }
 .crumbs li { display: flex; align-items: center; gap: 0.4rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crumbs li:not(:last-child) { flex: none; }
 .crumbs li + li::before { content: "/"; color: var(--border-strong); }
 .crumbs li > a { color: var(--muted); }
 .crumbs li > a:hover { color: var(--ink); text-decoration: none; }
@@ -15,10 +18,10 @@
 .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
 .brand svg { flex: none; }
 .side { display: flex; flex-direction: column; gap: 0.125rem; min-height: 0; flex: 1; }
-.side-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.25rem; padding: 0 0.25rem 0 0.5rem; margin-bottom: 0.5rem; }
-.side-label { padding: 1rem 0.6rem 0.3rem; margin: 0; font-size: 0.75rem; color: var(--muted); }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: var(--bar); padding: 0 0 0 0.75rem; margin-bottom: 0.5rem; }
+.side-label { padding: 1rem 0.75rem 0.3rem; margin: 0; font-size: 0.75rem; color: var(--muted); }
 .side-nav { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; min-height: 0; }
-.side-link { display: flex; align-items: center; gap: 0.6rem; min-height: 2rem; padding: 0.25rem 0.6rem; color: var(--ink-2); border-radius: var(--radius-sm); white-space: nowrap; overflow: hidden; }
+.side-link { display: flex; align-items: center; gap: 0.6rem; min-height: 2.125rem; padding: 0.25rem 0.75rem; color: var(--ink-2); border-radius: var(--radius-sm); white-space: nowrap; overflow: hidden; }
 .side-link svg { flex: none; color: var(--muted); }
 .side-link span { overflow: hidden; text-overflow: ellipsis; }
 .side-link:hover { background: var(--surface-2); color: var(--ink); }
@@ -36,11 +39,12 @@
 .avatar { display: inline-grid; place-items: center; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; }
 
 @media (min-width: 62rem) {
-  .rail { position: fixed; inset: 0 auto 0 0; z-index: 25; display: flex; flex-direction: column; width: var(--rail); padding: 0.625rem 0.5rem; background: var(--surface); border-right: 1px solid var(--border); }
+  .rail { position: fixed; inset: 0 auto 0 0; z-index: 25; display: flex; flex-direction: column; width: var(--rail); padding: 0 0.875rem 0.875rem; background: var(--surface); border-right: 1px solid var(--border); }
   .content { margin-left: var(--rail); }
-  .topbar { padding: 0.35rem 1.5rem; background: var(--bg); }
+  /* same measure as .page, so breadcrumbs and titles share a left edge */
+  .topbar { padding-inline: max(var(--gutter), (100% - var(--page-max)) / 2 + var(--gutter)); background: var(--bg); }
   .menu-button { display: none !important; }
-  .page { padding: 1.5rem 1.5rem 3rem; }
+  .page { padding-top: 1.5rem; }
   :root[data-rail="collapsed"] .rail .brand-name, :root[data-rail="collapsed"] .rail .side-link span, :root[data-rail="collapsed"] .rail .side-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   :root[data-rail="collapsed"] .rail .brand { display: none; }
   :root[data-rail="collapsed"] .rail .side-head { justify-content: center; padding: 0; }

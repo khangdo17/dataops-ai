@@ -16,12 +16,21 @@ export default function DemoPage() {
       <PageHeader
         title="Pipeline monitoring"
         lede="Deterministic rules detect incidents in two data pipelines. Evidence is cited, and a person approves every recovery step."
-      >
+      />
+
+      <div className="guide">
+        <div>
+          <h2>Follow one failure to resolution</h2>
+          <p className="muted">
+            Eight steps: detection, investigation, a recommendation, your approval, a simulated
+            recovery and its validation.
+          </p>
+        </div>
         <Link className="button" href="/demo/scenarios/pipeline_failure">
           <Play size={14} aria-hidden="true" />
           Start the guided walkthrough
         </Link>
-      </PageHeader>
+      </div>
 
       <div className="section-head">
         <h2>Pipelines</h2>
@@ -60,6 +69,7 @@ export default function DemoPage() {
               <RunHistory
                 runs={s.runs}
                 until={s.incident.detected_at}
+                freshness={s.freshness}
                 caption={`Recent runs of ${name}`}
               />
             </section>

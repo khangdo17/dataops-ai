@@ -7,8 +7,8 @@
   --border: light-dark(#e7e7ea, #24262b);
   --border-strong: light-dark(#d5d6da, #34373e);
   --ink: light-dark(#18191c, #ededef);
-  --ink-2: light-dark(#4a4d55, #b9bbc2);
-  --muted: light-dark(#6c6f78, #8d909a);
+  --ink-2: light-dark(#3d4048, #c9cbd2);
+  --muted: light-dark(#565963, #a4a7b1);
   --accent: light-dark(#3355d1, #8ea4ff);
   --accent-soft: light-dark(#eef1fd, #1a2040);
 
@@ -25,11 +25,14 @@
 
   --radius: 8px;
   --radius-sm: 6px;
-  --rail: 15rem;
+  --rail: 15.5rem;
+  --bar: 3.25rem;
+  --gutter: clamp(1rem, 2.5vw, 2.5rem);
+  --page-max: 96rem;
   --shadow-pop: 0 8px 30px light-dark(rgb(15 17 22 / 12%), rgb(0 0 0 / 55%));
   --font: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root[data-rail="collapsed"] { --rail: 3.5rem; }
+:root[data-rail="collapsed"] { --rail: 4rem; }

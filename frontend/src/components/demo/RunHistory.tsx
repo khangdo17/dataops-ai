@@ -1,5 +1,6 @@
 import { RunTape } from "@/components/ui";
 import type { DemoRun } from "@/demo/data";
+import type { Freshness } from "@/lib/api";
 import { fmtDuration, fmtTime } from "@/lib/format";
 
 /** "8 succeeded, 3 partial": the tape in words, counted from the recorded runs. */
@@ -13,18 +14,28 @@ export function RunHistory({
   runs,
   caption,
   until,
+  freshness,
 }: {
   runs: DemoRun[];
   caption: string;
   /** Snapshot time that ends the tape's axis. */
   until: string;
+  freshness: Freshness;
 }) {
   if (runs.length === 0) return <p className="muted">No runs recorded.</p>;
   // a run with no start time has no place on the axis; the table still lists it
   const placed = runs.flatMap((r) => (r.started_at ? [{ ...r, started_at: r.started_at }] : []));
   return (
     <>
-      <RunTape runs={placed} until={until} label="Up to detection" />
+      <RunTape
+        runs={placed}
+        until={until}
+        label="Up to detection"
+        freshness={{
+          thresholdSeconds: freshness.freshness_threshold_seconds,
+          evaluated: freshness.is_breached !== null,
+        }}
+      />
       <p className="tape-summary">
         {runs.length} recorded runs: {summary(runs)}.
       </p>
@@ -74,8 +85,12 @@ export function TapeKey() {
         </li>
       ))}
       <li>
+        <span className="swatch swatch-wait" aria-hidden="true" />
+        waiting for a success
+      </li>
+      <li>
         <span className="swatch swatch-gap" aria-hidden="true" />
-        no successful run
+        past freshness limit
       </li>
     </ul>
   );

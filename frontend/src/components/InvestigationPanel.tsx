@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ApiError,
   fetchIntelligenceStatus,
@@ -11,7 +11,9 @@ import {
   type IntelligenceStatus,
   type Investigation,
 } from "@/lib/api";
+import { Confidence, EvidenceList, Refs, Section } from "@/components/investigation/parts";
 import { ErrorNote, Loading, Panel } from "@/components/ui";
+import { label } from "@/lib/labels";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
 import { hasRole } from "@/lib/roles";
@@ -37,23 +39,6 @@ export function statusLine(s: IntelligenceStatus): string {
   )}, this month ${money(s.remaining.month)}.`;
 }
 
-/** Cited evidence ids, each jumping to its entry under "Evidence cited". */
-function Ids({ inv, ids }: { inv: string; ids: string[] }) {
-  if (!ids.length) return null;
-  return (
-    <span className="muted">
-      {" ["}
-      {ids.map((id, i) => (
-        <Fragment key={id}>
-          {i > 0 && ", "}
-          <a href={`#${inv}-${id}`}>{id}</a>
-        </Fragment>
-      ))}
-      {"]"}
-    </span>
-  );
-}
-
 function Result({ inv }: { inv: Investigation }) {
   const r = inv.result;
   const cited = new Set<string>();
@@ -63,13 +48,15 @@ function Result({ inv }: { inv: Investigation }) {
   r?.recommended_diagnostic_actions?.forEach((a) => a.evidence_ids.forEach((i) => cited.add(i)));
   return (
     <div>
-      <p>
+      <p className="provenance">
         <span className="badge badge-unknown" data-testid="provider-badge">
-          {inv.provider === "offline" ? "offline rule-based (not AI)" : (inv.provider ?? "unknown")}
-        </span>{" "}
-        {inv.is_simulated && <span className="badge badge-sim">simulated</span>}{" "}
-        {inv.outcome === "degraded" && <span className="badge badge-sev-warning">degraded</span>}{" "}
-        {inv.outcome === "insufficient_evidence" && <span className="badge badge-sev-info">insufficient evidence</span>}
+          {inv.provider === "offline" ? "offline rule-based (not AI)" : `live model: ${inv.provider ?? "unknown"}`}
+        </span>
+        {inv.is_simulated && <span className="badge badge-sim">simulated</span>}
+        {inv.outcome === "degraded" && <span className="badge badge-sev-warning">degraded</span>}
+        {inv.outcome === "insufficient_evidence" && (
+          <span className="badge badge-sev-info">insufficient evidence</span>
+        )}
       </p>
       {inv.outcome === "insufficient_evidence" && (
         <p role="note" className="panel-note">
@@ -82,106 +69,85 @@ function Result({ inv }: { inv: Investigation }) {
           to low).
         </p>
       )}
-      {r?.incident_summary && <p>{r.incident_summary}</p>}
+      {r?.incident_summary && <p className="prose">{r.incident_summary}</p>}
       {r?.scope && <p className="muted">Scope: {r.scope}</p>}
       {inv.confidence_level && (
-        <p className="muted">
-          Overall confidence: {inv.confidence_level} ({inv.confidence_note})
+        <p>
+          <Confidence level={inv.confidence_level} note={inv.confidence_note} />
         </p>
       )}
-      {(r?.root_cause_hypotheses?.length ?? 0) > 0 && (
-        <>
-          <h3>Hypotheses</h3>
-          <ol>
+      <div className="findings">
+        {(r?.root_cause_hypotheses?.length ?? 0) > 0 && (
+          <Section title="Hypotheses">
             {r!.root_cause_hypotheses!.map((h, i) => (
-              <li key={i}>
-                {h.statement}
-                <div className="muted">
-                  confidence: {h.confidence_level} (heuristic)
-                  {h.confidence_basis ? `. ${h.confidence_basis}` : ""}
-                  <Ids inv={inv.id} ids={h.supporting_evidence_ids} />
-                </div>
-              </li>
+              <div key={i} className="hypothesis">
+                <p>{h.statement}</p>
+                <Confidence level={h.confidence_level} />
+                {h.confidence_basis && <p className="muted">{h.confidence_basis}</p>}
+                <p className="cites">
+                  Cites <Refs prefix={inv.id} ids={h.supporting_evidence_ids} />
+                </p>
+              </div>
             ))}
-          </ol>
-        </>
-      )}
-      {(r?.supporting_evidence?.length ?? 0) > 0 && (
-        <>
-          <h3>Supporting evidence</h3>
-          <ul>
-            {r!.supporting_evidence!.map((c, i) => (
-              <li key={i}>
-                {c.claim}
-                <Ids inv={inv.id} ids={c.evidence_ids} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {(r?.contradicting_evidence?.length ?? 0) > 0 && (
-        <>
-          <h3>Contradicting evidence</h3>
-          <ul>
-            {r!.contradicting_evidence!.map((c, i) => (
-              <li key={i}>
-                {c.claim}
-                <Ids inv={inv.id} ids={c.evidence_ids} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {(r?.missing_information?.length ?? 0) > 0 && (
-        <>
-          <h3>Missing information</h3>
-          <ul>
-            {r!.missing_information!.map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      {(r?.recommended_diagnostic_actions?.length ?? 0) > 0 && (
-        <>
-          <h3>Diagnostic actions (advisory only)</h3>
-          <ul>
-            {r!.recommended_diagnostic_actions!.map((a, i) => (
-              <li key={i}>
-                <strong>{a.action_type}</strong>: {a.description}
-                {a.rationale ? ` — ${a.rationale}` : ""}
-                <Ids inv={inv.id} ids={a.evidence_ids} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {inv.evidence.length > 0 && (
-        <>
-          <h3>Evidence cited</h3>
-          <ul className="evidence">
-            {inv.evidence
-              .filter((e) => cited.has(e.id))
-              .map((e) => (
-                <li key={e.id} id={`${inv.id}-${e.id}`}>
-                  <strong>{e.id}</strong> {e.type ?? "evidence"}
-                  {e.source_ref ? `, from ${e.source_ref.table ?? "?"}:${e.source_ref.id ?? "?"}` : ""}
-                  {e.origin === "synthetic" && <span className="badge badge-sim"> synthetic</span>}
-                  {e.text && <div className="muted">{e.text}</div>}
+          </Section>
+        )}
+        {(
+          [
+            ["Supporting evidence", r?.supporting_evidence],
+            ["Contradicting evidence", r?.contradicting_evidence],
+          ] as const
+        ).map(([title, claims]) =>
+          claims?.length ? (
+            <Section key={title} title={title}>
+              <ul>
+                {claims.map((c, i) => (
+                  <li key={i}>
+                    {c.claim} <Refs prefix={inv.id} ids={c.evidence_ids} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null,
+        )}
+        {(r?.missing_information?.length ?? 0) > 0 && (
+          <Section title="Missing information">
+            <ul>
+              {r!.missing_information!.map((m, i) => (
+                <li key={i}>{m}</li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {(r?.recommended_diagnostic_actions?.length ?? 0) > 0 && (
+          <Section title="Diagnostic actions (advisory only)">
+            <ul>
+              {r!.recommended_diagnostic_actions!.map((a, i) => (
+                <li key={i}>
+                  <strong title={a.action_type}>{label(a.action_type)}</strong>: {a.description}
+                  {a.rationale ? ` ${a.rationale}` : ""} <Refs prefix={inv.id} ids={a.evidence_ids} />
                 </li>
               ))}
-          </ul>
-        </>
+            </ul>
+          </Section>
+        )}
+      </div>
+      {inv.evidence.length > 0 && (
+        <Section title="Evidence cited">
+          <EvidenceList prefix={inv.id} blocks={inv.evidence.filter((e) => cited.has(e.id))} />
+        </Section>
       )}
-      <p className="muted" data-testid="usage-line">
-        {inv.usage
-          ? `Tokens in/out: ${inv.usage.input_tokens ?? 0}/${inv.usage.output_tokens ?? 0}, cost ${money(
-              inv.usage.cost_usd,
-            )} (${inv.usage.cost_basis})`
-          : "No usage recorded."}
-        {inv.latency_ms !== null ? `, ${inv.latency_ms} ms` : ""}
-        {inv.model ? `, model ${inv.model}` : ""}
-      </p>
+      <details className="technical">
+        <summary>Technical details</summary>
+        <p className="muted" data-testid="usage-line">
+          {inv.usage
+            ? `Tokens in/out: ${inv.usage.input_tokens ?? 0}/${inv.usage.output_tokens ?? 0}, cost ${money(
+                inv.usage.cost_usd,
+              )} (${inv.usage.cost_basis})`
+            : "No usage recorded."}
+          {inv.latency_ms !== null ? `, ${inv.latency_ms} ms` : ""}
+          {inv.model ? `, model ${inv.model}` : ""}
+        </p>
+      </details>
     </div>
   );
 }
