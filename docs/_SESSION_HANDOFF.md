@@ -1,6 +1,15 @@
 # Session Handoff Record (internal — not a Phase 0/0.1/1 deliverable)
 
-> ## CHECKPOINT (2026-12-23): development is PAUSED after Phase 4.2. Read this block first.
+> ## CHECKPOINT (2026-12-24): MVP built, deployment not started. Read this block first.
+> - PR #4 merged (`3e0a130`) with documented exceptions (`docs/PHASE4_ACCEPTANCE.md`). Phase 5 is PR #5; the operator UI, static demo and deployment readiness are the PR after it (see GitHub for merge state).
+> - Owner actions left: create Neon, Render, Vercel and DNS per `docs/DEPLOYMENT.md`. **Nothing is provisioned; do not provision without approval.**
+> - Live OpenAI disabled, budgets 0, Step D not run. Do not retune on spent sets.
+> - `dataops` is evaluation EVIDENCE; test on `dataops_test`. Gitignored paid evidence under `eval/live_results/` is unchanged.
+> - Regenerate the demo after behaviour changes: `tools/demo/export_demo.py` (ADR 0014).
+> - Open follow-ups: real upstream connection (needs credentials and approval), API rate limiting, `/readyz` exposure, proxy-aware login throttle, `docs/PRD.md` §6 questions.
+
+
+> ## Superseded checkpoint (2026-12-23), kept for the evaluation record
 > **State:** PR #4 (`feature/phase-4-ai-investigation`) is open, **not merged**; Phase 5 not started. Live API disabled, all budgets 0, no key in the environment, Docker Compose services stopped (volumes/data kept).
 >
 > **Completed (commits on PR #4):** Phase 4 `876b4bc`..`9c865e5`; 4.1 `8923f5f`, `6f695d9`, `8cfa551`, `3cc7ab2`, `f9f8e23`; live-eval-1 report/evidence `8fa3b77`; 4.2 datasets+criteria frozen `edc26d2`; 4.2 implementation `6dc0b23`; retrieval configuration frozen `b2a4511`; final3 result `98b638c`. Phases 0-3 are merged to `main`.

@@ -128,8 +128,11 @@ export function AuthProvider({
     setUnauthenticatedHandler(clear);
     // Restore session on load. refreshSession() is single-flight, so React
     // StrictMode's double effect cannot rotate the cookie twice.
+    // The public demo is static: it must never wake the backend or its database.
+    const isDemo = window.location.pathname.startsWith("/demo");
     void (async () => {
-      await restore();
+      if (isDemo) clear();
+      else await restore();
     })();
     return () => {
       alive.current = false;

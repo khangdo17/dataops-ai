@@ -187,4 +187,51 @@ describe("incident detail", () => {
     await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
     expect(screen.queryByText("Could not load the incident.")).toBeNull();
   });
+
+  it("after validating, Resolve sends automated_revalidation (no stale form)", async () => {
+    let state = "recovery_executing";
+    const bodies: unknown[] = [];
+    const f = mockFetch();
+    f.mockImplementation(async (input, init) => {
+      const url = String(input);
+      const post = init?.method === "POST";
+      if (url.endsWith("/auth/refresh")) return jsonResponse(tokenBody());
+      if (url.endsWith("/auth/me")) return jsonResponse({ ...ME, role: "operator" });
+      if (url.endsWith("/validate")) {
+        state = "recovery_validated";
+        return jsonResponse({});
+      }
+      if (post) bodies.push(JSON.parse(String(init.body)));
+      if (url.endsWith("/timeline?limit=100")) return jsonResponse(TIMELINE);
+      if (url.includes("/intelligence/status")) return errorResponse(404, "NOT_FOUND");
+      if (url.includes("/investigations")) return jsonResponse({ items: [], next_cursor: null });
+      if (url.endsWith("/recovery-recommendations"))
+        return jsonResponse({ can_propose: false, items: [] });
+      if (url.endsWith("/audit")) return jsonResponse([]);
+      if (url.endsWith("/recovery-actions"))
+        return jsonResponse([
+          {
+            id: "a1",
+            action_type: "advisory_retry",
+            status: state === "recovery_executing" ? "executing" : "validated",
+            is_simulated: true,
+            affected_source_keys: [],
+          },
+        ]);
+      return jsonResponse(INC({ lifecycle_state: state, allowed_actions: ["resolve"] }));
+    });
+    render(
+      <AuthProvider>
+        <IncidentDetailPage />
+      </AuthProvider>,
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Validate" }));
+    await screen.findByRole("option", { name: "Validated recovery" });
+    expect(screen.getAllByRole("button", { name: "Resolve" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Resolve" }));
+    await waitFor(() =>
+      expect(bodies).toContainEqual({ resolution_method: "automated_revalidation" }),
+    );
+  });
 });

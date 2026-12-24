@@ -100,3 +100,9 @@ export DATABASE_URL=postgresql+psycopg://dataops:dataops_local_dev_only@localhos
 `dataops_scratch` is the same for read-only diagnostics (`eval retrieval --embedding-cache ...`).
 `tests/_dbguard.py` makes pytest exit with code 4 if `DATABASE_URL` points at a database whose
 `llm_usage` holds non-offline rows or whose `eval_run` holds live runs.
+
+## Images and knowledge base
+
+The backend image builds from the repository root (`backend/Dockerfile`, allow-listed by the root
+`.dockerignore`) so that `knowledge/` is baked in. With `KB_INDEX_ON_START=true` the container indexes
+it at startup with the offline embedder. Leave it false on a database holding paid embeddings.

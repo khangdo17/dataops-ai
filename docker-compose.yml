@@ -21,7 +21,8 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       APP_ENV: ${APP_ENV:-dev}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -38,14 +39,12 @@ services:
       INTELLIGENCE_ENABLED: ${INTELLIGENCE_ENABLED:-true}
       LLM_PROVIDER: ${LLM_PROVIDER:-offline}
       LLM_LIVE_ENABLED: ${LLM_LIVE_ENABLED:-false}
+      KB_INDEX_ON_START: ${KB_INDEX_ON_START:-false}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
     volumes:
-      # Local dev only: the knowledge-base corpus and eval data live outside the backend build
-      # context, so `kb index` reads them from read-only mounts (a deployment must bake or fetch them).
-      - ./knowledge:/app/knowledge:ro
+      # Local dev only: eval data for the CLI. knowledge/ is baked into the image.
       - ./eval:/app/eval:ro
-      - ./docs:/app/docs:ro
     ports:
       - "${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:

@@ -47,7 +47,7 @@ This mapping is a first cut (`docs/PRD.md` §6, open question #12), not validate
 - **Not done / not claimed:** no cloud resources provisioned, nothing deployed, GitHub Actions workflow has not run on GitHub, no external-mode cron workflow added.
 - Deployment target is now $0/month (Vercel Hobby + Render Free + Neon Free + GitHub Actions); free-tier limits (cold starts, 100 CU-hours, 15-minute cadence floor) constrain Phase 2–3 design: see ADR 0006.
 
-## Phase 2 — Metadata Integration & Observability (v0.1) — implemented locally with synthetic data (commit pending push approval)
+## Phase 2 — Metadata Integration & Observability (v0.1) — implemented locally with synthetic data (merged)
 
 Delivered: migrations `0002_registry`/`0003_runs_and_sync`, normalizer, fixture + HTTP connectors (HTTP never run against a real host), checkpointed/stale-guarded sync engine, bounded reconciliation, `collect-metadata`/`reconcile-metadata` jobs, registry CLI, read-only API (8 routes) and minimal UI with cold-start handling, external-scheduler workflow shipped **disabled**. **Not done:** real upstream integration, production scheduling, registry write endpoints, Neon measurements, incident detection (Phase 3). Contract and decisions: `docs/PHASE2_CONTRACT.md`, ADR 0009. The original Phase 2 task list below is retained for reference.
 
@@ -60,7 +60,7 @@ Delivered: migrations `0002_registry`/`0003_runs_and_sync`, normalizer, fixture 
 - **Risks**: Market Pulse's unverified schema may force a mid-phase model revision; this is the single biggest schedule risk in the whole roadmap.
 - **Estimated effort**: 5–8 days.
 
-## Phase 3 — Data Quality & Incident Management (v0.2) — implemented locally with synthetic data (commit pending push approval)
+## Phase 3 — Data Quality & Incident Management (v0.2) — implemented locally with synthetic data (merged)
 
 Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic detector (pure rules, injected clock, observation gate), incident lifecycle with DB-enforced dedup, append-only audit trail and same-transaction event trigger, `detect-incidents` job, operator CLI/config, 9 incident endpoints, minimal incident UI. Contract `docs/PHASE3_CONTRACT.md`, ADR 0011. **Not done:** AI investigation, recovery, simulation, column-signature schema drift, manual incident creation (`POST /incidents`), real-upstream tuning of thresholds. The original task list below is retained for reference.
 
@@ -73,7 +73,7 @@ Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic de
 - **Risks**: detection thresholds tuned on assumption rather than real incident history initially — expect at least one tuning pass after real-world exposure.
 - **Estimated effort**: 5–7 days.
 
-## Phase 4 — AI Investigation & Evaluation (v0.3)
+## Phase 4 — AI Investigation & Evaluation (v0.3) — merged for MVP with exceptions (docs/PHASE4_ACCEPTANCE.md)
 
 > **Deviation (ADR 0012, owner decision):** investigations are **operator-triggered only**; the earlier "every auto-created incident gets an investigation" is withdrawn. Detection never depends on the AI plane. Phase 4 is built and evaluated with offline providers and synthetic fixtures; live OpenAI use, and the live evaluation (suite D), need separate owner approval.
 
@@ -85,7 +85,7 @@ Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic de
 - **Risks**: real LLM behavior may require loosening or tightening the illustrative thresholds from Phase 0 (open question #9); cost/latency only become knowable once a provider is chosen (open question #10).
 - **Estimated effort**: 7–10 days.
 
-## Phase 5 — Failure Simulation & Controlled Recovery (v1.0)
+## Phase 5 — Failure Simulation & Controlled Recovery (v1.0) — MVP implemented (ADR 0013)
 
 - **Objective**: implement the sandboxed Failure Simulation Lab and the advisory-only Recovery Orchestrator.
 - **Tasks**: the 10-scenario injection catalog as runnable sandboxed fixtures, structural `is_simulated` isolation at the database level (composite-FK pinning on every simulation-adjacent table, not just an application-layer convention — the single highest-priority security test per `docs/TEST_STRATEGY.md`), the 3 MVP recovery actions with mandatory separate approve/execute steps and **per-source** post-recovery validation (checks the specific originally-affected source, with an explicit `is_simulated` branch so a simulated validation never polls a real connector), recovery timeline dashboard view, full audit log.
@@ -95,7 +95,7 @@ Delivered: migrations `0004_incidents`/`0005_detection_config`, deterministic de
 - **Risks**: this phase carries the highest blast-radius-if-wrong of any phase (it is the one place where "safe by design" must be proven, not asserted) — budget real adversarial testing time, not just happy-path tests.
 - **Estimated effort**: 6–9 days.
 
-## Phase 6 — Testing, Benchmarking, Deployment & Portfolio Integration (v1.0)
+## Phase 6 — Testing, Benchmarking, Deployment & Portfolio Integration (v1.0) — static demo and deployment readiness implemented (ADR 0014); not deployed, no benchmarks
 
 - **Objective**: close out all MVP-time acceptance criteria deferred from Phase 0/0.1, build the public demo router, deploy, and integrate into the portfolio.
 - **Tasks**: the public-demo router (`api/routers/public_demo.py`, no shared import with real collectors/recovery-execute/live-investigation-trigger per `docs/adr/0004-public-demo-isolation.md`) and its pre-generated sample-investigation set; full E2E (Playwright) suite across all dashboard flows, including the public demo; the reliability/performance benchmarks designed (not run) in `docs/TEST_STRATEGY.md`; security review pass (credential rotation test, prompt-injection adversarial suite, secret-scrubbing check, public-demo rate-limiting from `docs/SECURITY.md`/ADR 0004); deployment to the chosen hosting target (open question #5) at `dataops.khangdo.dev`; link-up with `khangdo-portfolio-main`.

@@ -7,6 +7,7 @@ import os
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+from dataops_ai.data_plane.db import normalize_url
 from dataops_ai.data_plane.models import Base
 
 config = context.config
@@ -35,7 +36,7 @@ def run_migrations_online() -> None:
         return
     # An explicit URL set on the Config (tests / programmatic use) wins over the environment.
     url = config.get_main_option("sqlalchemy.url") or _url()
-    engine = create_engine(url, poolclass=pool.NullPool)
+    engine = create_engine(normalize_url(url), poolclass=pool.NullPool)
     with engine.connect() as conn:
         context.configure(connection=conn, target_metadata=target_metadata)
         with context.begin_transaction():

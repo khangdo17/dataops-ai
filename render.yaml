@@ -1,0 +1,30 @@
+# Render Blueprint (free plan). Nothing is provisioned until the owner creates it: docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: dataops-ai-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    # /healthz never touches the database, so health checks do not wake Neon.
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    domains:
+      - api.dataops.khangdo.dev
+    envVars:
+      - { key: APP_ENV, value: prod }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: CORS_ALLOWED_ORIGINS, value: "https://dataops.khangdo.dev" }
+      - { key: SCHEDULER_MODE, value: "off" }
+      - { key: COLLECTION_ENABLED, value: "false" }
+      - { key: CONNECTOR_MODE, value: fixture }
+      - { key: ALLOW_UPSTREAM_ACCESS, value: "false" }
+      - { key: INTELLIGENCE_ENABLED, value: "true" }
+      - { key: LLM_PROVIDER, value: offline }
+      - { key: LLM_LIVE_ENABLED, value: "false" }
+      - { key: KB_INDEX_ON_START, value: "true" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: BOOTSTRAP_ADMIN_EMAIL, sync: false }
+      - { key: BOOTSTRAP_ADMIN_PASSWORD, sync: false }
