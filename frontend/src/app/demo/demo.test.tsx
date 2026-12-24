@@ -43,6 +43,27 @@ describe("public demo", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("keeps focus on the next action and ends it on the outcome", async () => {
+    const user = userEvent.setup();
+    render(<Walkthrough scenario={SCENARIOS[0]!} />);
+    screen.getByRole("button", { name: "Run detection" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Investigate" })).toHaveFocus();
+    for (let i = 0; i < 6; i++) await user.keyboard("{Enter}");
+    expect(screen.getByRole("region", { name: "Outcome" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Restart" }));
+    expect(screen.getByRole("button", { name: "Run detection" })).toHaveFocus();
+  });
+
+  it("shows both pipelines' recorded runs as tapes and leads into the walkthrough", () => {
+    const { container } = render(<DemoPage />);
+    expect(container.querySelectorAll(".tape")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Start the guided walkthrough" })).toHaveAttribute(
+      "href",
+      "/demo/scenarios/pipeline_failure",
+    );
+  });
+
   it("labels the dashboard data as simulated", () => {
     render(<DemoPage />);
     expect(screen.getAllByText("Simulated").length).toBeGreaterThanOrEqual(2);

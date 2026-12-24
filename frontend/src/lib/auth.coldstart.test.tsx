@@ -8,7 +8,7 @@ import HomePage from "@/app/pipelines/page";
 import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ replace }) }));
 
 beforeEach(() => {
   replace.mockClear();

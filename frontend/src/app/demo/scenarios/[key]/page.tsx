@@ -15,8 +15,8 @@ export default async function ScenarioPage({ params }: { params: Promise<{ key: 
   if (!scenario) notFound();
   return (
     <>
-      <p>
-        <Link href="/demo">← Dashboard</Link>
+      <p className="back">
+        <Link href="/demo">Back to dashboard</Link>
       </p>
       <Walkthrough key={scenario.key} scenario={scenario} />
     </>

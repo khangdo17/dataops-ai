@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { fetchAllRecoveryActions } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
@@ -10,23 +11,22 @@ import { useApi } from "@/lib/useApi";
 function RecoveryList() {
   const { data, error, loading } = useApi("recovery", fetchAllRecoveryActions);
   return (
-    <section className="card" aria-labelledby="rl-title">
-      <h1 id="rl-title">Recovery</h1>
-      <p className="muted">
-        Recovery is advisory. Open an incident to propose, approve, execute or validate.
-      </p>
-      {loading && (
-        <p role="status" className="muted">
-          Loading recovery actions…
-        </p>
+    <>
+      <PageHeader
+        title="Recovery"
+        lede="Recovery is advisory. Open an incident to propose, approve, execute or validate."
+      />
+      {loading && <Loading>Loading recovery actions…</Loading>}
+      {error && <ErrorNote>Could not load recovery actions. Reload the page to try again.</ErrorNote>}
+      {data && data.length === 0 && (
+        <Panel>
+          <Empty>
+            No recovery actions yet. Propose one from an <Link href="/incidents">incident</Link>.
+          </Empty>
+        </Panel>
       )}
-      {error && (
-        <p role="alert" className="error">
-          Could not load recovery actions.
-        </p>
-      )}
-      {data && data.length === 0 && <p className="muted">No recovery actions yet.</p>}
       {data && data.length > 0 && (
+        <Panel label="Recovery actions">
         <div className="scroll">
           <table>
             <thead>
@@ -48,7 +48,7 @@ function RecoveryList() {
                   </th>
                   <td>
                     {a.pipeline_slug}
-                    {a.is_simulated && <span className="badge badge-sim">Simulated</span>}
+                    {a.is_simulated && <SimTag />}
                   </td>
                   <td>{a.status}</td>
                   <td>{a.validation_result ?? "—"}</td>
@@ -58,8 +58,9 @@ function RecoveryList() {
             </tbody>
           </table>
         </div>
+        </Panel>
       )}
-    </section>
+    </>
   );
 }
 

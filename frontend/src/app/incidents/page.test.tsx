@@ -6,7 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ME, jsonResponse, mockFetch, tokenBody } from "@/test/helpers";
 import IncidentsPage from "./page";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ replace: vi.fn() }) }));
 beforeEach(() => {
   setAccessToken(null);
   setUnauthenticatedHandler(null);

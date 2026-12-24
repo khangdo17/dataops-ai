@@ -32,9 +32,9 @@ export function AccountPanel() {
   }
 
   return (
-    <section className="card" aria-labelledby="account-title">
+    <section className="card account" aria-labelledby="account-title">
       <h2 id="account-title">Account</h2>
-      <p className="muted">Signed-in operator (from /auth/me)</p>
+      <p className="muted">Signed-in operator</p>
       <dl>
         <dt>ID</dt>
         <dd>{user.id}</dd>

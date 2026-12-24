@@ -11,6 +11,7 @@ import {
   recoveryStep,
   type RecoveryAction,
 } from "@/lib/api";
+import { ErrorNote, Loading, Panel } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
 import { canExecuteRecovery, hasRole } from "@/lib/roles";
@@ -23,11 +24,29 @@ function Audit({ actionId, version }: { actionId: string; version: number }) {
     <ol className="timeline" aria-label="Recovery audit trail">
       {data.map((e) => (
         <li key={e.id}>
-          <strong>{e.to_status}</strong> · {e.actor} · {fmtTime(e.occurred_at)}
+          <time dateTime={e.occurred_at}>{fmtTime(e.occurred_at)}</time>
+          <span>
+            <strong>{e.to_status}</strong> by {e.actor}
+          </span>
         </li>
       ))}
     </ol>
   );
+}
+
+const STATUS_BADGE: Record<string, string> = {
+  validated: "badge-healthy",
+  failed: "badge-failed",
+  rejected: "badge-unknown",
+};
+
+/** What the action is waiting for, in words. */
+function nextStep(a: RecoveryAction): string | null {
+  if (a.validation_result === "not_applicable") return "Nothing to validate for this action.";
+  if (a.status === "proposed") return "Waiting for a human to approve or reject. Nothing has run.";
+  if (a.status === "approved") return "Approved. Nothing has run yet.";
+  if (a.status === "executing") return "Executed. Waiting for validation.";
+  return null;
 }
 
 /** Every step is a separate click; the server re-checks role, scope and state each time. */
@@ -74,17 +93,14 @@ export function RecoveryPanel({
   const history = Array.isArray(actions.data) ? actions.data : [];
 
   return (
-    <section className="card" aria-labelledby="rec-title">
-      <h2 id="rec-title">Recovery</h2>
+    <Panel title="Recovery" label="Recovery">
       <p className="muted">
         Advisory only. DataOps AI never calls the pipeline: a human approves, executes and
         validates each step{simulated ? ", and here every effect is simulated" : ""}.
       </p>
-      {recs.error && (
-        <p role="alert" className="error">
-          Could not load recommendations.
-        </p>
-      )}
+      {recs.error && <ErrorNote>Could not load recommendations.</ErrorNote>}
+      {actions.error && <ErrorNote>Could not load recovery actions.</ErrorNote>}
+      {(recs.loading || actions.loading) && <Loading>Loading recovery…</Loading>}
       {message && (
         <p role="alert" className="error">
           {message}
@@ -130,18 +146,21 @@ export function RecoveryPanel({
           </ul>
         </>
       )}
-      {history.length === 0 && !actions.loading && <p className="muted">No recovery proposed.</p>}
+      {history.length === 0 && !actions.loading && !actions.error && (
+        <p className="muted">No recovery proposed.</p>
+      )}
       {history.map((a) => (
         <article key={a.id} className="recovery-action">
           <h3>
-            {a.action_type} <span className="badge badge-unknown">{a.status}</span>
+            {a.action_type} <span className={`badge ${STATUS_BADGE[a.status] ?? "badge-sev-info"}`}>{a.status}</span>
           </h3>
           <p className="muted">
             Proposed {fmtTime(a.proposed_at)}
             {a.affected_source_keys.length > 0 &&
-              ` · checks sources: ${a.affected_source_keys.join(", ")}`}
-            {a.validation_result && ` · validation: ${a.validation_result}`}
+              `, checks sources: ${a.affected_source_keys.join(", ")}`}
+            {a.validation_result && `, validation: ${a.validation_result}`}
           </p>
+          {nextStep(a) && <p>{nextStep(a)}</p>}
           {operator && ["proposed", "approved", "executing"].includes(a.status) && (
             <>
               {a.status !== "executing" && (
@@ -191,6 +210,6 @@ export function RecoveryPanel({
           <Audit actionId={a.id} version={version} />
         </article>
       ))}
-    </section>
+    </Panel>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { NavBar } from "@/components/NavBar";
 import { Protected } from "@/components/Protected";
+import { ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import {
   ApiError,
   cleanupSimulation,
@@ -43,22 +44,17 @@ function Lab() {
 
   return (
     <>
-      <section className="card" aria-labelledby="sim-title">
-        <h1 id="sim-title">Failure simulation</h1>
-        <p className="muted">
-          Each run creates a separate synthetic pipeline and runs the real detection rules on it.
-          Nothing touches a real pipeline or its data.
-        </p>
-        {message && (
-          <p role="alert" className="error">
-            {message}
-          </p>
-        )}
-        {(catalogue.error || runs.error) && (
-          <p role="alert" className="error">
-            Could not load the simulation lab.
-          </p>
-        )}
+      <PageHeader
+        title="Failure simulation"
+        lede="Each run creates a separate synthetic pipeline and runs the real detection rules on it. Nothing touches a real pipeline or its data."
+      />
+      {message && <ErrorNote>{message}</ErrorNote>}
+      {(catalogue.error || runs.error) && (
+        <ErrorNote>Could not load the simulation lab. Reload the page to try again.</ErrorNote>
+      )}
+      <Panel title="Scenarios" aside={<SimTag />}>
+        {catalogue.loading && <Loading>Loading scenarios…</Loading>}
+        {!operator && <p className="muted">Starting a simulation needs the operator role.</p>}
         {catalogue.data && (
           <>
             <label>
@@ -90,9 +86,9 @@ function Lab() {
             </div>
           </>
         )}
-      </section>
-      <section className="card" aria-labelledby="runs-title">
-        <h2 id="runs-title">Simulation runs</h2>
+      </Panel>
+      <Panel title="Simulation runs" label="Simulation runs">
+        {runs.loading && <Loading>Loading simulation runs…</Loading>}
         {runs.data && runs.data.length === 0 && <p className="muted">No simulations yet.</p>}
         {runs.data && runs.data.length > 0 && (
           <div className="scroll">
@@ -145,7 +141,7 @@ function Lab() {
             </table>
           </div>
         )}
-      </section>
+      </Panel>
     </>
   );
 }

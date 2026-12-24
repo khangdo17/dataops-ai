@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   ApiError,
   fetchIntelligenceStatus,
@@ -11,6 +11,7 @@ import {
   type IntelligenceStatus,
   type Investigation,
 } from "@/lib/api";
+import { ErrorNote, Loading, Panel } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
 import { hasRole } from "@/lib/roles";
@@ -36,8 +37,21 @@ export function statusLine(s: IntelligenceStatus): string {
   )}, this month ${money(s.remaining.month)}.`;
 }
 
-function Ids({ ids }: { ids: string[] }) {
-  return ids.length ? <span className="muted"> [{ids.join(", ")}]</span> : null;
+/** Cited evidence ids, each jumping to its entry under "Evidence cited". */
+function Ids({ inv, ids }: { inv: string; ids: string[] }) {
+  if (!ids.length) return null;
+  return (
+    <span className="muted">
+      {" ["}
+      {ids.map((id, i) => (
+        <Fragment key={id}>
+          {i > 0 && ", "}
+          <a href={`#${inv}-${id}`}>{id}</a>
+        </Fragment>
+      ))}
+      {"]"}
+    </span>
+  );
 }
 
 function Result({ inv }: { inv: Investigation }) {
@@ -50,20 +64,20 @@ function Result({ inv }: { inv: Investigation }) {
   return (
     <div>
       <p>
-        <span className="badge" data-testid="provider-badge">
+        <span className="badge badge-unknown" data-testid="provider-badge">
           {inv.provider === "offline" ? "offline rule-based (not AI)" : (inv.provider ?? "unknown")}
         </span>{" "}
-        {inv.is_simulated && <span className="badge">simulated</span>}{" "}
-        {inv.outcome === "degraded" && <span className="badge">degraded</span>}{" "}
-        {inv.outcome === "insufficient_evidence" && <span className="badge">insufficient evidence</span>}
+        {inv.is_simulated && <span className="badge badge-sim">simulated</span>}{" "}
+        {inv.outcome === "degraded" && <span className="badge badge-sev-warning">degraded</span>}{" "}
+        {inv.outcome === "insufficient_evidence" && <span className="badge badge-sev-info">insufficient evidence</span>}
       </p>
       {inv.outcome === "insufficient_evidence" && (
-        <p role="note">
+        <p role="note" className="panel-note">
           There was not enough evidence to propose a root cause. No model was called.
         </p>
       )}
       {inv.outcome === "degraded" && (
-        <p role="note">
+        <p role="note" className="panel-note">
           The output could not be fully validated; treat it with extra caution (confidence forced
           to low).
         </p>
@@ -77,15 +91,15 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {(r?.root_cause_hypotheses?.length ?? 0) > 0 && (
         <>
-          <h4>Hypotheses</h4>
+          <h3>Hypotheses</h3>
           <ol>
             {r!.root_cause_hypotheses!.map((h, i) => (
               <li key={i}>
                 {h.statement}
                 <div className="muted">
                   confidence: {h.confidence_level} (heuristic)
-                  {h.confidence_basis ? ` · ${h.confidence_basis}` : ""}
-                  <Ids ids={h.supporting_evidence_ids} />
+                  {h.confidence_basis ? `. ${h.confidence_basis}` : ""}
+                  <Ids inv={inv.id} ids={h.supporting_evidence_ids} />
                 </div>
               </li>
             ))}
@@ -94,12 +108,12 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {(r?.supporting_evidence?.length ?? 0) > 0 && (
         <>
-          <h4>Supporting evidence</h4>
+          <h3>Supporting evidence</h3>
           <ul>
             {r!.supporting_evidence!.map((c, i) => (
               <li key={i}>
                 {c.claim}
-                <Ids ids={c.evidence_ids} />
+                <Ids inv={inv.id} ids={c.evidence_ids} />
               </li>
             ))}
           </ul>
@@ -107,12 +121,12 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {(r?.contradicting_evidence?.length ?? 0) > 0 && (
         <>
-          <h4>Contradicting evidence</h4>
+          <h3>Contradicting evidence</h3>
           <ul>
             {r!.contradicting_evidence!.map((c, i) => (
               <li key={i}>
                 {c.claim}
-                <Ids ids={c.evidence_ids} />
+                <Ids inv={inv.id} ids={c.evidence_ids} />
               </li>
             ))}
           </ul>
@@ -120,7 +134,7 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {(r?.missing_information?.length ?? 0) > 0 && (
         <>
-          <h4>Missing information</h4>
+          <h3>Missing information</h3>
           <ul>
             {r!.missing_information!.map((m, i) => (
               <li key={i}>{m}</li>
@@ -130,13 +144,13 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {(r?.recommended_diagnostic_actions?.length ?? 0) > 0 && (
         <>
-          <h4>Diagnostic actions (advisory only)</h4>
+          <h3>Diagnostic actions (advisory only)</h3>
           <ul>
             {r!.recommended_diagnostic_actions!.map((a, i) => (
               <li key={i}>
                 <strong>{a.action_type}</strong>: {a.description}
                 {a.rationale ? ` — ${a.rationale}` : ""}
-                <Ids ids={a.evidence_ids} />
+                <Ids inv={inv.id} ids={a.evidence_ids} />
               </li>
             ))}
           </ul>
@@ -144,15 +158,15 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       {inv.evidence.length > 0 && (
         <>
-          <h4>Evidence cited</h4>
-          <ul>
+          <h3>Evidence cited</h3>
+          <ul className="evidence">
             {inv.evidence
               .filter((e) => cited.has(e.id))
               .map((e) => (
-                <li key={e.id}>
-                  <strong>{e.id}</strong> · {e.type ?? "evidence"}
-                  {e.source_ref ? ` · ${e.source_ref.table ?? "?"}:${e.source_ref.id ?? "?"}` : ""}
-                  {e.origin === "synthetic" && <span className="badge"> synthetic</span>}
+                <li key={e.id} id={`${inv.id}-${e.id}`}>
+                  <strong>{e.id}</strong> {e.type ?? "evidence"}
+                  {e.source_ref ? `, from ${e.source_ref.table ?? "?"}:${e.source_ref.id ?? "?"}` : ""}
+                  {e.origin === "synthetic" && <span className="badge badge-sim"> synthetic</span>}
                   {e.text && <div className="muted">{e.text}</div>}
                 </li>
               ))}
@@ -161,12 +175,12 @@ function Result({ inv }: { inv: Investigation }) {
       )}
       <p className="muted" data-testid="usage-line">
         {inv.usage
-          ? `Tokens in/out: ${inv.usage.input_tokens ?? 0}/${inv.usage.output_tokens ?? 0} · cost ${money(
+          ? `Tokens in/out: ${inv.usage.input_tokens ?? 0}/${inv.usage.output_tokens ?? 0}, cost ${money(
               inv.usage.cost_usd,
             )} (${inv.usage.cost_basis})`
           : "No usage recorded."}
-        {inv.latency_ms !== null ? ` · ${inv.latency_ms} ms` : ""}
-        {inv.model ? ` · model ${inv.model}` : ""}
+        {inv.latency_ms !== null ? `, ${inv.latency_ms} ms` : ""}
+        {inv.model ? `, model ${inv.model}` : ""}
       </p>
     </div>
   );
@@ -175,7 +189,7 @@ function Result({ inv }: { inv: Investigation }) {
 function View({ inv }: { inv: Investigation }) {
   if (ACTIVE.has(inv.status)) {
     return (
-      <p role="status" data-testid="inv-active">
+      <p role="status" className="state" data-testid="inv-active">
         Investigation {inv.status}…
       </p>
     );
@@ -252,14 +266,9 @@ export function InvestigationPanel({
   const earlier = (items ?? []).filter((i) => i.id !== shown?.id);
 
   return (
-    <section className="card" aria-labelledby="inv-title">
-      <h2 id="inv-title">Investigation</h2>
-      {status.loading && <p className="muted">Loading AI status…</p>}
-      {status.error && (
-        <p role="alert" className="error">
-          Could not load AI status.
-        </p>
-      )}
+    <Panel title="Investigation" label="Investigation">
+      {status.loading && <Loading>Loading AI status…</Loading>}
+      {status.error && <ErrorNote>Could not load AI status. Reload the page to try again.</ErrorNote>}
       {s && (
         <p className="muted" data-testid="intel-status">
           {statusLine(s)}
@@ -273,28 +282,37 @@ export function InvestigationPanel({
           {blocked && reason && <span className="muted"> Unavailable: {reason}</span>}
         </p>
       )}
-      {notice && <p role="note">{notice}</p>}
+      {notice && (
+        <p role="note" className="panel-note">
+          {notice}
+        </p>
+      )}
+      {history.loading && <Loading>Loading investigations…</Loading>}
+      {history.error && (
+        <ErrorNote>Could not load investigations. Reload the page to try again.</ErrorNote>
+      )}
       {shown ? (
         <View inv={shown} />
       ) : (
-        !history.loading && <p className="muted">No investigations yet.</p>
+        !history.loading &&
+        !history.error && <p className="muted">No investigations yet.</p>
       )}
       {earlier.length > 0 && (
         <>
           <h3>Earlier investigations</h3>
-          <ul>
+          <ul className="plain earlier">
             {earlier.map((i) => (
               <li key={i.id}>
                 <button type="button" className="secondary" onClick={() => setCurrent(i)}>
                   {fmtTime(i.created_at)}
                 </button>{" "}
                 {i.status}
-                {i.outcome ? ` · ${i.outcome}` : ""} · {i.provider ?? "—"}
+                {i.outcome ? `, ${i.outcome}` : ""}, provider {i.provider ?? "unknown"}
               </li>
             ))}
           </ul>
         </>
       )}
-    </section>
+    </Panel>
   );
 }

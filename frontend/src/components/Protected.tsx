@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { Loading } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 
 /** Redirects to /login only when definitively unauthenticated (never when unavailable). */
@@ -16,9 +17,7 @@ export function Protected({ children }: { children: ReactNode }) {
   if (status !== "authenticated" || !user) {
     return (
       <main>
-        <p role="status" className="muted">
-          {status === "unavailable" ? "Waiting for the service…" : "Loading…"}
-        </p>
+        <Loading>{status === "unavailable" ? "Waiting for the service…" : "Loading…"}</Loading>
       </main>
     );
   }

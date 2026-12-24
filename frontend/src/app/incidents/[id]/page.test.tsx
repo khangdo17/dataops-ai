@@ -7,6 +7,7 @@ import { ME, errorResponse, jsonResponse, mockFetch, tokenBody } from "@/test/he
 import IncidentDetailPage from "./page";
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
   useRouter: () => ({ replace: vi.fn() }),
   useParams: () => ({ id: "i1" }),
 }));

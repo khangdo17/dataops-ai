@@ -7,6 +7,7 @@ import { InvestigationPanel } from "@/components/InvestigationPanel";
 import { NavBar } from "@/components/NavBar";
 import { RecoveryPanel } from "@/components/RecoveryPanel";
 import { Protected } from "@/components/Protected";
+import { Empty, ErrorNote, Loading, PageHeader, Panel, SimTag } from "@/components/ui";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import {
   ApiError,
@@ -29,7 +30,7 @@ import { useApi } from "@/lib/useApi";
 
 function Evidence({ evidence }: { evidence: Incident["evidence"] }) {
   const entries = Object.entries(evidence ?? {});
-  if (entries.length === 0) return <p className="muted">No evidence recorded.</p>;
+  if (entries.length === 0) return <Empty>No evidence recorded.</Empty>;
   return (
     <dl>
       {entries.map(([k, v]) => (
@@ -93,8 +94,7 @@ function Actions({
   if (allowed.size === 0) return null;
   const id = incident.id;
   return (
-    <section className="card" aria-labelledby="act-title">
-      <h2 id="act-title">Actions</h2>
+    <Panel title="Actions" label="Actions" className="incident-actions">
       {message && (
         <p role="alert" className="error">
           {message}
@@ -177,35 +177,40 @@ function Actions({
           </button>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
 function Timeline({ id, version }: { id: string; version: number }) {
   const { data, error, loading } = useApi(`timeline:${id}:${version}`, () => fetchTimeline(id));
   return (
-    <section className="card" aria-labelledby="tl-title">
-      <h2 id="tl-title">Timeline</h2>
-      {loading && <p className="muted">Loading timeline…</p>}
-      {error && (
-        <p role="alert" className="error">
-          Could not load the timeline.
-        </p>
-      )}
-      {data && (
-        <ol>
+    <Panel title="Timeline" label="Timeline">
+      {loading && <Loading>Loading timeline…</Loading>}
+      {error && <ErrorNote>Could not load the timeline.</ErrorNote>}
+      {data && data.items.length === 0 && <Empty>No events recorded.</Empty>}
+      {data && data.items.length > 0 && (
+        <ol className="events">
           {data.items.map((e) => (
             <li key={e.id}>
-              <strong>{e.event_type}</strong> · {e.actor} · {fmtTime(e.occurred_at)}
-              {e.to_state ? ` · ${e.from_state ?? "—"} → ${e.to_state}` : ""}
-              {e.detail && Object.keys(e.detail).length > 0 && (
-                <div className="muted">{JSON.stringify(e.detail)}</div>
-              )}
+              <time className="muted" dateTime={e.occurred_at}>
+                {fmtTime(e.occurred_at)}
+              </time>
+              <div>
+                <strong>{e.event_type}</strong> <span className="muted">by {e.actor}</span>
+                {e.to_state && (
+                  <div>
+                    {e.from_state ?? "—"} → {e.to_state}
+                  </div>
+                )}
+                {e.detail && Object.keys(e.detail).length > 0 && (
+                  <div className="muted">{JSON.stringify(e.detail)}</div>
+                )}
+              </div>
             </li>
           ))}
         </ol>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -213,7 +218,8 @@ function Detail({ id }: { id: string }) {
   const { user } = useAuth();
   const [version, setVersion] = useState(0);
   const [override, setOverride] = useState<Incident | null>(null);
-  const loaded = useApi(`incident:${id}`, () => fetchIncident(id));
+  const [attempt, setAttempt] = useState(0);
+  const loaded = useApi(`incident:${id}:${attempt}`, () => fetchIncident(id));
   const incident = override ?? loaded.data;
 
   const onChanged = useCallback((i: Incident) => {
@@ -225,51 +231,68 @@ function Detail({ id }: { id: string }) {
   return (
     <main className="wide">
       <NavBar />
-      <p>
-        <Link href="/incidents">← All incidents</Link>
+      <p className="back">
+        <Link href="/incidents">All incidents</Link>
       </p>
-      {loaded.loading && !incident && <p role="status" className="muted">Loading incident…</p>}
+      {loaded.loading && !incident && <Loading>Loading incident…</Loading>}
       {loaded.error && (
-        <p role="alert" className="error">
+        <ErrorNote onRetry={notFound ? undefined : () => setAttempt((n) => n + 1)}>
           {notFound ? "Incident not found." : "Could not load the incident."}
-        </p>
+        </ErrorNote>
       )}
       {incident && (
         <>
-          <section className="card" aria-labelledby="inc-title">
-            <h1 id="inc-title">{incident.type}</h1>
-            <p>
-              <SeverityBadge severity={incident.severity} /> · {incident.lifecycle_state}
-              {incident.is_simulated && <span className="badge badge-sim">Simulated</span>}
-              {incident.status === "acknowledged" ? " (acknowledged)" : ""}
-            </p>
-            <p>{incident.summary}</p>
-            {incident.condition_cleared_at && incident.status !== "resolved" && (
-              <p role="note" className="muted">
-                The detector observed this condition clear at {fmtTime(incident.condition_cleared_at)}.
-                The incident is still {incident.lifecycle_state}; consider resolving it.
+          <PageHeader title={incident.type} lede={incident.summary} />
+          <div className="incident-layout">
+            <section
+              className={`card incident-state incident-${incident.status === "resolved" ? "resolved" : incident.severity}`}
+              aria-label="Current state"
+            >
+              <p className="state-line">
+                <SeverityBadge severity={incident.severity} />
+                <span>
+                  {incident.lifecycle_state}
+                  {incident.status === "acknowledged" ? " (acknowledged)" : ""}
+                </span>
+                {incident.is_simulated && <SimTag />}
               </p>
+              {incident.condition_cleared_at && incident.status !== "resolved" && (
+                <p role="note" className="cleared">
+                  The detector observed this condition clear at{" "}
+                  {fmtTime(incident.condition_cleared_at)}. The incident is still{" "}
+                  {incident.lifecycle_state}; consider resolving it.
+                </p>
+              )}
+              <dl>
+                <dt>Pipeline</dt>
+                <dd>{incident.pipeline_slug ?? incident.pipeline_id}</dd>
+                <dt>Detected</dt>
+                <dd>{fmtTime(incident.detected_at)}</dd>
+                <dt>Resolved</dt>
+                <dd>{fmtTime(incident.resolved_at)}</dd>
+              </dl>
+            </section>
+            {hasRole(user, "operator") && (
+              <Actions
+                key={`act:${incident.lifecycle_state}`}
+                incident={incident}
+                onChanged={onChanged}
+              />
             )}
-            <dl>
-              <dt>Pipeline</dt>
-              <dd>{incident.pipeline_slug ?? incident.pipeline_id}</dd>
-              <dt>Detected</dt>
-              <dd>{fmtTime(incident.detected_at)}</dd>
-              <dt>Resolved</dt>
-              <dd>{fmtTime(incident.resolved_at)}</dd>
-            </dl>
-            <h2>Evidence</h2>
-            <Evidence evidence={incident.evidence} />
-          </section>
-          {hasRole(user, "operator") && <Actions key={`act:${incident.lifecycle_state}`} incident={incident} onChanged={onChanged} />}
-          <InvestigationPanel incidentId={id} />
-          <RecoveryPanel
-            key={`rec:${incident.lifecycle_state}`}
-            incidentId={id}
-            simulated={incident.is_simulated === true}
-            onChanged={async () => onChanged(await fetchIncident(id))}
-          />
-          <Timeline id={id} version={version} />
+            <div className="incident-body">
+              <Panel title="Evidence" label="Evidence">
+                <Evidence evidence={incident.evidence} />
+              </Panel>
+              <InvestigationPanel incidentId={id} />
+              <RecoveryPanel
+                key={`rec:${incident.lifecycle_state}`}
+                incidentId={id}
+                simulated={incident.is_simulated === true}
+                onChanged={async () => onChanged(await fetchIncident(id))}
+              />
+              <Timeline id={id} version={version} />
+            </div>
+          </div>
         </>
       )}
     </main>
